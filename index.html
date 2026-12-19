@@ -833,6 +833,13 @@ function render(p, lang, meta) {
     a.textContent = "Powered by Pl@ntNet ↗";
     src.appendChild(a);
   }
+  if (meta.agreement === "genus") {
+    const ok = document.createElement("span");
+    ok.className = "tag2";
+    ok.style.background = "#eaf7ee";
+    ok.textContent = "✓ متوافق مع Pl@ntNet";
+    src.appendChild(ok);
+  }
   if (meta.t && meta.t.total) {
     const tm = document.createElement("span");
     tm.textContent = "التحليل خد " + Math.round(meta.t.total / 1000) + " ثانية";

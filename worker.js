@@ -12,7 +12,7 @@
 // ثبات العمر: العمر مش بيتساب للموديل كل مرة — جدول أنواع ثابت + شرائح ثابتة،
 // وكمان كاش للنوع 7 أيام، فالنوع الواحد بيرجّع نفس الأرقام والعناية.
 
-const VERSION = "5.4";
+const VERSION = "5.5";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -321,6 +321,12 @@ Rules:
 - health: describe exactly what you see in THIS photo in one sentence of 8 to 14 words: leaf colour, spots, yellowing, drooping, pests, soil. Never answer with one word like "healthy".
 - d: exactly 2 common problems for this species. n = problem name, s = how to recognise it, f = treatment as numbered steps like "1) ... 2) ... 3) ..." (max 3 steps).
 - prev: one short sentence on prevention. note: one short sentence on a common mistake.
+- Common confusions to check before answering:
+  * Epipremnum aureum (pothos): heart-shaped, waxy, solid or marbled leaves with NO deep lobes; climbs or trails.
+  * Philodendron: leaves may be heart-shaped too, but Philodendron giganteum/bipinnatifidum have very large deeply lobed leaves. A trailing plant with small heart leaves is Epipremnum, not Philodendron.
+  * Sansevieria trifasciata and Dracaena trifasciata are the SAME plant (renamed).
+  * Calathea/Goeppertia: patterned oval leaves that fold at night, no orange bird-of-paradise flower. Strelitzia has stiff paddle leaves and orange/blue flowers.
+  * Monstera deliciosa has holes and splits in a full leaf; split-leaf Philodendron (Thaumatophyllum) has deep feather-like lobes instead of holes.
 - If the photo is not a plant or you cannot tell: name_en="unknown", conf=0-20, d=[], and explain in note. Never invent a species you do not see.`;
 
 const LOCALIZE_PROMPT = `You translate plant data into simple Egyptian-friendly Arabic.
@@ -1106,6 +1112,7 @@ async function handle(request, env) {
       ok: true, plant, provider, model: visionModel,
       provider_ar: provider === "cloudflare" ? "Cloudflare Workers AI" : "OpenRouter",
       lang: healthAr ? "ar" : "en", cached: true,
+      agreement: xcheck.agreement,
       t: { vision: tVision, text: tText, total: Date.now() - t0 }, attempts,
     });
   }
@@ -1153,6 +1160,7 @@ async function handle(request, env) {
     provider_ar: provider === "cloudflare" ? "Cloudflare Workers AI" : "OpenRouter",
     text_provider: textProvider || (cacheHit ? "cache" : ""),
     lang: loc ? "ar" : "en", cached: false,
+    agreement: xcheck.agreement,
     t: { vision: tVision, text: tText, total: Date.now() - t0 }, attempts,
   });
 }

@@ -145,6 +145,7 @@ async function visionOnce(env, model, bytes, prompt, maxTokens) {
         image: Array.from(bytes),
         prompt,
         max_tokens: maxTokens,
+        temperature: 0.2,
       });
       return { text: textOf(out), error: null };
     } catch (err) {
@@ -169,6 +170,7 @@ async function textOnce(env, model, system, user, maxTokens) {
         { role: "user", content: user },
       ],
       max_tokens: maxTokens,
+      temperature: 0.2,
     });
     return { text: textOf(out), error: null };
   } catch (err) {

@@ -354,7 +354,7 @@
       <div class="searchbox">
         <label for="spq">أو دوّر على النبتة بالاسم (من غير صورة ولا حصة)</label>
         <div class="searchrow">
-          <input id="spq" type="search" placeholder="مثال: مونستيرا · بوتس · Aloe" autocomplete="off">
+          <input id="spq" type="search" placeholder="مثال: مونستيرا · بوتس · pothos · aloe" autocomplete="off">
           <button class="btn ghost" id="spgo" type="button" style="margin:0">دوّر</button>
         </div>
         <div class="spres" id="spres" aria-live="polite"></div>
@@ -978,7 +978,7 @@ async function searchSpecies() {
       const nm = document.createElement("b");
       nm.textContent = r0.name_ar || r0.scientific;
       const sc = document.createElement("span");
-      sc.textContent = r0.scientific;
+      sc.textContent = (r0.name_en ? r0.name_en + " · " : "") + r0.scientific;
       t.append(nm, document.createElement("br"), sc);
       const go = document.createElement("span");
       go.textContent = "اعرض العناية ←";

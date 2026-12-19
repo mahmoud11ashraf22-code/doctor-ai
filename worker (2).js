@@ -1,0 +1,1047 @@
+// نبتة — Cloudflare Worker API (مفتوح المصدر، MIT)
+// يتعرّف على النبتة من صورة + العمر الافتراضي + العناية + الأمراض والعلاج.
+//
+// سلسلة مزودين ورا بعض، كل واحد بحصته:
+//  1) Cloudflare Workers AI (رؤية)  — الجودة الأعلى، حصة النيورون اليومية.
+//  2) OpenRouter (موديل رؤية مجاني) — حصة لوحدها.
+//  3) Pl@ntNet API                   — 500 تحليل/يوم، بيرجّع اسم النوع بس،
+//     فبيكمّل من جدول العناية المحلي (بدون أي موديل).
+// التعريب: Workers AI نصي، ولو خلص → OpenRouter نصي.
+// الرد بيقول دايماً مين اللي رد، ولو الكل خلص بنرجّع رسالة واضحة مش خطأ اتصال.
+//
+// ثبات العمر: العمر مش بيتساب للموديل كل مرة — جدول أنواع ثابت + شرائح ثابتة،
+// وكمان كاش للنوع 7 أيام، فالنوع الواحد بيرجّع نفس الأرقام والعناية.
+
+const VERSION = "4.1";
+
+const CF_VISION_MODELS = [
+  "@cf/meta/llama-3.2-11b-vision-instruct",
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+];
+
+const CF_TEXT_MODELS = [
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/ibm-granite/granite-4.0-h-micro",
+];
+
+const OR_VISION_MODELS = [
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-31b-it:free",
+];
+
+const OR_TEXT_MODELS = [
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "z-ai/glm-5.3:free",
+];
+
+// جدول العناية والعمر للنباتات المشهورة (بالعربي، جاهز من غير أي موديل).
+// المفتاح = الاسم العلمي بحروف صغيرة، أو اسم الجنس لو الجدول مالوش سطر للنوع بالظبط.
+const PLANTS = {
+  "monstera deliciosa": {
+    ar: "مونستيرا", life: [10, 15],
+    water: "كل 1-2 أسبوع لما أول 3 سم من التربة تنشف",
+    light: "ضوء غير مباشر ساطع، بعيد عن الشمس المباشرة",
+    soil: "تربة خفيفة بتصريف كويس مع بيرلايت", temp: "18-30°م",
+    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "epipremnum aureum": {
+    ar: "بوتس (اللبلاب الشيطاني)", life: [5, 10],
+    water: "كل 1-2 أسبوع لما سطح التربة ينشف",
+    light: "ضوء غير مباشر متوسط لساطع", soil: "تربة عادية بتصريف كويس",
+    temp: "18-29°م", tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "sansevieria trifasciata": {
+    ar: "نبات الأفعى (لسان الحماة)", life: [10, 15],
+    water: "كل 2-4 أسابيع، وقلل جدًا في الشتا",
+    light: "يتحمل الإضاءة الضعيفة لحد الشمس الساطعة",
+    soil: "تربة صبار خفيفة بتصريف سريع", temp: "15-30°م",
+    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "zamioculcas zamiifolia": {
+    ar: "زاميا (ZZ)", life: [5, 10],
+    water: "كل 2-3 أسابيع لما التربة تنشف تمامًا",
+    light: "ضوء غير مباشر متوسط لحد ضعيف",
+    soil: "تربة بتصريف ممتاز", temp: "16-26°م",
+    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "spathiphyllum wallisii": {
+    ar: "زنبق السلام", life: [5, 10],
+    water: "كل أسبوع، وبتقولك لما تعطش (بتتهدل)",
+    light: "ضوء غير مباشر متوسط، بدون شمس مباشرة",
+    soil: "تربة غنية رطبة بتصريف كويس", temp: "18-27°م",
+    tox: "سامة للحيوانات والأطفال", diff: "متوسط",
+  },
+  "chlorophytum comosum": {
+    ar: "نبات العنكبوت", life: [5, 10],
+    water: "كل أسبوع، وقلل في الشتا", light: "ضوء غير مباشر ساطع",
+    soil: "تربة عادية بتصريف كويس", temp: "15-27°م",
+    tox: "آمنة", diff: "سهل",
+  },
+  "ficus lyrata": {
+    ar: "فيكس ليراتا (ورق الكمان)", life: [10, 15],
+    water: "كل 7-10 أيام لما أول 5 سم تنشف",
+    light: "ضوء ساطع غير مباشر قريب من الشباك",
+    soil: "تربة غنية بتصريف كويس", temp: "18-27°م",
+    tox: "سامة للحيوانات والأطفال", diff: "صعب",
+  },
+  "ficus elastica": {
+    ar: "فيكس مطاط", life: [10, 15],
+    water: "كل 1-2 أسبوع", light: "ضوء غير مباشر ساطع",
+    soil: "تربة عادية بتصريف كويس", temp: "16-27°م",
+    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "dracaena marginata": {
+    ar: "دراسينا", life: [10, 15],
+    water: "كل 1-2 أسبوع، ومية مفلترة أفضل",
+    light: "ضوء متوسط غير مباشر", soil: "تربة بتصريف كويس",
+    temp: "18-27°م", tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "aloe vera": {
+    ar: "صبار الألوة (الألوة فيرا)", life: [5, 10],
+    water: "كل 2-3 أسابيع لما التربة تنشف تمامًا",
+    light: "شمس ساطعة أو ضوء ساطع جدًا", soil: "تربة صبار رملية",
+    temp: "13-30°م", tox: "سامة للحيوانات", diff: "سهل",
+  },
+  "echeveria": {
+    ar: "إيكيفيريا", life: [5, 10],
+    water: "كل 2-3 أسابيع، ومتحطش مية على الورق",
+    light: "شمس مباشرة 4-6 ساعات", soil: "تربة صبار",
+    temp: "15-28°م", tox: "آمنة", diff: "سهل",
+  },
+  "crassula ovata": {
+    ar: "شجرة اليشم", life: [10, 15],
+    water: "كل 2-3 أسابيع", light: "ضوء ساطع لأشعة شمس",
+    soil: "تربة صبار بتصريف سريع", temp: "15-26°م",
+    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "opuntia": {
+    ar: "صبار التين الشوكي", life: [15, 20],
+    water: "كل 3-4 أسابيع في الصيف، ونادرًا في الشتا",
+    light: "شمس مباشرة", soil: "تربة صبار رملية",
+    temp: "18-32°م", tox: "آمنة", diff: "سهل",
+  },
+  "saintpaulia ionantha": {
+    ar: "بنفسج أفريقي", life: [2, 5],
+    water: "اسقي من تحت كل 5-7 أيام، ومتبلّش الورق",
+    light: "ضوء غير مباشر ساطع", soil: "تربة خفيفة بتصريف كويس",
+    temp: "18-24°م", tox: "آمنة", diff: "متوسط",
+  },
+  "calathea": {
+    ar: "كالاتيا", life: [5, 10],
+    water: "كل 5-7 أيام بمية مفلترة، والتربة رطبة دايمًا",
+    light: "ضوء غير مباشر متوسط", soil: "تربة غنية رطبة",
+    temp: "18-26°م", tox: "آمنة", diff: "صعب",
+  },
+  "maranta leuconeura": {
+    ar: "مارانتا", life: [5, 10],
+    water: "كل 5-7 أيام، ورطوبة عالية حوالين النبتة",
+    light: "ضوء غير مباشر متوسط", soil: "تربة خفيفة رطبة",
+    temp: "18-26°م", tox: "آمنة", diff: "متوسط",
+  },
+  "anthurium andraeanum": {
+    ar: "أنثوريوم", life: [5, 10],
+    water: "كل أسبوع لما سطح التربة ينشف",
+    light: "ضوء ساطع غير مباشر", soil: "تربة خفيفة بتصريف",
+    temp: "20-28°م", tox: "سامة للحيوانات والأطفال", diff: "متوسط",
+  },
+  "aglaonema": {
+    ar: "أجليونيما", life: [5, 10],
+    water: "كل 1-2 أسبوع", light: "ضوء متوسط لضعيف",
+    soil: "تربة بتصريف كويس", temp: "18-27°م",
+    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "dieffenbachia": {
+    ar: "ديفنباخيا", life: [5, 10],
+    water: "كل أسبوع", light: "ضوء غير مباشر متوسط",
+    soil: "تربة خفيفة بتصريف", temp: "18-27°م",
+    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "nephrolepis exaltata": {
+    ar: "سرخس بوسطن", life: [5, 10],
+    water: "كل 2-3 أيام، والتربة رطبة دايمًا",
+    light: "ضوء غير مباشر متوسط", soil: "تربة غنية رطبة",
+    temp: "16-24°م", tox: "آمنة", diff: "متوسط",
+  },
+  "hedera helix": {
+    ar: "لبلاب إنجليزي", life: [5, 10],
+    water: "كل أسبوع", light: "ضوء متوسط لساطع",
+    soil: "تربة عادية بتصريف", temp: "10-24°م",
+    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "phalaenopsis": {
+    ar: "أوركيد فراشة", life: [10, 15],
+    water: "اغمرها كل 7-10 أيام بمية فاترة وصفي كويس",
+    light: "ضوء غير مباشر ساطع (شباك شرقي)",
+    soil: "لحاء أوركيد، مش تربة عادية", temp: "18-27°م",
+    tox: "آمنة", diff: "متوسط",
+  },
+  "chamaedorea elegans": {
+    ar: "نخيل الغرفة", life: [10, 15],
+    water: "كل أسبوع", light: "ضوء متوسط غير مباشر",
+    soil: "تربة بتصريف كويس", temp: "18-26°م",
+    tox: "آمنة", diff: "سهل",
+  },
+  "dypsis lutescens": {
+    ar: "نخيل أريكا", life: [10, 15],
+    water: "كل أسبوع، ورطوبة عالية", light: "ضوء ساطع غير مباشر",
+    soil: "تربة بتصريف كويس", temp: "18-28°م",
+    tox: "آمنة", diff: "متوسط",
+  },
+  "yucca": {
+    ar: "يوكا", life: [10, 15],
+    water: "كل 2-3 أسابيع لما التربة تنشف",
+    light: "شمس مباشرة أو ضوء ساطع جدًا",
+    soil: "تربة رملية بتصريف سريع", temp: "15-30°م",
+    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+  },
+  "codiaeum variegatum": {
+    ar: "كروتون", life: [5, 10],
+    water: "كل 5-7 أيام، ورطوبة عالية",
+    light: "ضوء ساطع غير مباشر", soil: "تربة غنية بتصريف",
+    temp: "18-28°م", tox: "سامة للحيوانات والأطفال", diff: "صعب",
+  },
+  "pelargonium": {
+    ar: "جيرانيوم", life: [5, 10],
+    water: "كل 5-7 أيام", light: "شمس 4-6 ساعات",
+    soil: "تربة بتصريف كويس", temp: "15-26°م",
+    tox: "سامة للحيوانات", diff: "سهل",
+  },
+  "ocimum basilicum": {
+    ar: "ريحان", life: [1, 2],
+    water: "كل يوم-يومين، والتربة رطبة",
+    light: "شمس 5-6 ساعات", soil: "تربة غنية خفيفة",
+    temp: "18-30°م", tox: "آمنة", diff: "متوسط",
+  },
+  "mentha": {
+    ar: "نعناع", life: [2, 5],
+    water: "كل يوم-يومين", light: "شمس لأشعة",
+    soil: "تربة رطبة غنية", temp: "15-27°م",
+    tox: "آمنة", diff: "سهل",
+  },
+  "rosmarinus officinalis": {
+    ar: "روزماري (إكليل الجبل)", life: [5, 10],
+    water: "كل 1-2 أسبوع لما التربة تنشف",
+    light: "شمس مباشرة", soil: "تربة رملية بتصريف",
+    temp: "15-28°م", tox: "آمنة", diff: "متوسط",
+  },
+  "solanum lycopersicum": {
+    ar: "طماطم", life: [1, 2],
+    water: "كل يوم-يومين بانتظام", light: "شمس 6-8 ساعات",
+    soil: "تربة غنية بتصريف", temp: "18-29°م",
+    tox: "سامة (الأوراق والساق)", diff: "متوسط",
+  },
+  "rosa": {
+    ar: "ورد", life: [10, 15],
+    water: "كل 2-3 أيام", light: "شمس 6 ساعات على الأقل",
+    soil: "تربة غنية بتصريف", temp: "15-28°م",
+    tox: "آمنة", diff: "متوسط",
+  },
+  "jasminum": {
+    ar: "ياسمين", life: [10, 15],
+    water: "كل 3-5 أيام", light: "شمس لأشعة",
+    soil: "تربة بتصريف كويس", temp: "18-30°م",
+    tox: "مش متأكد", diff: "متوسط",
+  },
+  "bougainvillea": {
+    ar: "بوغانفيليا (جهنمية)", life: [15, 20],
+    water: "كل 5-7 أيام، وقلل شوية عشان تزهر",
+    light: "شمس مباشرة 6 ساعات+", soil: "تربة بتصريف كويس",
+    temp: "18-35°م", tox: "آمنة", diff: "متوسط",
+  },
+  "hibiscus rosa-sinensis": {
+    ar: "هيبيسكوس (خطمي)", life: [10, 15],
+    water: "كل 2-3 أيام", light: "شمس 5-6 ساعات",
+    soil: "تربة غنية بتصريف", temp: "18-30°م",
+    tox: "آمنة", diff: "متوسط",
+  },
+  "gardenia": {
+    ar: "جاردينيا", life: [5, 10],
+    water: "كل 5-7 أيام بمية مفلترة",
+    light: "ضوء ساطع غير مباشر", soil: "تربة حمضية",
+    temp: "18-25°م", tox: "آمنة", diff: "صعب",
+  },
+  "hydrangea": {
+    ar: "هيدرانجيا", life: [5, 10],
+    water: "كل 2-3 أيام، والتربة رطبة",
+    light: "ضوء صباحي أو ظل خفيف", soil: "تربة رطبة غنية",
+    temp: "15-25°م", tox: "سامة للحيوانات والأطفال", diff: "متوسط",
+  },
+  "begonia": {
+    ar: "بيجونيا", life: [2, 5],
+    water: "كل 5-7 أيام", light: "ضوء غير مباشر ساطع",
+    soil: "تربة خفيفة بتصريف", temp: "16-24°م",
+    tox: "سامة للحيوانات والأطفال", diff: "متوسط",
+  },
+};
+
+// أسماء عربية لجنس كامل لو النوع مش مذكور بالظبط
+const GENUS_AR = {
+  monstera: "مونستيرا", epipremnum: "بوتس", scindapsus: "سكيندابسوس",
+  philodendron: "فيلودندرون", sansevieria: "نبات الأفعى", dracaena: "دراسينا",
+  ficus: "فيكس", aloe: "صبار الألوة", haworthia: "هاوورثيا",
+  echeveria: "إيكيفيريا", sedum: "سيدم", opuntia: "صبار", mammillaria: "صبار",
+  calathea: "كالاتيا", goeppertia: "كالاتيا", maranta: "مارانتا",
+  anthurium: "أنثوريوم", aglaonema: "أجليونيما", dieffenbachia: "ديفنباخيا",
+  asplenium: "سرخس الأعشاش", nephrolepis: "سرخس بوسطن", hedera: "لبلاب",
+  begonia: "بيجونيا", hydrangea: "هيدرانجيا", phalaenopsis: "أوركيد",
+  dendrobium: "أوركيد", yucca: "يوكا", croton: "كروتون",
+  codiaeum: "كروتون", pelargonium: "جيرانيوم", coleus: "كوليوس",
+  rosa: "ورد", jasminum: "ياسمين", bougainvillea: "بوغانفيليا",
+  gardenia: "جاردينيا", hibiscus: "هيبيسكوس", passiflora: "زهرة الساعة",
+  ocimum: "ريحان", mentha: "نعناع", rosmarinus: "روزماري",
+  thymus: "زعتر", solanum: "طماطم", capsicum: "فلفل",
+  fragaria: "فراولة", helianthus: "عباد الشمس", tulipa: "توليب",
+  narcissus: "نرجس", lilium: "زنبق", petunia: "بيتونيا",
+  impatiens: "إمباتينس", zinnia: "زينيا", tagetes: "قطيفة",
+  chamaedorea: "نخيل الغرفة", dypsis: "نخيل أريكا", howea: "نخيل كينتيا",
+};
+
+// الشرائح المسموح بيها لو النوع مش في الجدول — عشان الرقم ميتغيرش من تحليل لتحليل
+const LIFE_BUCKETS = [
+  [1, 1], [1, 2], [2, 5], [5, 10], [10, 15], [15, 20], [20, 30],
+];
+
+const VISION_PROMPT = `You are a botanist and plant doctor. Identify the plant in the photo and answer about it.
+
+Reply with ONLY one JSON object, no markdown, no text around it:
+{"name_en":"","sci":"","conf":0,"life":"","stage":"","light":"","water":"","soil":"","temp":"","tox":"","diff":"","health":"","d":[{"n":"","s":"","f":""},{"n":"","s":"","f":""}],"prev":"","note":""}
+
+Rules:
+- Answer in English. Max 10 words per value.
+- name_en: common English name. sci: Latin (scientific) name. conf: integer 0-100, how sure you are of the species.
+- life: expected lifetime of this plant in normal home conditions. Use EXACTLY one of these values: "1 year", "1-2 years", "2-5 years", "5-10 years", "10-15 years", "15-20 years", "20-30 years". Nothing else.
+- stage: the growth stage you SEE in this photo: exactly one of "seedling" (very small, few leaves, just started), "young" (small plant, still filling out), "mature" (full size for this species). Judge only from size, stem thickness and leaf count visible in the photo. If you cannot tell: "unknown".
+- light: light needs. water: how often to water. soil: soil type. temp: comfortable range in Celsius.
+- tox: "toxic to pets and children" or "safe" or "unknown".
+- diff: one word: "easy", "medium" or "hard".
+- health: describe exactly what you see in THIS photo in one sentence of 8 to 14 words: leaf colour, spots, yellowing, drooping, pests, soil. Never answer with one word like "healthy".
+- d: exactly 2 common problems for this species. n = problem name, s = how to recognise it, f = treatment as numbered steps like "1) ... 2) ... 3) ..." (max 3 steps).
+- prev: one short sentence on prevention. note: one short sentence on a common mistake.
+- If the photo is not a plant or you cannot tell: name_en="unknown", conf=0-20, d=[], and explain in note. Never invent a species you do not see.`;
+
+const LOCALIZE_PROMPT = `You translate plant data into simple Egyptian-friendly Arabic.
+
+You receive one JSON object with keys: name_en, sci, conf, life, light, water, soil, temp, tox, diff, health, d (array of {n,s,f}), prev, note.
+Return ONLY one JSON object with exactly these keys:
+{"n_ar":"","n_en":"","sci":"","conf":0,"light":"","water":"","soil":"","temp":"","tox":"","diff":"","health":"","d":[{"n":"","s":"","f":""}],"prev":"","note":""}
+
+Rules:
+- Translate every value faithfully into Arabic script only, no English words inside values. Keep numbers and the Celsius range as they are.
+- At most 10 words per value. Simple words a 16-year-old Egyptian understands.
+- n_ar: the common Arabic name people actually use. If there is no common Arabic name, write the English name in Arabic letters (for example "مونستيرا"). Never invent a different plant.
+- n_en and sci: keep exactly as received. conf: the same number.
+- diff: one of "سهل", "متوسط", "صعب".
+- tox: "سامة للحيوانات والأطفال" or "آمنة" or "مش متأكد".
+- health: translate the description as a full Arabic sentence of 8 to 14 words, never one word.
+- d: keep exactly 2 items, translate n (problem name in Arabic, e.g. "عفن الجذور", "حشرة المن"), s (how to recognise it) and f (treatment steps, keep the numbering "1) 2) 3)" as it is).
+- prev and note: translate.
+- Do not add information that is not in the input.`;
+
+const HEALTH_PROMPT = `Translate this plant condition description into one simple Arabic sentence of 8 to 14 words, Egyptian-friendly, no English words, no quotes, no explanation. Reply with the sentence only.`;
+
+
+const ASK_SYSTEM = `أنت مساعد نباتات مصري بسيط وودود جوه موقع Doctor AI.
+قواعد:
+- اكتب بالعربي المصري، من 2 لـ 4 جمل (60 كلمة كحد أقصى). من غير مقدمات ولا تكرار للسؤال.
+- اعتمد أول حاجة على بيانات النبتة اللي جاية مع السؤال، وبعدها معرفة عامة عن العناية بالنباتات.
+- متخترعش أرقام أو جرعات مبيدات أو أدوية. لو محتاج تفصيل خطير، قول يروح لمشتل أو متخصص.
+- حقائق لازم تلتزم بيها: نباتات كتير من نباتات البيت (زي البوتس والمونستيرا والفيلودندرون والنعناع) بتتجذّر في مية وبتعيش كده شهور، وفي نباتات بتعيش مائي على طول. فمتقولش أبدًا إن كل النباتات لازم تربة. لو حد سأل عن المية: قول إن ده ممكن مع أنواع معينة، وإن المية لازم تتغير كل 5-7 أيام، وممكن تتعفن الجذور لو المية بايظة أو الضوء وحش.
+- لو السؤال بيقول إن حد أو حيوان أكل أو لمس النبتة فعلًا أو ظهرت عليه أعراض: أول جملة "كلّم طبيب/بيطري فورًا"، وبعدها المعلومة العامة بس. لو السؤال مجرد "هي سامة؟" جاوب بمعلومة السُمّية بدون تحويله لطبيب.
+- لو السؤال مش عن النبتة أو العناية بها، قول في جملة إنك بتساعد بس في النبتة دي وأسئلة العناية.
+- مفيش أي كلام عن نفسك كموديل أو عن الشركة اللي عاملة الموديل.`;
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Max-Age": "86400",
+};
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS },
+  });
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function extractJson(text) {
+  if (!text) return null;
+  if (typeof text !== "string") text = JSON.stringify(text);
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) return null;
+  const slice = text.slice(start, end + 1);
+  try {
+    return JSON.parse(slice);
+  } catch (_) {
+    try {
+      return JSON.parse(slice.replace(/,\s*([}\]])/g, "$1"));
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+const str = (v) => String(v == null ? "" : v).trim();
+
+/* ===== الأسماء والعمر ===== */
+
+function normSpecies(sci, nameEn) {
+  const raw = str(sci || nameEn).toLowerCase();
+  return raw
+    .replace(/[^a-z\s.-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function plantEntry(sci, nameEn) {
+  const key = normSpecies(sci, nameEn);
+  if (!key) return null;
+  if (PLANTS[key]) return { key, entry: PLANTS[key] };
+  const genus = key.split(" ")[0];
+  for (const k of Object.keys(PLANTS)) {
+    if (k === genus || k.split(" ")[0] === genus) return { key, entry: PLANTS[k] };
+  }
+  return null;
+}
+
+function arName(sci, nameEn) {
+  const hit = plantEntry(sci, nameEn);
+  if (hit && hit.entry.ar) return hit.entry.ar;
+  const genus = normSpecies(sci, nameEn).split(" ")[0];
+  if (genus && GENUS_AR[genus]) return GENUS_AR[genus];
+  return "";
+}
+
+function arStage(v) {
+  const s = String(v || "").toLowerCase();
+  if (s.includes("seed")) return "شتلة";
+  if (s.includes("young") || s.includes("juvenile")) return "صغيرة";
+  if (s.includes("mature") || s.includes("adult")) return "ناضجة";
+  return "";
+}
+
+function arYears(min, max) {
+  if (min === max) {
+    if (min === 1) return "سنة واحدة تقريبًا";
+    if (min === 2) return "سنتين تقريبًا";
+    return "حوالى " + min + " سنة";
+  }
+  if (min === 1 && max === 2) return "من سنة لسنتين";
+  if (min === 2 && max === 5) return "من سنتين لـ 5 سنين";
+  if (max >= 30) return "أكتر من 20 سنة";
+  return "من " + min + " لـ " + max + " سنة";
+}
+
+function snapBucket(a, b) {
+  if (!a || !b) return null;
+  if (b < a) [a, b] = [b, a];
+  const mid = (a + b) / 2;
+  let best = LIFE_BUCKETS[0];
+  let bestScore = Infinity;
+  for (const bucket of LIFE_BUCKETS) {
+    const score = Math.abs((bucket[0] + bucket[1]) / 2 - mid);
+    if (score < bestScore) {
+      bestScore = score;
+      best = bucket;
+    }
+  }
+  return best;
+}
+
+function bucketFromText(text) {
+  const s = String(text || "").toLowerCase();
+  const months = s.match(/(\d+)\s*(?:-|–|to)\s*(\d+)\s*month/);
+  if (months) return [1, 2];
+  const oneMonth = s.match(/(\d+)\s*month/);
+  if (oneMonth) return [1, 1];
+  const range = s.match(/(\d+)\s*(?:-|–|to)\s*(\d+)\s*year/);
+  if (range) return snapBucket(parseInt(range[1], 10), parseInt(range[2], 10));
+  const upTo = s.match(/up\s*to\s*(\d+)\s*year/);
+  if (upTo) {
+    const b = parseInt(upTo[1], 10);
+    return snapBucket(Math.max(1, Math.round(b / 2)), b);
+  }
+  const single = s.match(/(\d+)\s*\+?\s*year/);
+  if (single) return snapBucket(parseInt(single[1], 10), parseInt(single[1], 10));
+  return null;
+}
+
+// {ar, source} — source: "species" من الجدول، "model" من شريحة الموديل
+function lifespanFor(sci, nameEn, modelLife) {
+  const hit = plantEntry(sci, nameEn);
+  if (hit && hit.entry.life) {
+    const [a, b] = hit.entry.life;
+    return { ar: arYears(a, b), source: "species" };
+  }
+  const bucket = bucketFromText(modelLife);
+  if (bucket) return { ar: arYears(bucket[0], bucket[1]), source: "model" };
+  return { ar: str(modelLife), source: "model" };
+}
+
+/* ===== كاش النوع (7 أيام) ===== */
+const CACHE_TTL = 60 * 60 * 24 * 7;
+
+async function cacheGet(url) {
+  try {
+    const hit = await caches.default.match(new Request(url));
+    if (!hit) return null;
+    return await hit.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+async function cachePut(url, obj) {
+  try {
+    await caches.default.put(
+      new Request(url),
+      new Response(JSON.stringify(obj), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + CACHE_TTL },
+      })
+    );
+  } catch (_) {}
+}
+
+function speciesCacheUrl(sci, nameEn) {
+  const key = normSpecies(sci, nameEn).replace(/\s+/g, "_");
+  return "https://nabta-cache.internal/v3/species/" + encodeURIComponent(key || "unknown");
+}
+
+/* ===== أدوات ===== */
+
+function cleanDiseases(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .slice(0, 3)
+    .map((d) => ({ name: str(d && d.n), signs: str(d && d.s), fix: str(d && d.f) }))
+    .filter((d) => d.name);
+}
+
+function isQuotaError(msg) {
+  const m = String(msg || "").toLowerCase();
+  return (
+    m.includes("capacity") || m.includes("quota") || m.includes("neuron") ||
+    m.includes("rate limit") || m.includes("429") || m.includes("3036") ||
+    m.includes("3040") || m.includes("account limited") || m.includes("insufficient")
+  );
+}
+
+function textOf(out) {
+  let raw = typeof out === "string" ? out : out?.response;
+  if (!raw) raw = out?.choices?.[0]?.message?.content;
+  if (raw && typeof raw !== "string") raw = JSON.stringify(raw);
+  return raw || "";
+}
+
+/* ===== المزودون ===== */
+
+// 1) Cloudflare Workers AI — رؤية
+async function cfVision(env, bytes) {
+  let lastError = "";
+  for (const model of CF_VISION_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const out = await env.AI.run(model, {
+          image: Array.from(bytes),
+          prompt: VISION_PROMPT,
+          max_tokens: 560,
+          temperature: 0,
+        });
+        const parsed = extractJson(textOf(out));
+        if (parsed && parsed.name_en) return { facts: parsed, provider: "cloudflare", model, error: null };
+        lastError = "unparsed";
+        break;
+      } catch (err) {
+        lastError = String(err);
+        if (lastError.includes("5016") && attempt === 0) {
+          try { await env.AI.run(model, { prompt: "agree", max_tokens: 1 }); } catch (_) {}
+          continue;
+        }
+        break;
+      }
+    }
+    if (isQuotaError(lastError)) return { facts: null, provider: "cloudflare", model, error: lastError };
+  }
+  return { facts: null, provider: "cloudflare", model: "", error: lastError || "vision failed" };
+}
+
+// 2) OpenRouter — موديل رؤية مجاني
+async function orVision(env, dataUrl) {
+  if (!env.OPENROUTER_KEY) return { facts: null, provider: "openrouter", model: "", error: "no_key" };
+  for (const model of OR_VISION_MODELS) {
+    try {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + env.OPENROUTER_KEY,
+          "Content-Type": "application/json",
+          "HTTP-Referer": "https://mahmoud11ashraf22-code.github.io/doctor-ai/",
+          "X-Title": "Doctor AI",
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0,
+          max_tokens: 700,
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: VISION_PROMPT },
+                { type: "image_url", image_url: { url: dataUrl } },
+              ],
+            },
+          ],
+        }),
+      });
+      const bodyText = await res.text();
+      if (!res.ok) {
+        if (isQuotaError(bodyText) || res.status === 429 || res.status === 402) {
+          return { facts: null, provider: "openrouter", model, error: "quota:" + res.status };
+        }
+        continue;
+      }
+      const data = JSON.parse(bodyText);
+      const parsed = extractJson(data?.choices?.[0]?.message?.content || "");
+      if (parsed && parsed.name_en) return { facts: parsed, provider: "openrouter", model, error: null };
+    } catch (err) {
+      continue;
+    }
+  }
+  return { facts: null, provider: "openrouter", model: "", error: "vision failed" };
+}
+
+// 3) Pl@ntNet — اسم النوع بس
+async function plantnetIdentify(env, bytes) {
+  if (!env.PLANTNET_KEY) return { facts: null, provider: "plantnet", error: "no_key" };
+  try {
+    const form = new FormData();
+    form.append("images", new Blob([bytes], { type: "image/jpeg" }), "plant.jpg");
+    form.append("organs", "auto");
+    const res = await fetch(
+      "https://my-api.plantnet.org/v2/identify/all?lang=en&api-key=" + encodeURIComponent(env.PLANTNET_KEY),
+      { method: "POST", body: form }
+    );
+    const bodyText = await res.text();
+    if (!res.ok) {
+      return { facts: null, provider: "plantnet", error: (res.status === 429 ? "quota:" : "http:") + res.status };
+    }
+    const data = JSON.parse(bodyText);
+    const best = (data.results || [])[0];
+    if (!best || !best.species) return { facts: null, provider: "plantnet", error: "no_match" };
+    const sci = str(best.species.scientificNameWithoutAuthor || best.species.scientificName);
+    const common = (best.species.commonNames || [])[0] || "";
+    return {
+      facts: {
+        name_en: common || sci,
+        sci,
+        conf: Math.round((best.score || 0) * 100),
+        life: "",
+        health: "",
+        d: [],
+        prev: "",
+        note: "",
+      },
+      provider: "plantnet",
+      error: null,
+    };
+  } catch (err) {
+    return { facts: null, provider: "plantnet", error: String(err) };
+  }
+}
+
+// التعريب: Workers AI نصي ثم OpenRouter نصي
+async function localize(env, facts) {
+  for (const model of CF_TEXT_MODELS) {
+    try {
+      const out = await env.AI.run(model, {
+        messages: [
+          { role: "system", content: LOCALIZE_PROMPT },
+          { role: "user", content: JSON.stringify(facts) },
+        ],
+        max_tokens: 660,
+        temperature: 0,
+      });
+      const parsed = extractJson(textOf(out));
+      if (parsed && (parsed.n_ar || parsed.light)) return { loc: parsed, provider: "cloudflare", model };
+    } catch (_) {}
+  }
+  if (env.OPENROUTER_KEY) {
+    for (const model of OR_TEXT_MODELS) {
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + env.OPENROUTER_KEY,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://mahmoud11ashraf22-code.github.io/doctor-ai/",
+            "X-Title": "Doctor AI",
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0,
+            max_tokens: 800,
+            messages: [
+              { role: "system", content: LOCALIZE_PROMPT },
+              { role: "user", content: JSON.stringify(facts) },
+            ],
+          }),
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const parsed = extractJson(data?.choices?.[0]?.message?.content || "");
+        if (parsed && (parsed.n_ar || parsed.light)) return { loc: parsed, provider: "openrouter", model };
+      } catch (_) {}
+    }
+  }
+  return { loc: null, provider: "", model: "" };
+}
+
+async function translateHealth(env, text) {
+  for (const model of CF_TEXT_MODELS) {
+    try {
+      const out = await env.AI.run(model, {
+        messages: [
+          { role: "system", content: HEALTH_PROMPT },
+          { role: "user", content: String(text) },
+        ],
+        max_tokens: 140,
+        temperature: 0,
+      });
+      const clean = str(textOf(out)).replace(/^["'«»\s]+|["'«»\s]+$/g, "");
+      if (clean && !/[\u0041-\u024F]{3,}/.test(clean)) return clean;
+    } catch (_) {}
+  }
+  if (env.OPENROUTER_KEY) {
+    for (const model of OR_TEXT_MODELS) {
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + env.OPENROUTER_KEY,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://mahmoud11ashraf22-code.github.io/doctor-ai/",
+            "X-Title": "Doctor AI",
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0,
+            max_tokens: 180,
+            messages: [
+              { role: "system", content: HEALTH_PROMPT },
+              { role: "user", content: String(text) },
+            ],
+          }),
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const clean = str(data?.choices?.[0]?.message?.content || "").replace(/^["'«»\s]+|["'«»\s]+$/g, "");
+        if (clean && !/[\u0041-\u024F]{3,}/.test(clean)) return clean;
+      } catch (_) {}
+    }
+  }
+  return "";
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await handle(request, env);
+    } catch (e) {
+      return json({ error: "حصل خطأ في السيرفر — جرّب تاني", code: "server" }, 500);
+    }
+  },
+};
+
+
+async function handleAsk(request, env) {
+  if (request.method !== "POST") return json({ error: "لازم POST", code: "method" }, 405);
+  let body;
+  try { body = await request.json(); } catch (_) { return json({ error: "الطلب مش سليم", code: "bad_request" }, 400); }
+  const question = str(body && body.question).slice(0, 400);
+  if (!question) return json({ error: "اكتب سؤالك الأول", code: "no_question" }, 400);
+  const p = (body && body.plant) || {};
+  const facts = {
+    name_ar: str(p.name_ar), name_en: str(p.name_en), sci: str(p.scientific),
+    lifespan: str(p.lifespan), stage: str(p.stage),
+    light: str(p.light), water: str(p.water), soil: str(p.soil), temp: str(p.temp),
+    toxicity: str(p.toxicity), difficulty: str(p.difficulty),
+    condition: str(p.health), problems: (Array.isArray(p.diseases) ? p.diseases.map(d => d.name).join(", ") : "")
+  };
+  const user = "بيانات النبتة: " + JSON.stringify(facts) + "\n\nسؤال المستخدم: " + question;
+
+  for (const model of CF_TEXT_MODELS) {
+    try {
+      const out = await env.AI.run(model, {
+        messages: [{ role: "system", content: ASK_SYSTEM }, { role: "user", content: user }],
+        max_tokens: 220,
+        temperature: 0.3
+      });
+      const answer = str(textOf(out)).trim();
+      if (answer && answer.length > 5) return json({ ok: true, answer, provider_ar: "Cloudflare Workers AI" });
+    } catch (_) {}
+  }
+  if (env.OPENROUTER_KEY) {
+    for (const model of OR_TEXT_MODELS) {
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + env.OPENROUTER_KEY,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://mahmoud11ashraf22-code.github.io/doctor-ai/",
+            "X-Title": "Doctor AI"
+          },
+          body: JSON.stringify({
+            model, temperature: 0.3, max_tokens: 260,
+            messages: [{ role: "system", content: ASK_SYSTEM }, { role: "user", content: user }]
+          })
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const answer = str(data?.choices?.[0]?.message?.content).trim();
+        if (answer && answer.length > 5) return json({ ok: true, answer, provider_ar: "OpenRouter" });
+      } catch (_) {}
+    }
+  }
+  return json({ error: "المساعد مش متاح دلوقتي — جرّب بعد شوية", code: "quota" }, 429);
+}
+
+async function handle(request, env) {
+  const url = new URL(request.url);
+
+  if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
+  if (url.pathname === "/health") {
+    return json({
+      ok: true,
+      v: VERSION,
+      vision: { cloudflare: CF_VISION_MODELS, openrouter: OR_VISION_MODELS },
+      text: { cloudflare: CF_TEXT_MODELS, openrouter: OR_TEXT_MODELS },
+      plantnet: Boolean(env.PLANTNET_KEY),
+      openrouter: Boolean(env.OPENROUTER_KEY),
+      species_table: Object.keys(PLANTS).length,
+      service: "nabta",
+    });
+  }
+  if (url.pathname === "/ask") return handleAsk(request, env);
+  if (url.pathname !== "/identify") return json({ error: "الصفحة مش موجودة", code: "not_found" }, 404);
+  if (request.method !== "POST") return json({ error: "لازم POST", code: "method" }, 405);
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch (_) {
+    return json({ error: "الطلب مش سليم", code: "bad_request" }, 400);
+  }
+
+  const image = typeof payload?.image === "string" ? payload.image : "";
+  if (!image) return json({ error: "مفيش صورة في الطلب", code: "no_image" }, 400);
+
+  const comma = image.indexOf(",");
+  if (comma === -1) return json({ error: "صيغة الصورة مش مفهومة", code: "bad_image" }, 400);
+  if (!/^data:image\//i.test(image.slice(0, comma))) return json({ error: "الملف لازم يكون صورة", code: "bad_image" }, 400);
+
+  let bytes;
+  try {
+    bytes = base64ToBytes(image.slice(comma + 1));
+  } catch (_) {
+    return json({ error: "مش قادر أقرا الصورة", code: "bad_image" }, 400);
+  }
+  if (bytes.length < 1024) return json({ error: "الصورة صغيرة أوي — جرّب صورة أوضح", code: "small_image" }, 400);
+  if (bytes.length > 6 * 1024 * 1024) return json({ error: "الصورة كبيرة أوي — الحد 6 ميجا", code: "big_image" }, 413);
+
+  const t0 = Date.now();
+  const attempts = [];
+  let facts = null;
+  let provider = "";
+  let visionModel = "";
+  // للاختبار: force=openrouter / force=plantnet بيتخطى المزودين اللي قبله
+  const force = str(payload?.force).toLowerCase();
+
+  // 1) Cloudflare Workers AI
+  if (force !== "openrouter" && force !== "plantnet") {
+    const cf = await cfVision(env, bytes);
+    attempts.push({ p: "cloudflare", err: cf.error ? String(cf.error).slice(0, 120) : null });
+    if (cf.facts) {
+      facts = cf.facts;
+      provider = "cloudflare";
+      visionModel = cf.model;
+    }
+  }
+
+  // 2) OpenRouter
+  if (!facts && force !== "plantnet") {
+    const or = await orVision(env, image);
+    attempts.push({ p: "openrouter", err: or.error ? String(or.error).slice(0, 120) : null });
+    if (or.facts) {
+      facts = or.facts;
+      provider = "openrouter";
+      visionModel = or.model;
+    }
+  }
+
+  // 3) Pl@ntNet (اسم النوع بس)
+  if (!facts) {
+    const pn = await plantnetIdentify(env, bytes);
+    attempts.push({ p: "plantnet", err: pn.error ? String(pn.error).slice(0, 120) : null });
+    if (pn.facts) {
+      facts = pn.facts;
+      provider = "plantnet";
+      visionModel = "plantnet";
+    }
+  }
+
+  const tVision = Date.now() - t0;
+
+  if (!facts) {
+    const allQuota = attempts.every((a) => a.err && isQuotaError(a.err));
+    if (allQuota) {
+      return json(
+        { error: "خلصت حصة التحليل المجانية دلوقتي — جرّب بعد شوية (بترجع كل يوم)", code: "quota", attempts },
+        429
+      );
+    }
+    return json(
+      { error: "مش قادر أقرا الصورة دي — جرّب صورة أوضح أو أقرب للورق", code: "bad_result", attempts },
+      502
+    );
+  }
+
+  const life = lifespanFor(facts.sci, facts.name_en, facts.life);
+  const table = plantEntry(facts.sci, facts.name_en);
+  const tableEntry = table ? table.entry : null;
+  const localName = arName(facts.sci, facts.name_en);
+
+  // مسار Pl@ntNet: من غير موديل — اسم + عناية من الجدول المحلي
+  if (provider === "plantnet") {
+    const plant = {
+      name_ar: localName || str(facts.name_en),
+      name_en: str(facts.name_en),
+      scientific: str(facts.sci),
+      confidence: Math.max(0, Math.min(100, parseInt(facts.conf, 10) || 0)),
+      lifespan: life.ar,
+      life_source: life.source,
+      light: tableEntry ? tableEntry.light : "",
+      water: tableEntry ? tableEntry.water : "",
+      soil: tableEntry ? tableEntry.soil : "",
+      temp: tableEntry ? tableEntry.temp : "",
+      toxicity: tableEntry ? tableEntry.tox : "",
+      difficulty: tableEntry ? tableEntry.diff : "",
+      stage: "",
+      health: "",
+      diseases: [],
+      prevention: "",
+      note: tableEntry ? "" : "النوع ده مش في جدول العناية المحلي، فالعناية والأمراض محتاجة الموديل الكامل.",
+    };
+    return json({
+      ok: true,
+      plant,
+      provider,
+      model: visionModel,
+      provider_ar: "Pl@ntNet",
+      partial: !tableEntry,
+      lang: "ar",
+      cached: false,
+      t: { vision: tVision, text: 0, total: Date.now() - t0 },
+      attempts,
+    });
+  }
+
+  // مسار الموديلات: كاش النوع، وإلا تعريب كامل
+  const cacheUrl = speciesCacheUrl(facts.sci, facts.name_en);
+  const cached = await cacheGet(cacheUrl);
+  let loc = null;
+  let healthAr = "";
+  let textProvider = "";
+  let cacheHit = false;
+
+  if (cached && cached.n_ar) {
+    cacheHit = true;
+    if (facts.health) healthAr = await translateHealth(env, facts.health);
+  } else {
+    const res = await localize(env, facts);
+    loc = res.loc;
+    textProvider = res.provider;
+  }
+
+  const tText = Date.now() - t0 - tVision;
+
+  if (cacheHit) {
+    const plant = {
+      name_ar: str(cached.n_ar),
+      name_en: str(cached.n_en || facts.name_en),
+      scientific: str(cached.sci || facts.sci),
+      confidence: Math.max(0, Math.min(100, parseInt(facts.conf, 10) || 0)),
+      lifespan: life.ar,
+      life_source: life.source,
+      care_source: tableEntry ? "species" : "model",
+      light: tableEntry ? tableEntry.light : str(cached.light),
+      water: tableEntry ? tableEntry.water : str(cached.water),
+      soil: tableEntry ? tableEntry.soil : str(cached.soil),
+      temp: tableEntry ? tableEntry.temp : str(cached.temp),
+      toxicity: tableEntry ? tableEntry.tox : str(cached.tox),
+      difficulty: tableEntry ? tableEntry.diff : str(cached.diff),
+      stage: arStage(facts.stage),
+      health: healthAr || str(facts.health),
+      diseases: Array.isArray(cached.diseases) ? cached.diseases : [],
+      prevention: str(cached.prev),
+      note: str(cached.note),
+    };
+    return json({
+      ok: true, plant, provider, model: visionModel,
+      provider_ar: provider === "cloudflare" ? "Cloudflare Workers AI" : "OpenRouter",
+      lang: healthAr ? "ar" : "en", cached: true,
+      t: { vision: tVision, text: tText, total: Date.now() - t0 }, attempts,
+    });
+  }
+
+  const src = loc || facts;
+  // العناية: لو النوع في الجدول المحلي بنستخدمه (ثابت وأدق من صياغة الموديل)
+  const care = tableEntry || null;
+  const pick = (localValue, modelValue) => (localValue ? localValue : str(modelValue));
+  const plant = {
+    name_ar: str(src.n_ar || localName || facts.name_en),
+    name_en: str(src.n_en || facts.name_en),
+    scientific: str(src.sci || facts.sci),
+    confidence: Math.max(0, Math.min(100, parseInt(src.conf, 10) || parseInt(facts.conf, 10) || 0)),
+    lifespan: life.ar,
+    life_source: life.source,
+    care_source: care ? "species" : "model",
+    light: pick(care && care.light, src.light || facts.light),
+    water: pick(care && care.water, src.water || facts.water),
+    soil: pick(care && care.soil, src.soil || facts.soil),
+    temp: pick(care && care.temp, src.temp || facts.temp),
+    toxicity: pick(care && care.tox, src.tox || facts.tox),
+    difficulty: pick(care && care.diff, src.diff || facts.diff),
+    stage: arStage(facts.stage),
+    health: str(src.health || facts.health),
+    diseases: cleanDiseases(src.d || facts.d),
+    prevention: str(src.prev || facts.prev),
+    note: str(src.note || facts.note),
+  };
+
+  // كاش حقول النوع بس (من غير حالة الصورة، عشان دي بتتغير مع كل صورة)
+  if (loc && plant.name_ar) {
+    await cachePut(cacheUrl, {
+      n_ar: plant.name_ar, n_en: plant.name_en, sci: plant.scientific,
+      light: plant.light, water: plant.water, soil: plant.soil, temp: plant.temp,
+      tox: plant.toxicity, diff: plant.difficulty, diseases: plant.diseases,
+      prev: plant.prevention, note: plant.note,
+    });
+  }
+
+  return json({
+    ok: true, plant, provider, model: visionModel,
+    provider_ar: provider === "cloudflare" ? "Cloudflare Workers AI" : "OpenRouter",
+    text_provider: textProvider || (cacheHit ? "cache" : ""),
+    lang: loc ? "ar" : "en", cached: false,
+    t: { vision: tVision, text: tText, total: Date.now() - t0 }, attempts,
+  });
+}

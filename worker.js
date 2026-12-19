@@ -12,7 +12,7 @@
 // ثبات العمر: العمر مش بيتساب للموديل كل مرة — جدول أنواع ثابت + شرائح ثابتة،
 // وكمان كاش للنوع 7 أيام، فالنوع الواحد بيرجّع نفس الأرقام والعناية.
 
-const VERSION = "4.1";
+const VERSION = "5.1";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -305,11 +305,14 @@ const LIFE_BUCKETS = [
 const VISION_PROMPT = `You are a botanist and plant doctor. Identify the plant in the photo and answer about it.
 
 Reply with ONLY one JSON object, no markdown, no text around it:
-{"name_en":"","sci":"","conf":0,"life":"","stage":"","light":"","water":"","soil":"","temp":"","tox":"","diff":"","health":"","d":[{"n":"","s":"","f":""},{"n":"","s":"","f":""}],"prev":"","note":""}
+{"name_en":"","sci":"","conf":0,"key":"","cands":[{"sci":"","p":0}],"life":"","stage":"","light":"","water":"","soil":"","temp":"","tox":"","diff":"","health":"","d":[{"n":"","s":"","f":""},{"n":"","s":"","f":""}],"prev":"","note":""}
 
 Rules:
 - Answer in English. Max 10 words per value.
-- name_en: common English name. sci: Latin (scientific) name. conf: integer 0-100, how sure you are of the species.
+- name_en: common English name. sci: Latin (scientific) name.
+- key: 5 to 10 words describing the visible species key: leaf shape, leaf pattern/variegation, growth habit.
+- cands: your top 3 species guesses as {"sci":"Latin name","p":0-100}, best first, p = how likely that species is. p values should add up to about 100.
+- conf: integer 0-100, how sure you are of the FIRST species. Be honest: if the photo could be a similar species, conf must be below 60. Never answer 100 unless the species is unmistakable from the photo.
 - life: expected lifetime of this plant in normal home conditions. Use EXACTLY one of these values: "1 year", "1-2 years", "2-5 years", "5-10 years", "10-15 years", "15-20 years", "20-30 years". Nothing else.
 - stage: the growth stage you SEE in this photo: exactly one of "seedling" (very small, few leaves, just started), "young" (small plant, still filling out), "mature" (full size for this species). Judge only from size, stem thickness and leaf count visible in the photo. If you cannot tell: "unknown".
 - light: light needs. water: how often to water. soil: soil type. temp: comfortable range in Celsius.
@@ -418,6 +421,34 @@ function arName(sci, nameEn) {
   const genus = normSpecies(sci, nameEn).split(" ")[0];
   if (genus && GENUS_AR[genus]) return GENUS_AR[genus];
   return "";
+}
+
+const SYNONYM_GENUS = { sansevieria: "dracaena", aloe: "aloe", zamioculcas: "zamioculcas" };
+const SYNONYM_SPECIES = {
+  "sansevieria trifasciata": "dracaena trifasciata",
+  "aloe barbadensis": "aloe vera",
+  "aloe barbadensis miller": "aloe vera",
+  "epipremnum pinnatum aureum": "epipremnum aureum"
+};
+
+function canonSci(sci) {
+  const k = normSpecies(sci, "");
+  return SYNONYM_SPECIES[k] || k;
+}
+
+function genusOf(sci) {
+  const s = canonSci(sci);
+  if (!s) return "";
+  const g = s.split(" ")[0];
+  return SYNONYM_GENUS[g] || g;
+}
+
+function normCands(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((c) => ({ sci: str(c && c.sci), p: Math.max(0, Math.min(100, parseInt(c && c.p, 10) || 0)) }))
+    .filter((c) => c.sci)
+    .slice(0, 3);
 }
 
 function arStage(v) {
@@ -814,6 +845,54 @@ async function handleAsk(request, env) {
   return json({ error: "المساعد مش متاح دلوقتي — جرّب بعد شوية", code: "quota" }, 429);
 }
 
+// رأي تاني من Pl@ntNet + مقارنة، عشان نقلل التسمية الواثقة الغلط
+async function crossCheck(env, bytes, facts, provider) {
+  const visionTop = str(facts.sci || facts.name_en);
+  const cands = normCands(facts.cands);
+  const visionConf = Math.max(0, Math.min(100, parseInt(facts.conf, 10) || 0));
+  const result = {
+    primary: visionTop,
+    uncertain: visionConf < 55,
+    confidence: visionConf,
+    alternatives: cands.filter((c) => genusOf(c.sci) !== genusOf(visionTop)).map((c) => c.sci),
+    agreement: "none",
+    plantnet_top: ""
+  };
+  if (provider === "plantnet") return result;
+  const pn = await plantnetIdentify(env, bytes);
+  if (!pn.facts || !pn.facts.sci) return result;
+  const pnTop = str(pn.facts.sci);
+  result.plantnet_top = pnTop;
+  const vGenus = genusOf(visionTop);
+  const pGenus = genusOf(pnTop);
+  if (vGenus && pGenus && vGenus === pGenus) {
+    result.agreement = "genus";
+    result.uncertain = visionConf < 45;
+    result.confidence = Math.min(95, Math.max(visionConf, 60));
+    result.alternatives = visionConf < 70
+      ? cands.filter((c) => genusOf(c.sci) !== vGenus).map((c) => c.sci)
+      : [];
+    return result;
+  }
+  const pnInCands = cands.some((c) => genusOf(c.sci) === pGenus);
+  result.uncertain = true;
+  if (pnInCands) {
+    result.primary = pnTop;
+    result.alternatives = [visionTop].concat(cands.filter((c) => genusOf(c.sci) !== pGenus).map((c) => c.sci));
+  } else {
+    result.alternatives = [pnTop].concat(cands.map((c) => c.sci));
+  }
+  result.confidence = Math.min(visionConf, 55);
+  const seen = new Set([genusOf(result.primary)]);
+  result.alternatives = result.alternatives.filter((a) => {
+    const g = genusOf(a);
+    if (!g || seen.has(g)) return false;
+    seen.add(g);
+    return true;
+  }).slice(0, 3);
+  return result;
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
 
@@ -914,8 +993,9 @@ async function handle(request, env) {
     );
   }
 
-  const life = lifespanFor(facts.sci, facts.name_en, facts.life);
-  const table = plantEntry(facts.sci, facts.name_en);
+  const xcheck = await crossCheck(env, bytes, facts, provider);
+  const life = lifespanFor(xcheck.primary || facts.sci, facts.name_en, facts.life);
+  const table = plantEntry(xcheck.primary || facts.sci, facts.name_en);
   const tableEntry = table ? table.entry : null;
   const localName = arName(facts.sci, facts.name_en);
 
@@ -926,6 +1006,9 @@ async function handle(request, env) {
       name_en: str(facts.name_en),
       scientific: str(facts.sci),
       confidence: Math.max(0, Math.min(100, parseInt(facts.conf, 10) || 0)),
+      uncertain: false,
+      alternatives: [],
+      species_key: "",
       lifespan: life.ar,
       life_source: life.source,
       light: tableEntry ? tableEntry.light : "",
@@ -978,7 +1061,10 @@ async function handle(request, env) {
       name_ar: str(cached.n_ar),
       name_en: str(cached.n_en || facts.name_en),
       scientific: str(cached.sci || facts.sci),
-      confidence: Math.max(0, Math.min(100, parseInt(facts.conf, 10) || 0)),
+      confidence: xcheck.confidence,
+      uncertain: xcheck.uncertain,
+      alternatives: xcheck.alternatives.map((a) => ({ sci: a, name_ar: arName(a, ""), name_en: a })),
+      species_key: str(facts.key),
       lifespan: life.ar,
       life_source: life.source,
       care_source: tableEntry ? "species" : "model",
@@ -1010,7 +1096,10 @@ async function handle(request, env) {
     name_ar: str(src.n_ar || localName || facts.name_en),
     name_en: str(src.n_en || facts.name_en),
     scientific: str(src.sci || facts.sci),
-    confidence: Math.max(0, Math.min(100, parseInt(src.conf, 10) || parseInt(facts.conf, 10) || 0)),
+    confidence: xcheck.confidence,
+    uncertain: xcheck.uncertain,
+    alternatives: xcheck.alternatives.map((a) => ({ sci: a, name_ar: arName(a, ""), name_en: a })),
+    species_key: str(facts.key),
     lifespan: life.ar,
     life_source: life.source,
     care_source: care ? "species" : "model",

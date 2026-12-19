@@ -213,6 +213,36 @@
   .fix ol{margin:0; padding-inline-start:18px; font-size:14px; color:var(--deep)}
   .fix ol li{margin-bottom:3px}
   .fix p{margin:0; font-size:14px; color:var(--deep)}
+
+  /* صور + كاميرا + مساعد */
+  .frame img.hero-img{width:100%; height:100%; object-fit:cover; display:block}
+  .shots{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px}
+  @media (max-width:820px){ .shots{grid-template-columns:1fr 1fr} }
+  .shotcard{background:#fff; border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:0 10px 26px rgba(11,43,33,.06)}
+  .shotcard img{width:100%; height:190px; object-fit:cover; display:block}
+  @media (max-width:820px){ .shotcard img{height:150px} }
+  .shotcard .cap2{padding:10px 12px; font-size:12.5px; color:var(--muted); font-weight:700}
+  .shotcard.wide{grid-column:span 2}
+  @media (max-width:820px){ .shotcard.wide{grid-column:span 2} }
+  /* كاميرا */
+  .cam{position:fixed; inset:0; z-index:80; background:rgba(6,20,15,.86); display:none; align-items:center; justify-content:center; padding:16px}
+  .cam.on{display:flex}
+  .cam-box{width:100%; max-width:520px; background:#0b2b21; border-radius:24px; overflow:hidden; position:relative; box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .cam-box video{width:100%; max-height:70vh; object-fit:cover; display:block; background:#000}
+  .cam-hud{position:absolute; top:12px; inset-inline:12px; background:rgba(6,20,15,.6); color:#eafff4; font-size:13px; font-weight:700; padding:8px 12px; border-radius:12px; text-align:center; backdrop-filter:blur(6px)}
+  .cam-actions{display:flex; gap:10px; padding:12px}
+  .cam-actions .btn{margin:0}
+  /* مساعد */
+  .chat{margin-top:6px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:14px}
+  .chat-log{display:flex; flex-direction:column; gap:10px; max-height:320px; overflow-y:auto; margin-bottom:10px}
+  .msg{max-width:88%; padding:10px 13px; border-radius:16px; font-size:14px; line-height:1.65}
+  .msg.q{align-self:flex-start; background:#e8f7ee; color:var(--deep); font-weight:700; border-end-start-radius:6px}
+  .msg.a{align-self:flex-end; background:#f5f8f6; border:1px solid var(--line); color:var(--ink); border-end-end-radius:6px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px}
+  .chips button{border:1px solid #cfe6d9; background:#f2fbf6; color:var(--green); border-radius:999px; padding:7px 12px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer}
+  .chat-in{display:flex; gap:8px}
+  .chat-in input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; font-family:inherit; font-size:14px; background:#fbfdfc}
+  .chat-in input:focus{outline:2px solid #b6f09c; outline-offset:1px}
 </style>
 </head>
 <body>
@@ -226,7 +256,6 @@
     <nav class="links">
       <a href="#tool">جرّب الآن</a>
       <a href="#about">عن المشروع</a>
-      <a class="gh" href="https://github.com/mahmoud11ashraf22-code/doctor-ai" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </div>
 </header>
@@ -247,12 +276,7 @@
       </div>
       <div class="art" aria-hidden="true">
         <div class="frame">
-          <svg viewBox="0 0 300 320" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M150 300c0-90 38-150 116-172-8 96-46 154-116 172z" fill="#b6f09c" opacity=".95"/>
-            <path d="M150 300c0-64-30-108-88-126 6 72 34 110 88 126z" fill="#34d399" opacity=".9"/>
-            <path d="M150 300c0-120 12-190 12-190" stroke="#0b2b21" stroke-width="6" stroke-linecap="round" opacity=".35"/>
-            <ellipse cx="150" cy="300" rx="86" ry="12" fill="#06251b" opacity=".35"/>
-          </svg>
+          <img class="hero-img" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Balazo.jpg/1280px-Balazo.jpg" alt="ورق مونستيرا" loading="eager" width="900" height="640">
         </div>
         <div class="chip c1">🌱 <span>مونستيرا</span></div>
         <div class="chip c2">⏳ <b>10–15</b> سنة</div>
@@ -340,6 +364,17 @@
         <div class="disease" id="r-dis"></div>
         <p class="fineprint" id="r-prev" style="text-align:start; margin-top:12px"></p>
 
+        <h3 class="sec">اسأل عن النبتة <span class="tag">مساعد مجاني</span></h3>
+        <div class="chat">
+          <div class="chat-log" id="chatLog"></div>
+          <div class="chips" id="chatChips"></div>
+          <div class="chat-in">
+            <input id="chatText" type="text" placeholder="اكتب سؤالك… مثال: أرويها كل قد إيه؟" aria-label="سؤال عن النبتة">
+            <button class="btn" id="chatSend" style="width:auto; margin:0; padding:12px 18px; font-size:15px">اسأل</button>
+          </div>
+          <p class="fineprint" style="text-align:start; margin-top:10px">المساعد بيجاوب من بيانات النبتة اللي فوق + معرفة عامة عن العناية. مش تشخيص طبي أو بيطري — لو في حالة تسمم كلّم متخصص.</p>
+        </div>
+
         <div class="partial" id="r-partial"></div>
 
         <div class="note">
@@ -351,6 +386,29 @@
           <button class="btn ghost" id="again">🔄 صورة تانية</button>
           <a class="btn ghost" href="#about">إزاي بيشتغل؟</a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">نباتات بيعرفها</h2>
+    <p style="color:var(--muted); margin:0; font-size:14.5px">من نباتات البيت الشائعة، وفيها نباتات بتنمو في مية لوحدها من غير تربة.</p>
+    <div class="shots">
+      <div class="shotcard wide">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Broad_leaved_houseplant_taking_root_in_jar_of_water.jpg/960px-Broad_leaved_houseplant_taking_root_in_jar_of_water.jpg" alt="نبات بيتجذّر في برطمان مية" loading="lazy" width="960" height="1280">
+        <div class="cap2">نبات بيتجذّر في برطمان مية — نباتات كتير بتعيش كده، والمساعد بيقولك لو نبتتك منهم وإزاي تنقلها للتربة.</div>
+      </div>
+      <div class="shotcard">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Snake_plant_Sansevieria_growing_in_a_pot_portrait.jpg/960px-Snake_plant_Sansevieria_growing_in_a_pot_portrait.jpg" alt="نبات الأفعى في أصيص" loading="lazy" width="960" height="1280">
+        <div class="cap2">نبات الأفعى</div>
+      </div>
+      <div class="shotcard">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Ficus_lyrata_393081768.jpg/960px-Ficus_lyrata_393081768.jpg" alt="فيكس ليراتا" loading="lazy" width="960" height="1280">
+        <div class="cap2">فيكس ليراتا</div>
+      </div>
+      <div class="shotcard">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Small_echeveria_D2204.jpg/960px-Small_echeveria_D2204.jpg" alt="إيكيفيريا" loading="lazy" width="960" height="1280">
+        <div class="cap2">إيكيفيريا</div>
       </div>
     </div>
   </section>
@@ -373,7 +431,7 @@
         <div class="card">
           <div class="ico">🔓</div>
           <h4>مفتوح المصدر</h4>
-          <p>الكود كله على GitHub برخصة MIT: تقدر تقراه، تعدّله، وتستخدمه في مشروعك. من تطوير <b>محمود أشرف</b>.</p>
+          <p>الكود مفتوح المصدر برخصة MIT: تقدر تقراه، تعدّله، وتستخدمه في مشروعك. من تطوير <b>محمود أشرف</b>.</p>
         </div>
       </div>
 
@@ -383,11 +441,21 @@
           الموقع شغال على حصة مجانية من Cloudflare Workers AI، فممكن توصل لحدها في يوم مزدحم وتظهرلك رسالة «خلصت الحصة دلوقتي — جرّب بعد شوية»، وبترجع تلقائيًا. الموديل بياخد من 5 لـ 25 ثانية للتحليل، وأحيانًا بيغلط في الأنواع القريبة من بعضها، ودرجة «الثقة» تقدير منه مش ضمان. الصور مش بتتخزن عندنا، بتروح للموديل وبس.
         </p>
         <div class="stack">
-          <span>HTML/CSS/JS</span><span>Cloudflare Workers AI</span><span>Llama Vision</span><span>GitHub Pages</span><span>MIT</span>
+          <span>HTML/CSS/JS</span><span>موديلات رؤية مجانية</span><span>Llama Vision</span><span>مساعد عربي</span><span>MIT</span>
         </div>
       </div>
     </div>
   </section>
+<div class="cam" id="camSheet" aria-hidden="true">
+  <div class="cam-box">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <div class="cam-hud" id="camHud">قرّب الكاميرا على النبتة… هصوّر لوحدي لما الصورة تبقى واضحة</div>
+    <div class="cam-actions">
+      <button class="btn" id="camShot">التقط دلوقتي</button>
+      <button class="btn ghost" id="camClose">إلغاء</button>
+    </div>
+  </div>
+</div>
 </main>
 
 <footer>
@@ -397,7 +465,7 @@
       Doctor AI
     </div>
     <div>من تطوير <b style="color:#fff">محمود أشرف</b> · مفتوح المصدر برخصة MIT</div>
-    <div><a href="https://github.com/mahmoud11ashraf22-code/doctor-ai" target="_blank" rel="noopener">الكود على GitHub ↗</a></div>
+    <div style="max-width:520px; font-size:12px; opacity:.85">صور النباتات من Wikimedia Commons: AmiGueko, Hellacious2, 999real, Djibo Zanzot, Tangopaso — رخصة CC BY-SA 4.0 أو CC0 أو ملكية عامة.</div>
   </div>
 </footer>
 
@@ -414,7 +482,9 @@ let files = [];
 /* ===== رفع الصور ===== */
 $("drop").addEventListener("click", () => $("file").click());
 $("drop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") $("file").click(); });
-$("cambtn").addEventListener("click", () => $("cam").click());
+$("cambtn").addEventListener("click", openCamera);
+$("camClose").addEventListener("click", closeCamera);
+$("camShot").addEventListener("click", () => captureNow(true));
 ["dragover","dragenter"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
 ["dragleave","drop"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
 $("drop").addEventListener("drop", e => addFiles(e.dataTransfer.files));
@@ -434,6 +504,148 @@ function addFiles(list) {
   }
   renderThumbs();
 }
+
+/* ===== كاميرا أوتوماتيك ===== */
+let camStream = null, camTimer = null, camStill = 0;
+const camCanvas = document.createElement("canvas");
+
+async function openCamera() {
+  hideErr();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showErr("المتصفح ده مش بيدعم الكاميرا — ارفع صورة من الجهاز.");
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 1280 } },
+      audio: false
+    });
+  } catch (e) {
+    showErr("مش قادر أفتح الكاميرا (يمكن الإذن مقفول) — ارفع صورة من الجهاز.");
+    return;
+  }
+  const v = $("camVideo");
+  v.srcObject = camStream;
+  try { await v.play(); } catch (_) {}
+  $("camHud").textContent = "قرّب الكاميرا على النبتة… هصوّر لوحدي لما الصورة تبقى واضحة";
+  $("camSheet").classList.add("on");
+  camStill = 0;
+  camTimer = setInterval(autoTick, 450);
+}
+
+function closeCamera() {
+  if (camTimer) { clearInterval(camTimer); camTimer = null; }
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  const v = $("camVideo"); if (v) v.srcObject = null;
+  $("camSheet").classList.remove("on");
+}
+
+function frameStats() {
+  const v = $("camVideo");
+  if (!v || !v.videoWidth) return null;
+  const w = 160, h = Math.max(1, Math.round(v.videoHeight / v.videoWidth * 160));
+  camCanvas.width = w; camCanvas.height = h;
+  const ctx = camCanvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(v, 0, 0, w, h);
+  const d = ctx.getImageData(0, 0, w, h).data;
+  let sum = 0, sum2 = 0, sharp = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const g = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      sum += g; sum2 += g * g;
+      if (x < w - 1 && y < h - 1) {
+        const r = (y * w + x + 1) * 4, b = ((y + 1) * w + x) * 4;
+        sharp += Math.abs(g - d[r]) + Math.abs(g - d[b]);
+      }
+    }
+  }
+  const n = w * h;
+  const mean = sum / n;
+  return { mean, sharp: sharp / n, var: sum2 / n - mean * mean };
+}
+
+// بتصوّر لوحدها لما الصورة تبقى مضوّية وواضحة ومستقرة
+function autoTick() {
+  const st = frameStats();
+  if (!st) return;
+  const bright = st.mean > 45 && st.mean < 225;
+  const sharpEnough = st.sharp > 9;
+  if (bright && sharpEnough) {
+    camStill++;
+    $("camHud").textContent = "ثبّت لحظة… " + Math.min(3, camStill) + "/3";
+    if (camStill >= 3) captureNow(false);
+  } else {
+    camStill = 0;
+    $("camHud").textContent = st.mean <= 45
+      ? "الدنيا ضلمة — قرّب النبتة لضوء أحسن"
+      : (sharpEnough ? "ثبّت الكاميرا شوية…" : "قرّب الكاميرا على النبتة…");
+  }
+}
+
+function captureNow(manual) {
+  const v = $("camVideo");
+  if (!v || !v.videoWidth) { if (manual) showErr("الكاميرا لسه بتفتح — استنى لحظة."); return; }
+  const maxSide = 1280;
+  const scale = Math.min(1, maxSide / Math.max(v.videoWidth, v.videoHeight));
+  const cw = Math.round(v.videoWidth * scale), ch = Math.round(v.videoHeight * scale);
+  const c = document.createElement("canvas");
+  c.width = cw; c.height = ch;
+  c.getContext("2d").drawImage(v, 0, 0, cw, ch);
+  c.toBlob(blob => {
+    if (!blob) { showErr("مش قادر آخد الصورة — جرّب تاني."); return; }
+    closeCamera();
+    addFiles([new File([blob], "camera.jpg", { type: "image/jpeg" })]);
+    analyze();
+  }, "image/jpeg", 0.88);
+}
+
+/* ===== مساعد النبتة ===== */
+let lastPlant = null;
+const ASK_SUGGEST = ["أرويها كل قد إيه؟", "ينفع أحطها في مية بدل التربة؟", "لو الورق بقى أصفر أعمل إيه؟", "هي سامة للقطط؟"];
+
+function renderChips() {
+  const box = $("chatChips");
+  box.innerHTML = "";
+  ASK_SUGGEST.forEach(q => {
+    const b = document.createElement("button");
+    b.textContent = q;
+    b.onclick = () => askPlant(q);
+    box.appendChild(b);
+  });
+}
+
+function addMsg(text, who) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = text;
+  $("chatLog").appendChild(d);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+  return d;
+}
+
+async function askPlant(question) {
+  const q = String(question || "").trim();
+  if (!q) return;
+  addMsg(q, "q");
+  $("chatText").value = "";
+  const pending = addMsg("بفكر…", "a");
+  try {
+    const res = await fetch(API_BASE + "/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, plant: lastPlant || {} })
+    });
+    const data = await res.json().catch(() => ({}));
+    pending.textContent = data.answer || data.error || "مش قادر أجاوب دلوقتي — جرّب تاني.";
+  } catch (e) {
+    pending.textContent = "مش قادر أوصل للسيرفر — جرّب تاني.";
+  }
+}
+
+$("chatSend").addEventListener("click", () => askPlant($("chatText").value));
+$("chatText").addEventListener("keydown", e => { if (e.key === "Enter") askPlant($("chatText").value); });
+renderChips();
 
 function renderThumbs() {
   const box = $("thumbs");
@@ -588,6 +800,8 @@ function splitSteps(text) {
 
 function render(p, lang, meta) {
   meta = meta || {};
+  lastPlant = p;
+  $("chatLog").innerHTML = "";
   const shot = $("r-photo");
   if (lastShot) { shot.src = lastShot; shot.classList.add("on"); } else { shot.classList.remove("on"); }
   const src = $("r-src");

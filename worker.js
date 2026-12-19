@@ -12,7 +12,7 @@
 // ثبات العمر: العمر مش بيتساب للموديل كل مرة — جدول أنواع ثابت + شرائح ثابتة،
 // وكمان كاش للنوع 7 أيام، فالنوع الواحد بيرجّع نفس الأرقام والعناية.
 
-const VERSION = "3.4";
+const VERSION = "4.0";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -339,6 +339,16 @@ Rules:
 - Do not add information that is not in the input.`;
 
 const HEALTH_PROMPT = `Translate this plant condition description into one simple Arabic sentence of 8 to 14 words, Egyptian-friendly, no English words, no quotes, no explanation. Reply with the sentence only.`;
+
+
+const ASK_SYSTEM = `أنت مساعد نباتات مصري بسيط وودود جوه موقع Doctor AI.
+قواعد:
+- اكتب بالعربي المصري، من 2 لـ 4 جمل (60 كلمة كحد أقصى). من غير مقدمات ولا تكرار للسؤال.
+- اعتمد أول حاجة على بيانات النبتة اللي جاية مع السؤال، وبعدها معرفة عامة عن العناية بالنباتات.
+- متخترعش أرقام أو جرعات مبيدات أو أدوية. لو محتاج تفصيل خطير، قول يروح لمشتل أو متخصص.
+- لو السؤال عن تسمم لإنسان أو حيوان: أول جملة "كلّم طبيب/بيطري فورًا"، وبعدها المعلومة العامة بس.
+- لو السؤال مش عن النبتة أو العناية بها، قول في جملة إنك بتساعد بس في النبتة دي وأسئلة العناية.
+- مفيش أي كلام عن نفسك كموديل أو عن الشركة اللي عاملة الموديل.`;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -749,6 +759,60 @@ export default {
   },
 };
 
+
+async function handleAsk(request, env) {
+  if (request.method !== "POST") return json({ error: "لازم POST", code: "method" }, 405);
+  let body;
+  try { body = await request.json(); } catch (_) { return json({ error: "الطلب مش سليم", code: "bad_request" }, 400); }
+  const question = str(body && body.question).slice(0, 400);
+  if (!question) return json({ error: "اكتب سؤالك الأول", code: "no_question" }, 400);
+  const p = (body && body.plant) || {};
+  const facts = {
+    name_ar: str(p.name_ar), name_en: str(p.name_en), sci: str(p.scientific),
+    lifespan: str(p.lifespan), stage: str(p.stage),
+    light: str(p.light), water: str(p.water), soil: str(p.soil), temp: str(p.temp),
+    toxicity: str(p.toxicity), difficulty: str(p.difficulty),
+    condition: str(p.health), problems: (Array.isArray(p.diseases) ? p.diseases.map(d => d.name).join(", ") : "")
+  };
+  const user = "بيانات النبتة: " + JSON.stringify(facts) + "\n\nسؤال المستخدم: " + question;
+
+  for (const model of CF_TEXT_MODELS) {
+    try {
+      const out = await env.AI.run(model, {
+        messages: [{ role: "system", content: ASK_SYSTEM }, { role: "user", content: user }],
+        max_tokens: 220,
+        temperature: 0.3
+      });
+      const answer = str(textOf(out)).trim();
+      if (answer && answer.length > 5) return json({ ok: true, answer, provider_ar: "Cloudflare Workers AI" });
+    } catch (_) {}
+  }
+  if (env.OPENROUTER_KEY) {
+    for (const model of OR_TEXT_MODELS) {
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + env.OPENROUTER_KEY,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://mahmoud11ashraf22-code.github.io/doctor-ai/",
+            "X-Title": "Doctor AI"
+          },
+          body: JSON.stringify({
+            model, temperature: 0.3, max_tokens: 260,
+            messages: [{ role: "system", content: ASK_SYSTEM }, { role: "user", content: user }]
+          })
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const answer = str(data?.choices?.[0]?.message?.content).trim();
+        if (answer && answer.length > 5) return json({ ok: true, answer, provider_ar: "OpenRouter" });
+      } catch (_) {}
+    }
+  }
+  return json({ error: "المساعد مش متاح دلوقتي — جرّب بعد شوية", code: "quota" }, 429);
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
 
@@ -765,6 +829,7 @@ async function handle(request, env) {
       service: "nabta",
     });
   }
+  if (url.pathname === "/ask") return handleAsk(request, env);
   if (url.pathname !== "/identify") return json({ error: "الصفحة مش موجودة", code: "not_found" }, 404);
   if (request.method !== "POST") return json({ error: "لازم POST", code: "method" }, 405);
 

@@ -289,6 +289,12 @@
   .spitem b{font-size:14.5px; color:var(--deep)}
   .spitem span{font-size:12px; color:var(--muted)}
   .spnone{font-size:13px; color:var(--muted); margin-top:8px}
+  .hist{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .hist:empty{display:none}
+  .hchip{font-family:inherit; font-size:12.5px; font-weight:700; color:var(--deep); background:#f2faf5; border:1px solid var(--line); border-radius:999px; padding:6px 12px; cursor:pointer}
+  .hchip:hover{border-color:var(--green)}
+  .wrongbtn{display:block; width:100%; margin-top:14px; font-family:inherit; font-size:13.5px; font-weight:800; color:var(--deep); background:#fff; border:1.5px dashed var(--line); border-radius:14px; padding:11px; cursor:pointer}
+  .wrongbtn:hover{border-color:var(--green); background:#f7fdf9}
 </style>
 </head>
 <body>
@@ -358,6 +364,7 @@
           <button class="btn ghost" id="spgo" type="button" style="margin:0">دوّر</button>
         </div>
         <div class="spres" id="spres" aria-live="polite"></div>
+        <div class="hist" id="hist"></div>
       </div>
 
       <div class="loading" id="loading" aria-live="polite">
@@ -422,6 +429,7 @@
         <div class="disease" id="r-dis"></div>
         <div class="alts" id="r-poss"></div>
         <p class="fineprint" id="r-prev" style="text-align:start; margin-top:12px"></p>
+        <button class="wrongbtn" id="wrongbtn" type="button">مش دي النبتة؟ دوّر بالاسم</button>
 
         <h3 class="sec">اسأل عن النبتة <span class="tag">مساعد مجاني</span></h3>
         <div class="chat">
@@ -793,9 +801,16 @@ async function askPlant(question) {
   }
 }
 
+$("wrongbtn").addEventListener("click", () => {
+  const q = $("spq");
+  $("spq").scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => q.focus(), 400);
+});
+
 $("chatSend").addEventListener("click", () => askPlant($("chatText").value));
 $("chatText").addEventListener("keydown", e => { if (e.key === "Enter") askPlant($("chatText").value); });
 renderChips();
+renderHist();
 
 function renderThumbs() {
   const box = $("thumbs");
@@ -999,6 +1014,52 @@ async function searchSpecies() {
   }
 }
 
+// سجلّ آخر التحليلات (في المتصفح بس — مفيش حاجة بتتبعت للسيرفر)
+const HIST_KEY = "doctorai_hist_v1";
+function readHist() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]").slice(0, 6); } catch (_) { return []; }
+}
+function pushHist(p) {
+  try {
+    const item = {
+      name_ar: p.name_ar || "", scientific: p.scientific || "", name_en: p.name_en || "",
+      lifespan: p.lifespan || "", life_source: p.life_source || "species",
+      water: p.water || "", light: p.light || "", soil: p.soil || "", temp: p.temp || "",
+      toxicity: p.toxicity || "", difficulty: p.difficulty || "", ts: Date.now(),
+    };
+    if (!item.name_ar && !item.scientific) return;
+    const list = readHist().filter((x) => (x.scientific || x.name_ar) !== (item.scientific || item.name_ar));
+    list.unshift(item);
+    localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 6)));
+    renderHist();
+  } catch (_) {}
+}
+function renderHist() {
+  const box = $("hist");
+  if (!box) return;
+  box.innerHTML = "";
+  readHist().forEach((h) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hchip";
+    b.textContent = "🕘 " + (h.name_ar || h.scientific);
+    b.addEventListener("click", () => {
+      lastShot = null;
+      render({
+        name_ar: h.name_ar, scientific: h.scientific, name_en: h.name_en,
+        confidence: 0, lifespan: h.lifespan, life_source: h.life_source || "species",
+        health: "من سجلّك، مش من تحليل جديد",
+        water: h.water, light: h.light, soil: h.soil, temp: h.temp,
+        toxicity: h.toxicity, difficulty: h.difficulty,
+        diseases: [], alternatives: [], uncertain: false,
+      }, "ar", { fromTable: true, provider_ar: "سجلّك (من غير صورة)" });
+      $("result").classList.add("on");
+      scrollToResult();
+    });
+    box.appendChild(b);
+  });
+}
+
 function showFromTable(r0) {
   const life = Array.isArray(r0.life) ? r0.life[0] + "–" + r0.life[1] + " سنة" : "";
   lastShot = null;
@@ -1020,6 +1081,7 @@ function showFromTable(r0) {
 function render(p, lang, meta) {
   meta = meta || {};
   lastPlant = p;
+  if (!meta.fromTable) pushHist(p);
   $("chatLog").innerHTML = "";
   const shot = $("r-photo");
   if (lastShot) { shot.src = lastShot; shot.classList.add("on"); } else { shot.classList.remove("on"); }

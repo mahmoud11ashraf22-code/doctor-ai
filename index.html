@@ -193,6 +193,24 @@
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .err{display:none; margin-top:14px; background:#fdecec; border:1px solid #f5c2c2; color:#8a1f1f; border-radius:14px; padding:12px 14px; font-size:14px}
   .err.on{display:block}
+
+  /* v3: صورة التحليل + مصدر الرد + خطوات العلاج */
+  .headline{display:flex; gap:14px; align-items:center; min-width:0}
+  .shot{width:88px; height:88px; border-radius:18px; object-fit:cover; border:1px solid var(--line); background:#eef4f0; flex:0 0 auto; display:none}
+  .shot.on{display:block}
+  @media (max-width:560px){ .shot{width:64px; height:64px; border-radius:14px} }
+  .src{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; font-size:12px; color:var(--muted); font-weight:700}
+  .src .tag2{background:#eef7f1; border:1px solid #d5eadf; color:var(--green); border-radius:999px; padding:3px 10px}
+  .src a{color:var(--green); text-decoration:underline}
+  .cap{font-size:11.5px; color:#9fe3c0; margin-top:6px; font-weight:700}
+  .partial{margin-top:14px; background:#eef7fb; border:1px solid #cfe4ef; color:#155169; border-radius:14px; padding:12px 14px; font-size:13.5px; display:none}
+  .partial.on{display:block}
+  .dis .lab{display:block; font-size:11.5px; font-weight:900; color:#8a2c1a; letter-spacing:.3px; margin:0 0 2px}
+  .dis .signs{margin:0 0 10px; font-size:14px; color:var(--deep)}
+  .fix b{display:block; font-size:11.5px; font-weight:900; color:var(--green); letter-spacing:.3px; margin-bottom:4px}
+  .fix ol{margin:0; padding-inline-start:18px; font-size:14px; color:var(--deep)}
+  .fix ol li{margin-bottom:3px}
+  .fix p{margin:0; font-size:14px; color:var(--deep)}
 </style>
 </head>
 <body>
@@ -275,10 +293,14 @@
     <div id="result">
       <div class="card">
         <div class="head">
-          <div>
-            <div class="kicker">نتيجة التحليل</div>
-            <h2 class="pname" id="r-name">—</h2>
-            <div class="psci" id="r-sci">—</div>
+          <div class="headline">
+            <img class="shot" id="r-photo" alt="الصورة اللي اتحللت">
+            <div>
+              <div class="kicker">نتيجة التحليل</div>
+              <h2 class="pname" id="r-name">—</h2>
+              <div class="psci" id="r-sci">—</div>
+              <div class="src" id="r-src"></div>
+            </div>
           </div>
           <div class="conf">
             <div class="ring" id="r-ring" style="--p:0"><span id="r-conf">0%</span></div>
@@ -293,6 +315,7 @@
           <div class="tile life">
             <h4>العمر الافتراضي</h4>
             <div class="big" id="r-life">—</div>
+            <div class="cap" id="r-lifecap"></div>
           </div>
           <div class="tile">
             <h4>حالة النبتة في الصورة</h4>
@@ -313,6 +336,8 @@
         <h3 class="sec">الأمراض والمشاكل الشائعة <span class="tag">وإزاي تتعالج</span></h3>
         <div class="disease" id="r-dis"></div>
         <p class="fineprint" id="r-prev" style="text-align:start; margin-top:12px"></p>
+
+        <div class="partial" id="r-partial"></div>
 
         <div class="note">
           <span style="font-size:18px; line-height:1.2">⚠️</span>
@@ -476,6 +501,7 @@ async function buildCollage(list) {
 
 /* ===== التحليل ===== */
 let timerId = null;
+let lastShot = "";
 function startLoading() {
   $("loading").classList.add("on");
   $("go").disabled = true;
@@ -521,6 +547,7 @@ async function analyze() {
   startLoading();
   try {
     const image = await buildCollage(files);
+    lastShot = image;
     const ctrl = new AbortController();
     const killer = setTimeout(() => ctrl.abort(), 75000);
     const res = await fetch(API_BASE + "/identify", {
@@ -532,7 +559,7 @@ async function analyze() {
     clearTimeout(killer);
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) throw new Error(data.error || "حصلت مشكلة في التحليل — جرّب تاني");
-    render(data.plant, data.lang);
+    render(data.plant, data.lang, data);
   } catch (e) {
     const msg = e.name === "AbortError"
       ? "التحليل خد وقت أطول من المعتاد — جرّب صورة أوضح أو أعد المحاولة."
@@ -543,7 +570,41 @@ async function analyze() {
   }
 }
 
-function render(p, lang) {
+function splitSteps(text) {
+  const t = String(text || "").trim();
+  if (!t) return [];
+  const parts = t.split(/\s*(?:^|\s)\d{1,2}[).\-]\s*/).map(x => x.trim()).filter(Boolean);
+  return parts.length > 1 ? parts : [];
+}
+
+function render(p, lang, meta) {
+  meta = meta || {};
+  const shot = $("r-photo");
+  if (lastShot) { shot.src = lastShot; shot.classList.add("on"); } else { shot.classList.remove("on"); }
+  const src = $("r-src");
+  src.innerHTML = "";
+  const who = document.createElement("span");
+  who.className = "tag2";
+  who.textContent = "اللي رد: " + (meta.provider_ar || "Cloudflare Workers AI");
+  src.appendChild(who);
+  if (meta.provider === "plantnet") {
+    const a = document.createElement("a");
+    a.href = "https://plantnet.org/"; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Powered by Pl@ntNet ↗";
+    src.appendChild(a);
+  }
+  if (meta.t && meta.t.total) {
+    const tm = document.createElement("span");
+    tm.textContent = "التحليل خد " + Math.round(meta.t.total / 1000) + " ثانية";
+    src.appendChild(tm);
+  }
+  const part = $("r-partial");
+  if (meta.partial) {
+    part.textContent = "التحليل ده اتعمل من غير الموديل الكامل (المزوّد اللي رد بيعرف النوع بس)، فحالة النبتة في الصورة والأمراض مش متاحة دلوقتي. جرّب تاني بعد شوية لو محتاجها.";
+    part.classList.add("on");
+  } else {
+    part.classList.remove("on");
+  }
   $("r-name").textContent = p.name_ar || "—";
   const sci = [p.name_en, p.scientific].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" · ");
   $("r-sci").textContent = sci || "—";
@@ -551,6 +612,9 @@ function render(p, lang) {
   $("r-ring").style.setProperty("--p", conf);
   $("r-conf").textContent = conf + "%";
   $("r-life").textContent = p.lifespan || "—";
+  $("r-lifecap").textContent = p.life_source === "species"
+    ? "تقدير ثابت للنوع ده في البيت"
+    : "تقدير الموديل للنوع ده";
   $("r-health").textContent = p.health || "—";
   $("r-water").textContent = p.water || "—";
   $("r-light").textContent = p.light || "—";
@@ -569,9 +633,20 @@ function render(p, lang) {
       const el = document.createElement("div");
       el.className = "dis";
       const h = document.createElement("h5"); h.textContent = d.name || "مشكلة";
-      const s = document.createElement("p"); s.innerHTML = "<b>العلامات:</b> "; s.append(document.createTextNode(d.signs || "—"));
-      const f = document.createElement("div"); f.className = "fix"; f.textContent = "العلاج: " + (d.fix || "—");
-      el.append(h, s, f);
+      const lab = document.createElement("span"); lab.className = "lab"; lab.textContent = "الأعراض";
+      const s = document.createElement("p"); s.className = "signs"; s.textContent = d.signs || "—";
+      const f = document.createElement("div"); f.className = "fix";
+      const fl = document.createElement("b"); fl.textContent = "خطوات العلاج";
+      f.appendChild(fl);
+      const steps = splitSteps(d.fix);
+      if (steps.length > 1) {
+        const ol = document.createElement("ol");
+        steps.forEach(st => { const li = document.createElement("li"); li.textContent = st; ol.appendChild(li); });
+        f.appendChild(ol);
+      } else {
+        const p2 = document.createElement("p"); p2.textContent = d.fix || "—"; f.appendChild(p2);
+      }
+      el.append(h, lab, s, f);
       dis.appendChild(el);
     });
   }

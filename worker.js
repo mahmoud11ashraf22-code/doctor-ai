@@ -12,7 +12,7 @@
 // ثبات العمر: العمر مش بيتساب للموديل كل مرة — جدول أنواع ثابت + شرائح ثابتة،
 // وكمان كاش للنوع 7 أيام، فالنوع الواحد بيرجّع نفس الأرقام والعناية.
 
-const VERSION = "3.0";
+const VERSION = "3.2";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -305,12 +305,13 @@ const LIFE_BUCKETS = [
 const VISION_PROMPT = `You are a botanist and plant doctor. Identify the plant in the photo and answer about it.
 
 Reply with ONLY one JSON object, no markdown, no text around it:
-{"name_en":"","sci":"","conf":0,"life":"","light":"","water":"","soil":"","temp":"","tox":"","diff":"","health":"","d":[{"n":"","s":"","f":""},{"n":"","s":"","f":""}],"prev":"","note":""}
+{"name_en":"","sci":"","conf":0,"life":"","stage":"","light":"","water":"","soil":"","temp":"","tox":"","diff":"","health":"","d":[{"n":"","s":"","f":""},{"n":"","s":"","f":""}],"prev":"","note":""}
 
 Rules:
 - Answer in English. Max 10 words per value.
 - name_en: common English name. sci: Latin (scientific) name. conf: integer 0-100, how sure you are of the species.
 - life: expected lifetime of this plant in normal home conditions. Use EXACTLY one of these values: "1 year", "1-2 years", "2-5 years", "5-10 years", "10-15 years", "15-20 years", "20-30 years". Nothing else.
+- stage: the growth stage you SEE in this photo: exactly one of "seedling" (very small, few leaves, just started), "young" (small plant, still filling out), "mature" (full size for this species). Judge only from size, stem thickness and leaf count visible in the photo. If you cannot tell: "unknown".
 - light: light needs. water: how often to water. soil: soil type. temp: comfortable range in Celsius.
 - tox: "toxic to pets and children" or "safe" or "unknown".
 - diff: one word: "easy", "medium" or "hard".
@@ -405,6 +406,14 @@ function arName(sci, nameEn) {
   if (hit && hit.entry.ar) return hit.entry.ar;
   const genus = normSpecies(sci, nameEn).split(" ")[0];
   if (genus && GENUS_AR[genus]) return GENUS_AR[genus];
+  return "";
+}
+
+function arStage(v) {
+  const s = String(v || "").toLowerCase();
+  if (s.includes("seed") || s.includes("ش")) return "شتلة";
+  if (s.includes("young") || s.includes("juvenile")) return "صغيرة";
+  if (s.includes("mature") || s.includes("adult")) return "ناضجة";
   return "";
 }
 
@@ -699,6 +708,34 @@ async function translateHealth(env, text) {
       if (clean && !/[\u0041-\u024F]{3,}/.test(clean)) return clean;
     } catch (_) {}
   }
+  if (env.OPENROUTER_KEY) {
+    for (const model of OR_TEXT_MODELS) {
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + env.OPENROUTER_KEY,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://mahmoud11ashraf22-code.github.io/doctor-ai/",
+            "X-Title": "Doctor AI",
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0,
+            max_tokens: 180,
+            messages: [
+              { role: "system", content: HEALTH_PROMPT },
+              { role: "user", content: String(text) },
+            ],
+          }),
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const clean = str(data?.choices?.[0]?.message?.content || "").replace(/^["'«»\s]+|["'«»\s]+$/g, "");
+        if (clean && !/[\u0041-\u024F]{3,}/.test(clean)) return clean;
+      } catch (_) {}
+    }
+  }
   return "";
 }
 
@@ -831,6 +868,7 @@ async function handle(request, env) {
       temp: tableEntry ? tableEntry.temp : "",
       toxicity: tableEntry ? tableEntry.tox : "",
       difficulty: tableEntry ? tableEntry.diff : "",
+      stage: "",
       health: "",
       diseases: [],
       prevention: "",
@@ -883,6 +921,7 @@ async function handle(request, env) {
       temp: str(cached.temp),
       toxicity: str(cached.tox),
       difficulty: str(cached.diff),
+      stage: arStage(facts.stage),
       health: healthAr || str(facts.health),
       diseases: Array.isArray(cached.diseases) ? cached.diseases : [],
       prevention: str(cached.prev),
@@ -910,6 +949,7 @@ async function handle(request, env) {
     temp: str(src.temp || facts.temp),
     toxicity: str(src.tox || facts.tox),
     difficulty: str(src.diff || facts.diff),
+    stage: arStage(facts.stage),
     health: str(src.health || facts.health),
     diseases: cleanDiseases(src.d || facts.d),
     prevention: str(src.prev || facts.prev),

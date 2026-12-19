@@ -203,6 +203,8 @@
   .src .tag2{background:#eef7f1; border:1px solid #d5eadf; color:var(--green); border-radius:999px; padding:3px 10px}
   .src a{color:var(--green); text-decoration:underline}
   .cap{font-size:11.5px; color:#9fe3c0; margin-top:6px; font-weight:700}
+  .stage{margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); font-size:13px; color:var(--muted); line-height:1.5}
+  .stage b{color:var(--deep); font-weight:900}
   .partial{margin-top:14px; background:#eef7fb; border:1px solid #cfe4ef; color:#155169; border-radius:14px; padding:12px 14px; font-size:13.5px; display:none}
   .partial.on{display:block}
   .dis .lab{display:block; font-size:11.5px; font-weight:900; color:#8a2c1a; letter-spacing:.3px; margin:0 0 2px}
@@ -320,6 +322,7 @@
           <div class="tile">
             <h4>حالة النبتة في الصورة</h4>
             <div class="big" id="r-health" style="font-size:16.5px; line-height:1.6">—</div>
+            <div class="stage" id="r-stage"></div>
           </div>
         </div>
 
@@ -622,6 +625,14 @@ function render(p, lang, meta) {
     ? "تقدير ثابت للنوع ده في البيت"
     : "تقدير الموديل للنوع ده";
   $("r-health").textContent = p.health || "—";
+  const stEl = $("r-stage");
+  if (p.stage) {
+    stEl.innerHTML = "<b>المرحلة التقديرية:</b> " + p.stage + " · تقدير من شكل النبتة في الصورة، مش عمرها بالسنين";
+  } else if (meta.partial) {
+    stEl.textContent = "المرحلة التقديرية: مش متاحة في المسار ده";
+  } else {
+    stEl.textContent = "المرحلة التقديرية: مش واضحة من الصورة";
+  }
   $("r-water").textContent = p.water || "—";
   $("r-light").textContent = p.light || "—";
   $("r-soil").textContent = p.soil || "—";

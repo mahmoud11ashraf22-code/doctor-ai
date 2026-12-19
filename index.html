@@ -293,6 +293,12 @@
   .hist:empty{display:none}
   .hchip{font-family:inherit; font-size:12.5px; font-weight:700; color:var(--deep); background:#f2faf5; border:1px solid var(--line); border-radius:999px; padding:6px 12px; cursor:pointer}
   .hchip:hover{border-color:var(--green)}
+  .guidegrid{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px}
+  @media (max-width:520px){ .guidegrid{grid-template-columns:1fr 1fr; gap:8px} }
+  .gcard{display:block; width:100%; text-align:start; background:#fff; border:1px solid var(--line); border-radius:16px; padding:11px 13px; font-family:inherit; cursor:pointer}
+  .gcard:hover{border-color:var(--green); background:#f7fdf9}
+  .gcard b{display:block; font-size:14px; color:var(--deep); font-weight:900; margin-bottom:2px}
+  .gcard span{display:block; font-size:11.5px; color:var(--muted); line-height:1.4}
   .wrongbtn{display:block; width:100%; margin-top:14px; font-family:inherit; font-size:13.5px; font-weight:800; color:var(--deep); background:#fff; border:1.5px dashed var(--line); border-radius:14px; padding:11px; cursor:pointer}
   .wrongbtn:hover{border-color:var(--green); background:#f7fdf9}
 </style>
@@ -308,6 +314,7 @@
     <nav class="links">
       <a href="#tool">جرّب الآن</a>
       <a href="#about">عن المشروع</a>
+      <a href="#guide">دليل النباتات</a>
       <a href="#research">البحث</a>
     </nav>
   </div>
@@ -478,6 +485,14 @@
         <div class="cap2">إيكيفيريا</div>
       </div>
     </div>
+  </section>
+
+  <section id="guide" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">دليل النباتات</h2>
+    <p style="color:var(--muted); margin:0 0 14px; font-size:14.5px">كل الأنواع اللي الموقع بيعرفها بعنايتها الكاملة — من غير صورة ومن غير استهلاك حصة. اضغط على أي نوع تشوف العناية.</p>
+    <input id="gq" type="search" placeholder="فلتر بالاسم… (عربي أو إنجليزي)" autocomplete="off" style="width:100%; max-width:420px; font-family:inherit; font-size:15px; padding:11px 14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; color:var(--deep); margin-bottom:14px">
+    <div class="guidegrid" id="ggrid"></div>
+    <p class="fineprint" id="gcount" style="text-align:start; margin-top:10px"></p>
   </section>
 
   <section id="research" class="wrap" style="padding-top:44px">
@@ -801,6 +816,13 @@ async function askPlant(question) {
   }
 }
 
+if ("IntersectionObserver" in window && $("guide")) {
+  new IntersectionObserver((es, ob) => {
+    if (es.some((e) => e.isIntersecting)) { loadGuide(); ob.disconnect(); }
+  }, { rootMargin: "300px" }).observe($("guide"));
+}
+$("gq").addEventListener("input", (e) => renderGuide(e.target.value));
+
 $("wrongbtn").addEventListener("click", () => {
   const q = $("spq");
   $("spq").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1058,6 +1080,45 @@ function renderHist() {
     });
     box.appendChild(b);
   });
+}
+
+// دليل النباتات: بنجيب كل الأنواع مرة واحدة من /species (من غير موديل) ونفلتر محليًا
+let GUIDE = null;
+async function loadGuide() {
+  const grid = $("ggrid");
+  if (!grid || GUIDE) return;
+  grid.innerHTML = '<p class="fineprint">بنجيب الدليل…</p>';
+  try {
+    const r = await fetch(API_BASE + "/species");
+    const d = await r.json();
+    GUIDE = Array.isArray(d.results) ? d.results : [];
+    renderGuide("");
+  } catch (_) {
+    grid.innerHTML = '<p class="fineprint">مش قادر أجيب الدليل دلوقتي — جرّب تحديث الصفحة.</p>';
+  }
+}
+function renderGuide(q) {
+  const grid = $("ggrid");
+  if (!grid || !GUIDE) return;
+  const t = String(q || "").trim().toLowerCase();
+  const rows = t
+    ? GUIDE.filter((x) => (x.name_ar || "").toLowerCase().includes(t) || (x.scientific || "").includes(t) || (x.name_en || "").includes(t))
+    : GUIDE;
+  grid.innerHTML = "";
+  rows.slice(0, 200).forEach((x) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "gcard";
+    const n = document.createElement("b");
+    n.textContent = x.name_ar || x.scientific;
+    const sc = document.createElement("span");
+    sc.textContent = (x.name_en ? x.name_en + " · " : "") + (x.scientific || "");
+    b.append(n, sc);
+    b.addEventListener("click", () => showFromTable(x));
+    grid.appendChild(b);
+  });
+  const c = $("gcount");
+  if (c) c.textContent = rows.length ? "الظاهر: " + rows.length + " نوع من " + GUIDE.length : "مفيش نوع بالاسم ده.";
 }
 
 function showFromTable(r0) {

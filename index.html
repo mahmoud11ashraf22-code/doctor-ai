@@ -243,6 +243,13 @@
   .chat-in{display:flex; gap:8px}
   .chat-in input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; font-family:inherit; font-size:14px; background:#fbfdfc}
   .chat-in input:focus{outline:2px solid #b6f09c; outline-offset:1px}
+
+  .unc{display:inline-flex; align-items:center; gap:6px; background:#fff7e6; border:1px solid #f3d9a8; color:#8a5300; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:900; margin-inline-start:8px; vertical-align:middle}
+  .alts{margin-top:12px; background:#fffdf7; border:1px dashed #f0dcb0; border-radius:14px; padding:12px 14px; font-size:13.5px; color:#6b4a06; display:none}
+  .alts.on{display:block}
+  .alts b{display:block; font-size:12px; font-weight:900; margin-bottom:6px; color:#8a5300}
+  .alts ul{margin:0; padding-inline-start:18px}
+  .alts li{margin-bottom:3px}
 </style>
 </head>
 <body>
@@ -323,7 +330,7 @@
             <img class="shot" id="r-photo" alt="الصورة اللي اتحللت">
             <div>
               <div class="kicker">نتيجة التحليل</div>
-              <h2 class="pname" id="r-name">—</h2>
+              <h2 class="pname" id="r-name">—<span class="unc" id="r-unc" style="display:none">مش متأكد</span></h2>
               <div class="psci" id="r-sci">—</div>
               <div class="src" id="r-src"></div>
             </div>
@@ -336,6 +343,8 @@
             </div>
           </div>
         </div>
+
+        <div class="alts" id="r-alts"></div>
 
         <div class="grid">
           <div class="tile life">
@@ -837,6 +846,31 @@ function render(p, lang, meta) {
     part.classList.remove("on");
   }
   $("r-name").textContent = p.name_ar || "—";
+  const unc = $("r-unc");
+  if (p.uncertain) {
+    unc.style.display = "inline-flex";
+    $("r-name").appendChild(unc);
+  } else {
+    unc.style.display = "none";
+  }
+  const alts = $("r-alts");
+  const altList = Array.isArray(p.alternatives) ? p.alternatives.filter(a => a && (a.sci || a.name_en)) : [];
+  if (p.uncertain && altList.length) {
+    alts.innerHTML = "";
+    const h = document.createElement("b");
+    h.textContent = "الصورة دي ممكن تكون كمان:";
+    const ul = document.createElement("ul");
+    altList.slice(0, 3).forEach(a => {
+      const li = document.createElement("li");
+      const ar = a.name_ar && a.name_ar !== a.sci ? a.name_ar + " — " : "";
+      li.textContent = ar + (a.sci || a.name_en);
+      ul.appendChild(li);
+    });
+    alts.append(h, ul);
+    alts.classList.add("on");
+  } else {
+    alts.classList.remove("on");
+  }
   const sci = [p.name_en, p.scientific].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" · ");
   $("r-sci").textContent = sci || "—";
   const conf = Math.max(0, Math.min(100, p.confidence || 0));

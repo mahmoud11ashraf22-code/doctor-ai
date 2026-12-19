@@ -12,7 +12,7 @@
 // ثبات العمر: العمر مش بيتساب للموديل كل مرة — جدول أنواع ثابت + شرائح ثابتة،
 // وكمان كاش للنوع 7 أيام، فالنوع الواحد بيرجّع نفس الأرقام والعناية.
 
-const VERSION = "3.2";
+const VERSION = "3.3";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -411,7 +411,7 @@ function arName(sci, nameEn) {
 
 function arStage(v) {
   const s = String(v || "").toLowerCase();
-  if (s.includes("seed") || s.includes("ش")) return "شتلة";
+  if (s.includes("seed")) return "شتلة";
   if (s.includes("young") || s.includes("juvenile")) return "صغيرة";
   if (s.includes("mature") || s.includes("adult")) return "ناضجة";
   return "";
@@ -936,6 +936,9 @@ async function handle(request, env) {
   }
 
   const src = loc || facts;
+  // العناية: لو النوع في الجدول المحلي بنستخدمه (ثابت وأدق من صياغة الموديل)
+  const care = tableEntry || null;
+  const pick = (localValue, modelValue) => (localValue ? localValue : str(modelValue));
   const plant = {
     name_ar: str(src.n_ar || localName || facts.name_en),
     name_en: str(src.n_en || facts.name_en),
@@ -943,12 +946,13 @@ async function handle(request, env) {
     confidence: Math.max(0, Math.min(100, parseInt(src.conf, 10) || parseInt(facts.conf, 10) || 0)),
     lifespan: life.ar,
     life_source: life.source,
-    light: str(src.light || facts.light),
-    water: str(src.water || facts.water),
-    soil: str(src.soil || facts.soil),
-    temp: str(src.temp || facts.temp),
-    toxicity: str(src.tox || facts.tox),
-    difficulty: str(src.diff || facts.diff),
+    care_source: care ? "species" : "model",
+    light: pick(care && care.light, src.light || facts.light),
+    water: pick(care && care.water, src.water || facts.water),
+    soil: pick(care && care.soil, src.soil || facts.soil),
+    temp: pick(care && care.temp, src.temp || facts.temp),
+    toxicity: pick(care && care.tox, src.tox || facts.tox),
+    difficulty: pick(care && care.diff, src.diff || facts.diff),
     stage: arStage(facts.stage),
     health: str(src.health || facts.health),
     diseases: cleanDiseases(src.d || facts.d),

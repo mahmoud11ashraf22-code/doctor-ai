@@ -12,7 +12,7 @@
 // ثبات العمر: العمر مش بيتساب للموديل كل مرة — جدول أنواع ثابت + شرائح ثابتة،
 // وكمان كاش للنوع 7 أيام، فالنوع الواحد بيرجّع نفس الأرقام والعناية.
 
-const VERSION = "5.5";
+const VERSION = "6.0";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -273,6 +273,33 @@ const PLANTS = {
     soil: "تربة خفيفة بتصريف", temp: "16-24°م",
     tox: "سامة للحيوانات والأطفال", diff: "متوسط",
   },
+  "syngonium podophyllum": { ar: "سنجونيوم", life: [5, 10], water: "كل أسبوع لما سطح التربة ينشف", light: "ضوء غير مباشر متوسط لساطع", soil: "تربة بتصريف كويس", temp: "18-27°م", tox: "سامة للحيوانات والأطفال", diff: "سهل" },
+  "schefflera arboricola": { ar: "شفليرا", life: [10, 15], water: "كل 7-10 أيام لما أول 3 سم تنشف", light: "ضوء ساطع غير مباشر", soil: "تربة بتصريف كويس", temp: "16-27°م", tox: "سامة للحيوانات والأطفال", diff: "سهل" },
+  "pachira aquatica": { ar: "باكيرا (مال باريس)", life: [5, 10], water: "كل 1-2 أسبوع لما التربة تنشف شوية", light: "ضوء ساطع غير مباشر", soil: "تربة بتصريف ممتاز", temp: "18-28°م", tox: "آمنة", diff: "متوسط" },
+  "beaucarnea recurvata": { ar: "قدم الفيل", life: [20, 30], water: "كل 3-4 أسابيع، وقلل جدًا في الشتا", light: "شمس مباشرة أو ضوء ساطع جدًا", soil: "تربة رملية بتصريف سريع", temp: "15-30°م", tox: "سامة للحيوانات", diff: "سهل" },
+  "aspidistra elatior": { ar: "نبات الحديد (أسبيديسترا)", life: [10, 15], water: "كل 2-3 أسابيع", light: "يتحمل الضوء الضعيف لحد المتوسط", soil: "تربة عادية بتصريف", temp: "10-25°م", tox: "آمنة", diff: "سهل" },
+  "peperomia obtusifolia": { ar: "بيبروميا", life: [2, 5], water: "كل 1-2 أسبوع لما التربة تنشف", light: "ضوء غير مباشر متوسط", soil: "تربة خفيفة بتصريف", temp: "18-26°م", tox: "آمنة", diff: "سهل" },
+  "pilea peperomioides": { ar: "بايلا (نبات العملة)", life: [5, 10], water: "كل أسبوع لما أول 3 سم تنشف", light: "ضوء ساطع غير مباشر", soil: "تربة خفيفة بتصريف", temp: "18-26°م", tox: "آمنة", diff: "سهل" },
+  "tradescantia zebrina": { ar: "ترادسكانتيا", life: [2, 5], water: "كل 5-7 أيام", light: "ضوء ساطع غير مباشر", soil: "تربة عادية بتصريف", temp: "15-26°م", tox: "سامة للحيوانات والأطفال", diff: "سهل" },
+  "hoya carnosa": { ar: "هويا (نبات الشمع)", life: [10, 15], water: "كل 1-2 أسبوع لما التربة تنشف", light: "ضوء ساطع غير مباشر", soil: "تربة خفيفة بتصريف", temp: "18-27°م", tox: "آمنة", diff: "متوسط" },
+  "schlumbergera": { ar: "صبار عيد الميلاد", life: [15, 20], water: "كل 1-2 أسبوع في الصيف، أقل في الشتا", light: "ضوء ساطع غير مباشر", soil: "تربة صبار خفيفة", temp: "15-25°م", tox: "آمنة", diff: "متوسط" },
+  "euphorbia milii": { ar: "شوكة المسيح", life: [10, 15], water: "كل 2-3 أسابيع", light: "شمس مباشرة", soil: "تربة رملية بتصريف سريع", temp: "18-32°م", tox: "سامة للحيوانات والأطفال", diff: "سهل" },
+  "kalanchoe blossfeldiana": { ar: "كلانشو", life: [2, 5], water: "كل 1-2 أسبوع لما التربة تنشف", light: "ضوء ساطع لأشعة شمس", soil: "تربة صبار بتصريف", temp: "15-27°م", tox: "سامة للحيوانات", diff: "سهل" },
+  "gasteria": { ar: "جاستيريا", life: [5, 10], water: "كل 2-3 أسابيع", light: "ضوء غير مباشر ساطع", soil: "تربة صبار", temp: "15-27°م", tox: "آمنة", diff: "سهل" },
+  "agave": { ar: "أجاف", life: [15, 20], water: "كل 3-4 أسابيع", light: "شمس مباشرة", soil: "تربة رملية بتصريف سريع", temp: "15-32°م", tox: "سامة للحيوانات", diff: "سهل" },
+  "asparagus setaceus": { ar: "سرخس الأسبراجس", life: [5, 10], water: "كل 5-7 أيام، ورطوبة عالية", light: "ضوء ساطع غير مباشر", soil: "تربة غنية بتصريف", temp: "16-26°م", tox: "سامة للحيوانات والأطفال", diff: "متوسط" },
+  "cycas revoluta": { ar: "سيكاس (نخيل ساجو)", life: [20, 30], water: "كل 2-3 أسابيع لما التربة تنشف", light: "شمس لأشعة أو ضوء ساطع جدًا", soil: "تربة رملية بتصريف", temp: "15-30°م", tox: "سامة للحيوانات والأطفال", diff: "متوسط" },
+  "phoenix roebelenii": { ar: "نخيل روبيليني", life: [20, 30], water: "كل 5-7 أيام", light: "ضوء ساطع لأشعة شمس", soil: "تربة بتصريف كويس", temp: "18-30°م", tox: "آمنة", diff: "متوسط" },
+  "guzmania": { ar: "جوزمانيا", life: [2, 5], water: "حط مية في قلب الورق كل أسبوع وبدّل المية", light: "ضوء ساطع غير مباشر", soil: "لحاء/خليط خفيف مش تربة", temp: "18-27°م", tox: "آمنة", diff: "متوسط" },
+  "dionaea muscipula": { ar: "فينوس صائدة الحشرات", life: [1, 2], water: "دايمًا مبلولة بمية مقطّرة أو مطر", light: "شمس 4-6 ساعات", soil: "خليط خالي من السماد (بيتموس + بيرلايت)", temp: "15-30°م", tox: "آمنة", diff: "صعب" },
+  "mimosa pudica": { ar: "نبات المستحية", life: [1, 2], water: "كل 2-3 أيام", light: "ضوء ساطع لأشعة شمس", soil: "تربة خفيفة بتصريف", temp: "18-28°م", tox: "آمنة", diff: "متوسط" },
+  "petroselinum crispum": { ar: "بقدونس", life: [1, 2], water: "كل يوم-يومين، والتربة رطبة", light: "شمس 5-6 ساعات", soil: "تربة غنية خفيفة", temp: "15-25°م", tox: "آمنة", diff: "متوسط" },
+  "coriandrum sativum": { ar: "كزبرة", life: [1, 1], water: "كل يوم-يومين", light: "شمس لأشعة", soil: "تربة خفيفة غنية", temp: "15-25°م", tox: "آمنة", diff: "سهل" },
+  "allium schoenoprasum": { ar: "ثوم معمر (شيفز)", life: [2, 5], water: "كل 2-3 أيام", light: "شمس 5 ساعات", soil: "تربة غنية بتصريف", temp: "15-25°م", tox: "آمنة", diff: "سهل" },
+  "capsicum annuum": { ar: "فلفل حار", life: [1, 2], water: "كل 2-3 أيام بانتظام", light: "شمس 6 ساعات", soil: "تربة غنية بتصريف", temp: "20-30°م", tox: "آمنة", diff: "متوسط" },
+  "ficus benjamina": { ar: "فيكس بنجامينا", life: [10, 15], water: "كل 7-10 أيام لما أول 3 سم تنشف", light: "ضوء ساطع غير مباشر", soil: "تربة بتصريف كويس", temp: "16-27°م", tox: "سامة للحيوانات والأطفال", diff: "متوسط" },
+  "colocasia esculenta": { ar: "كولوكاسيا (أذن الفيل)", life: [5, 10], water: "تربة رطبة دايمًا، وممكن تعيش في مية", light: "ضوء ساطع غير مباشر", soil: "تربة غنية رطبة", temp: "18-29°م", tox: "سامة للحيوانات والأطفال", diff: "متوسط" },
+  "alocasia": { ar: "ألوكاسيا", life: [5, 10], water: "كل 5-7 أيام لما أول 3 سم تنشف", light: "ضوء ساطع غير مباشر", soil: "تربة خفيفة غنية بتصريف", temp: "18-28°م", tox: "سامة للحيوانات والأطفال", diff: "متوسط" },
 };
 
 // أسماء عربية لجنس كامل لو النوع مش مذكور بالظبط
@@ -319,7 +346,7 @@ Rules:
 - tox: "toxic to pets and children" or "safe" or "unknown".
 - diff: one word: "easy", "medium" or "hard".
 - health: describe exactly what you see in THIS photo in one sentence of 8 to 14 words: leaf colour, spots, yellowing, drooping, pests, soil. Never answer with one word like "healthy".
-- d: exactly 2 common problems for this species. n = problem name, s = how to recognise it, f = treatment as numbered steps like "1) ... 2) ... 3) ..." (max 3 steps).
+- d: exactly 2 common problems for this species as {"n":problem,"s":signs,"f":"1) ... 2) ... 3) ...","c":0-100}. c = how sure you are that THIS photo shows that problem. If you only suspect it, c must be below 60. Never state a disease confidently from a photo you cannot read.
 - prev: one short sentence on prevention. note: one short sentence on a common mistake.
 - Common confusions to check before answering:
   * Epipremnum aureum (pothos): heart-shaped, waxy, solid or marbled leaves with NO deep lobes; climbs or trails.
@@ -558,7 +585,7 @@ function cleanDiseases(list) {
   if (!Array.isArray(list)) return [];
   return list
     .slice(0, 3)
-    .map((d) => ({ name: str(d && d.n), signs: str(d && d.s), fix: str(d && d.f) }))
+    .map((d) => ({ name: str(d && d.n), signs: str(d && d.s), fix: str(d && d.f), c: parseInt(d && d.c, 10) || 0 }))
     .filter((d) => d.name);
 }
 
@@ -1144,6 +1171,11 @@ async function handle(request, env) {
     prevention: str(src.prev || facts.prev),
     note: str(src.note || facts.note),
   };
+
+  // نفصل الأمراض المؤكدة عن الاحتمالات (ثقة أقل من 60 = احتمال مش تشخيص)
+  const allDis = Array.isArray(plant.diseases) ? plant.diseases : [];
+  plant.possibilities = allDis.filter((d) => (d.c || 0) < 60);
+  plant.diseases = allDis.filter((d) => (d.c || 0) >= 60);
 
   // كاش حقول النوع بس (من غير حالة الصورة، عشان دي بتتغير مع كل صورة)
   if (loc && plant.name_ar) {

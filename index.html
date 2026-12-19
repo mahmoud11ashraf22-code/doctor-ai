@@ -250,6 +250,30 @@
   .alts b{display:block; font-size:12px; font-weight:900; margin-bottom:6px; color:#8a5300}
   .alts ul{margin:0; padding-inline-start:18px}
   .alts li{margin-bottom:3px}
+
+  .paper{background:#fff; border:1px solid var(--line); border-radius:24px; padding:28px; box-shadow:var(--shadow)}
+  .paper h2{font-size:clamp(22px,3vw,30px); margin:0 0 6px; font-weight:900}
+  .paper h3{font-size:18px; margin:26px 0 8px; font-weight:900; color:var(--deep)}
+  .paper p, .paper li{font-size:15px; color:#1d3329; line-height:1.85}
+  .paper ol, .paper ul{padding-inline-start:22px; margin:8px 0}
+  .paper .meta{font-size:13px; color:var(--muted); margin-bottom:18px}
+  .paper table{width:100%; border-collapse:collapse; margin:12px 0; font-size:13.5px}
+  .paper th, .paper td{border:1px solid var(--line); padding:7px 9px; text-align:start}
+  .paper th{background:#f2faf5; font-weight:900}
+  .paper .num{font-weight:900; color:var(--green)}
+  .paper .srcs li{font-size:13.5px; color:#2b4a3c}
+  .printbtn{display:inline-flex; gap:8px; align-items:center; border:1.5px solid var(--deep); background:#fff; color:var(--deep); border-radius:999px; padding:9px 16px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; margin-top:14px}
+  @media print{
+    header, footer, .hero, #tool, #gallery, .actions, .printbtn, #chat, .cam{display:none !important}
+    body{background:#fff}
+    .wrap{max-width:none; padding:0}
+    .paper{box-shadow:none; border:0; padding:0}
+    .paper h2{font-size:20pt}
+    .paper h3{font-size:13pt; margin-top:14pt}
+    .paper p, .paper li{font-size:10.5pt; line-height:1.5}
+    #about{padding-top:0}
+    a{color:#000; text-decoration:none}
+  }
 </style>
 </head>
 <body>
@@ -263,6 +287,7 @@
     <nav class="links">
       <a href="#tool">جرّب الآن</a>
       <a href="#about">عن المشروع</a>
+      <a href="#research">البحث</a>
     </nav>
   </div>
 </header>
@@ -371,6 +396,7 @@
 
         <h3 class="sec">الأمراض والمشاكل الشائعة <span class="tag">وإزاي تتعالج</span></h3>
         <div class="disease" id="r-dis"></div>
+        <div class="alts" id="r-poss"></div>
         <p class="fineprint" id="r-prev" style="text-align:start; margin-top:12px"></p>
 
         <h3 class="sec">اسأل عن النبتة <span class="tag">مساعد مجاني</span></h3>
@@ -419,6 +445,64 @@
         <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Small_echeveria_D2204.jpg/960px-Small_echeveria_D2204.jpg" alt="إيكيفيريا" loading="lazy" width="960" height="1280">
         <div class="cap2">إيكيفيريا</div>
       </div>
+    </div>
+  </section>
+
+  <section id="research" class="wrap" style="padding-top:44px">
+    <div class="paper">
+      <h2>عن المشروع والبحث</h2>
+      <div class="meta">Doctor AI — أداة مجانية للتعرّف على نباتات البيت من صورة، من تطوير محمود أشرف. آخر تحديث للنتائج: 19 ديسمبر 2026.</div>
+
+      <h3>1) المشكلة</h3>
+      <p>معظم الناس عندهم نباتات في البيت ومش عارفين اسمها الحقيقي ولا احتياجاتها. النتيجة إن النبتة بتموت من الري الزيادة أو قلة الضوء، وصاحبها مش عارف السبب. أدوات التعرّف الموجودة غالبًا إنجليزي، أو بتحتاج حساب، أو مدفوعة.</p>
+
+      <h3>2) الهدف</h3>
+      <p>أداة عربية مجانية من غير تسجيل: ترفع صورة، تطلع اسم النبتة (عربي/إنجليزي/علمي)، عمرها الافتراضي، احتياجاتها، وأشهر مشاكلها وعلاجها — مع توضيح صريح لحدود دقة الذكاء الاصطناعي.</p>
+
+      <h3>3) الطريقة</h3>
+      <ol>
+        <li><b>الرؤية:</b> موديل رؤية (Llama 3.2 Vision على Cloudflare Workers AI) بيشوف الصورة ويرجّع أقرب 3 أنواع باحتمالات، مع وصف لشكل الورق والنقشة وطريقة النمو، ودرجة ثقة صادقة.</li>
+        <li><b>رأي تاني:</b> نفس الصورة بتروح لمحرك Pl@ntNet المتخصص في تحديد الأنواع. لو الاتنين اتفقوا على نفس الجنس، النتيجة بتاخد ثقة أعلى وبتظهر شارة «متوافق مع Pl@ntNet». لو اختلفوا، الموقع بيعتمد اسم Pl@ntNet وبيعلّم النتيجة «مش متأكد» وبيعرض البدائل.</li>
+        <li><b>التعريب والعناية:</b> موديل نصي بيحوّل النتيجة لعربي بسيط. ولـ65 نوع من نباتات البيت الشائعة في مصر، العناية والعمر الافتراضي بيتاخدوا من جدول ثابت مكتوب يدويًا، عشان نفس النوع يطلّع نفس المعلومات كل مرة.</li>
+        <li><b>الكاميرا:</b> تقدر تفتح الكاميرا والموقع يصوّر لوحده لما الصورة تبقى واضحة ومستقرة، مع زر تصوير يدوي كاحتياطي.</li>
+      </ol>
+
+      <h3>4) اختبار الدقة</h3>
+      <p>الاختبار اتعمل على <b>10 صور</b> لأنواع معروفة بشكل مؤكد (صور المقالات الرسمية للنوع على ويكيبيديا)، وصغّرناها لنفس مقاس اللي الموقع بيبعته (720 بكسل)، وشغّلناها على نفس مسار الموقع.</p>
+      <table>
+        <tr><th>المتوقع</th><th>اللي رجع</th><th>الحكم</th></tr>
+        <tr><td>Monstera deliciosa</td><td>Monstera deliciosa</td><td>صح</td></tr>
+        <tr><td>Epipremnum aureum (بوتس)</td><td>Epipremnum pinnatum</td><td>الجنس صح / النوع مختلف</td></tr>
+        <tr><td>Sansevieria trifasciata</td><td>Sansevieria trifasciata</td><td>صح</td></tr>
+        <tr><td>Zamioculcas zamiifolia</td><td>Zamioculcas zamiifolia</td><td>صح</td></tr>
+        <tr><td>Spathiphyllum wallisii</td><td>Spathiphyllum wallisii</td><td>صح</td></tr>
+        <tr><td>Ficus lyrata</td><td>Ficus lyrata</td><td>صح</td></tr>
+        <tr><td>Aloe vera</td><td>Aloe vera</td><td>صح</td></tr>
+        <tr><td>Phalaenopsis</td><td>Phalaenopsis amabilis</td><td>صح</td></tr>
+        <tr><td>Chlorophytum comosum</td><td>Chlorophytum comosum</td><td>صح</td></tr>
+        <tr><td>Calathea</td><td>Calathea crotalifera</td><td>الجنس صح</td></tr>
+      </table>
+      <p><span class="num">10/10</span> على مستوى الجنس، و<span class="num">8/10</span> على مستوى النوع بالظبط، و<span class="num">0</span> حالة «غلط بثقة عالية». قبل إضافة المقارنة مع Pl@ntNet كانت النتيجة <span class="num">8/10</span> مع <span class="num">2</span> حالة غلط مطمئنة (ثقة 100%).</p>
+
+      <h3>5) الحدود (بصراحة)</h3>
+      <ul>
+        <li>الاختبار على صور واضحة من ويكيبيديا. صور الموبايل (إضاءة ضعيفة، خلفية مزدحمة، اهتزاز) أقل دقة، وده مش مقاس بعد.</li>
+        <li>الأنواع المتشابهة (بوتس ضد فيلودندرون، كالاتيا ضد ستريليتزيا) لسه مصدر غلط، عشان كده بنعلّم «مش متأكد» وبنعرض البدائل بدل اسم واثق غلط.</li>
+        <li>الحصة المجانية: 10,000 نيورون يوميًا على Cloudflare (حوالي 100 تحليل كامل) + 500 تحليل/يوم من Pl@ntNet + حوالي 50/يوم من مزود احتياطي. لما تخلص، الموقع بيقول «جرّب بعد شوية» وترجع تلقائيًا.</li>
+        <li>العمر الافتراضي والمرحلة التقديرية تقديرات، مش قياس. والموقع مش بديل عن طبيب أو بيطري في حالات التسمم.</li>
+        <li>الأمراض اللي بتبان بثقة أقل من 60% بتتعرض كـ«احتمالات» مش كتشخيص.</li>
+      </ul>
+
+      <h3>6) المصادر والتراخيص</h3>
+      <ul class="srcs">
+        <li>Cloudflare Workers AI — حدود الحصة المجانية والأسعار: <a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">developers.cloudflare.com/workers-ai/platform/pricing</a> و<a href="https://developers.cloudflare.com/workers/platform/limits/">/workers/platform/limits</a> (اتفتحت وتتحقق منها في 19 ديسمبر 2026).</li>
+        <li>Pl@ntNet API — التعرّف على الأنواع والحصة المجانية (500 تحليل/يوم): <a href="https://my.plantnet.org/">my.plantnet.org</a>. الاستخدام بيحتاج ذكر المصدر، وده مكتوب في نتيجة التحليل.</li>
+        <li>صور الاختبار: صور المقالات الرسمية لكل نوع على ويكيبيديا (ويكيميديا كومنز)، برخص حرة (CC BY-SA / CC0 / ملكية عامة).</li>
+        <li>صور الصفحة: ويكيميديا كومنز — AmiGueko, Hellacious2, 999real, Djibo Zanzot, Tangopaso (CC BY-SA 4.0 / CC0 / ملكية عامة).</li>
+        <li>جدول العناية (65 نوع): مكتوب يدويًا من معلومات بستنة عامة شائعة (احتياجات الري والضوء والتربة)، ومش منسوخ من مصدر واحد.</li>
+      </ul>
+
+      <button class="printbtn" onclick="window.print()">🖨️ اطبع الصفحة</button>
     </div>
   </section>
 
@@ -924,6 +1008,23 @@ function render(p, lang, meta) {
       el.append(h, lab, s, f);
       dis.appendChild(el);
     });
+  }
+  const poss = Array.isArray(p.possibilities) ? p.possibilities : [];
+  const possBox = $("r-poss");
+  if (poss.length) {
+    possBox.innerHTML = "";
+    const b = document.createElement("b");
+    b.textContent = "احتمالات مش تشخيص (الثقة أقل من 60%):";
+    const ul = document.createElement("ul");
+    poss.forEach(d => {
+      const li = document.createElement("li");
+      li.textContent = (d.name || "") + (d.signs ? " — " + d.signs : "");
+      ul.appendChild(li);
+    });
+    possBox.append(b, ul);
+    possBox.classList.add("on");
+  } else {
+    possBox.classList.remove("on");
   }
   $("r-prev").textContent = p.prevention ? "الوقاية: " + p.prevention : "";
   if (p.note) $("r-prev").textContent += ($("r-prev").textContent ? " · " : "") + "ملحوظة: " + p.note;

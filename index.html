@@ -353,6 +353,9 @@
   .mp button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 11px; font:inherit; font-size:12px; font-weight:800; color:var(--deep); cursor:pointer}
   .mp button:hover{border-color:var(--green); background:#f7fdf9}
   .mpnone{background:#fff; border:1px dashed var(--line); border-radius:16px; padding:16px; color:var(--muted); font-weight:700; font-size:13.5px; grid-column:1/-1}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+  .skip{position:absolute; inset-inline-start:12px; top:-60px; z-index:99; background:#12634a; color:#fff; font-weight:800; font-size:14px; padding:10px 16px; border-radius:0 0 12px 12px; text-decoration:none; transition:top .15s}
+  .skip:focus{top:0}
   .mp-actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px}
   .mp-ics{border:1px solid var(--line); background:#fff; color:var(--deep); border-radius:999px; padding:10px 16px; font:inherit; font-weight:900; font-size:13.5px; cursor:pointer}
   .mp-ics:hover{border-color:var(--green); background:#f7fdf9}
@@ -362,6 +365,8 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#tool">تخطَّ للتحليل</a>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
 
 <header>
   <div class="wrap nav">
@@ -452,7 +457,7 @@
             <img class="shot" id="r-photo" alt="الصورة اللي اتحللت">
             <div>
               <div class="kicker">نتيجة التحليل</div>
-              <h2 class="pname" id="r-name">—</h2><span class="unc" id="r-unc" style="display:none">مش متأكد</span>
+              <h2 class="pname" id="r-name" tabindex="-1">—</h2><span class="unc" id="r-unc" style="display:none">مش متأكد</span>
               <div class="psci" id="r-sci">—</div>
               <div class="src" id="r-src"></div>
             </div>
@@ -501,7 +506,7 @@
 
         <h3 class="sec">اسأل عن النبتة <span class="tag">مساعد مجاني</span></h3>
         <div class="chat">
-          <div class="chat-log" id="chatLog"></div>
+          <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="المحادثة عن النبتة"></div>
           <div class="chips" id="chatChips"></div>
           <div class="chat-in">
             <input id="chatText" type="text" placeholder="اكتب سؤالك… مثال: أرويها كل قد إيه؟" aria-label="سؤال عن النبتة">
@@ -1477,6 +1482,11 @@ function render(p, lang, meta) {
     part.classList.remove("on");
   }
   $("r-name").textContent = p.name_ar || "—";
+  const nm = p.name_ar || p.scientific || "نبتة";
+  $("live").textContent = "تم التحليل: " + nm + (meta.fromTable || meta.fromHistory ? "" : (p.confidence ? " · الثقة " + Math.max(0, Math.min(100, p.confidence)) + "٪" : "")) + ". النتيجة والعناية ظاهرين تحت.";
+  if (!meta.fromTable && !meta.fromHistory) {
+    try { $("r-name").focus({ preventScroll: true }); } catch (_) {}
+  }
   const unc = $("r-unc");
   if (unc) unc.style.display = p.uncertain ? "inline-flex" : "none";
   const alts = $("r-alts");

@@ -464,6 +464,7 @@
         <div class="alts" id="r-poss"></div>
         <p class="fineprint" id="r-prev" style="text-align:start; margin-top:12px"></p>
         <button class="wrongbtn" id="wrongbtn" type="button">مش دي النبتة؟ دوّر بالاسم</button>
+        <button class="wrongbtn" id="sharebtn" type="button">🔗 انسخ لينك النبتة دي</button>
 
         <h3 class="sec">اسأل عن النبتة <span class="tag">مساعد مجاني</span></h3>
         <div class="chat">
@@ -852,6 +853,40 @@ if ("IntersectionObserver" in window && $("guide")) {
 }
 $("gq").addEventListener("input", (e) => renderGuide(e.target.value));
 
+$("sharebtn").addEventListener("click", async () => {
+  const p = lastPlant || {};
+  const sci = p.scientific || p.name_en || "";
+  if (!sci) return;
+  const link = currentSpeciesLink(sci);
+  const btn = $("sharebtn");
+  const done = (ok) => { btn.textContent = ok ? "✓ اتنسخ اللينك" : "اللينك: " + link; setTimeout(() => { btn.textContent = "🔗 انسخ لينك النبتة دي"; }, 2600); };
+  try {
+    await navigator.clipboard.writeText(link);
+    done(true);
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = link; document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove();
+    done(ok);
+  }
+});
+
+// لينك نبتة معيّنة: ?p=<الاسم العلمي> بيفتح الكارت على طول
+async function openFromUrl() {
+  const p = new URLSearchParams(location.search).get("p");
+  if (!p) return;
+  try {
+    const r = await fetch(API_BASE + "/species?q=" + encodeURIComponent(p));
+    const d = await r.json();
+    const rows = Array.isArray(d.results) ? d.results : [];
+    const hit = rows.find((x) => (x.scientific || "").toLowerCase() === p.toLowerCase()) || rows[0];
+    if (hit) { showFromTable(hit, { noUrl: true }); $("result").classList.add("on"); }
+  } catch (_) {}
+}
+openFromUrl();
+
 $("wrongbtn").addEventListener("click", () => {
   const q = $("spq");
   $("spq").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1150,7 +1185,15 @@ function renderGuide(q) {
   if (c) c.textContent = rows.length ? "الظاهر: " + rows.length + " نوع من " + GUIDE.length : "مفيش نوع بالاسم ده.";
 }
 
-function showFromTable(r0) {
+function currentSpeciesLink(sci) {
+  return location.origin + location.pathname + "?p=" + encodeURIComponent(sci) + "#guide";
+}
+function setSpeciesUrl(sci) {
+  try { history.replaceState(null, "", "?p=" + encodeURIComponent(sci) + "#guide"); } catch (_) {}
+}
+
+function showFromTable(r0, opts) {
+  if (!opts || !opts.noUrl) setSpeciesUrl(r0.scientific || "");
   const life = Array.isArray(r0.life) ? r0.life[0] + "–" + r0.life[1] + " سنة" : "";
   lastShot = null;
   render({

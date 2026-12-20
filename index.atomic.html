@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://thumb.wikimedia.org" crossorigin>
+<link rel="dns-prefetch" href="https://thumb.wikimedia.org">
+<link rel="preconnect" href="https://nabta-api.mahmoud11ashraf2.workers.dev" crossorigin>
+<meta name="theme-color" content="#0b2b21">
+<title>Doctor AI — دكتور النباتات: اعرف نبتتك من صورة</title>
+<meta name="description" content="Doctor AI يتعرّف على أي نبتة من صورة: اسمها، العمر الافتراضي، طريقة العناية، وأمراضها وعلاجها. مجاني ومن غير تسجيل، ومفتوح المصدر.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b2b21'/%3E%3Cpath d='M32 50c0-14 6-24 18-28-1 15-7 24-18 28z' fill='%23b6f09c'/%3E%3Cpath d='M32 50c0-10-5-17-14-20 1 11 5 17 14 20z' fill='%2334d399'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://mahmoud11ashraf22-code.github.io/doctor-ai/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Doctor AI">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="Doctor AI — اعرف نبتتك من صورة">
+<meta property="og:description" content="صورة واحدة وتعرف اسم النبتة وعمرها وعنايتها وأمراضها وعلاجها. مجاني، من غير تسجيل، ومفتوح المصدر.">
+<meta property="og:url" content="https://mahmoud11ashraf22-code.github.io/doctor-ai/">
+<meta property="og:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Balazo.jpg/960px-Balazo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Doctor AI — اعرف نبتتك من صورة">
+<meta name="twitter:description" content="صورة واحدة واسم النبتة وعمرها وعنايتها وأمراضها — مجاني ومن غير تسجيل.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Doctor AI — دكتور النباتات",
+  "url": "https://mahmoud11ashraf22-code.github.io/doctor-ai/",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ar",
+  "description": "أداة مجانية للتعرّف على نباتات البيت من صورة: الاسم، العمر الافتراضي، العناية، والأمراض وعلاجها. مفتوحة المصدر برخصة MIT.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EGP" },
+  "author": [{ "@type": "Person", "name": "M ashraf" }, { "@type": "Person", "name": "A emad" }],
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deep:#0b2b21; --deep-2:#0f3a2c; --green:#12634a; --mint:#34d399;
+    --lime:#b6f09c; --cream:#f4f9f5; --card:#ffffff; --ink:#0d1f18;
+    --muted:#5c7268; --line:#dbe9e0; --warn:#b45309; --warn-bg:#fff7e6;
+    --radius:24px; --shadow:0 18px 50px rgba(11,43,33,.10);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:'Cairo',system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--cream); color:var(--ink); line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--green); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+  /* header */
+  header{
+    position:sticky; top:0; z-index:40; backdrop-filter:blur(14px);
+    background:rgba(244,249,245,.86); border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex; align-items:center; gap:14px; height:68px}
+  .logo{display:flex; align-items:center; gap:10px; font-weight:900; font-size:20px; color:var(--deep)}
+  .logo svg{width:38px; height:38px; flex:0 0 auto}
+  .logo small{display:block; font-size:11px; font-weight:600; color:var(--muted); line-height:1}
+  .nav .links{display:flex; gap:18px; margin-inline-start:auto; align-items:center; font-size:14px; font-weight:600}
+  .nav .links a{color:var(--deep)}
+  .nav .links .gh{border:1.5px solid var(--deep); padding:7px 14px; border-radius:999px}
+  @media (max-width:720px){ .nav .links a:not(.gh){display:none} }
+  /* hero */
+  .hero{padding:56px 0 26px; position:relative; overflow:hidden}
+  .hero::before{
+    content:""; position:absolute; inset-inline-start:-160px; top:-120px; width:420px; height:420px;
+    background:radial-gradient(circle at center, rgba(52,211,153,.30), transparent 70%); filter:blur(6px);
+  }
+  .hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:44px; align-items:center; position:relative}
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr; gap:26px} .hero{padding-top:34px} }
+  .pill{
+    display:inline-flex; align-items:center; gap:8px; background:#e6f7ee; color:var(--green);
+    border:1px solid #c5ebd6; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mint); box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+  h1{font-size:clamp(28px,4.4vw,46px); line-height:1.28; margin:16px 0 12px; font-weight:900; letter-spacing:-.4px}
+  h1 em{font-style:normal; color:var(--green); background:linear-gradient(180deg,transparent 62%, #c9f5b8 62%)}
+  .lede{font-size:clamp(15px,1.7vw,17.5px); color:var(--muted); max-width:52ch; margin:0 0 22px}
+  .badges{display:flex; flex-wrap:wrap; gap:10px; font-size:13px; font-weight:600; color:var(--deep)}
+  .badges span{background:#fff; border:1px solid var(--line); border-radius:999px; padding:7px 13px}
+  /* hero art */
+  .art{position:relative; display:flex; justify-content:center}
+  .art .frame{
+    width:100%; max-width:390px; aspect-ratio:1/1.02; border-radius:32px; overflow:hidden;
+    background:linear-gradient(160deg,#0f3a2c,#12634a 55%,#1f8a5f); box-shadow:var(--shadow);
+    display:flex; align-items:flex-end; justify-content:center; position:relative;
+  }
+  .art .frame svg{width:86%; height:auto; margin-bottom:-6px}
+  .chip{
+    position:absolute; background:#fff; border-radius:16px; padding:9px 13px; font-size:12.5px; font-weight:700;
+    box-shadow:0 10px 28px rgba(11,43,33,.16); display:flex; align-items:center; gap:7px; color:var(--deep);
+  }
+  .chip b{font-weight:900}
+  .chip.c1{top:14px; inset-inline-start:-14px}
+  .chip.c2{bottom:66px; inset-inline-end:-10px}
+  .chip.c3{bottom:12px; inset-inline-start:6px}
+  @media (max-width:900px){
+    .hero{padding:26px 0 12px}
+    .hero-grid{gap:16px}
+    .art .frame{max-width:240px; aspect-ratio:1/0.74; border-radius:26px}
+    .art .frame svg{width:72%}
+    .chip{font-size:11.5px; padding:7px 11px; border-radius:13px}
+    .chip.c1{inset-inline-start:0; top:8px}
+    .chip.c2{bottom:46px; inset-inline-end:0}
+    .chip.c3{bottom:8px; inset-inline-start:10px}
+    .lede{margin-bottom:16px}
+  }
+  /* uploader */
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; box-shadow:var(--shadow);
+  }
+  .drop{
+    border:2px dashed #b9d9c8; border-radius:20px; padding:34px 18px; text-align:center;
+    background:linear-gradient(180deg,#fbfefc,#f1faf4); transition:.2s; cursor:pointer;
+  }
+  .drop:hover,.drop.over{border-color:var(--mint); background:#eefbf3}
+  .drop .ico{width:58px;height:58px;border-radius:18px;background:#e3f7ea; display:grid;place-items:center;margin:0 auto 12px}
+  .drop h3{margin:0 0 6px; font-size:18px; font-weight:800}
+  .drop p{margin:0; color:var(--muted); font-size:13.5px}
+  .thumbs{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+  .thumb{position:relative; width:84px; height:84px; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#eef4f0}
+  .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .thumb button{
+    position:absolute; top:4px; inset-inline-end:4px; width:22px; height:22px; border-radius:50%;
+    border:0; background:rgba(11,43,33,.78); color:#fff; font-size:13px; line-height:1; cursor:pointer;
+  }
+  .thumb.add{display:grid; place-items:center; font-size:26px; color:var(--green); cursor:pointer; border-style:dashed}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:10px; width:100%; margin-top:16px;
+    border:0; border-radius:16px; padding:15px 20px; font-family:inherit; font-weight:800; font-size:16px;
+    color:#06251b; background:linear-gradient(135deg,var(--lime),var(--mint)); cursor:pointer;
+    box-shadow:0 12px 26px rgba(52,211,153,.30); transition:transform .12s ease, opacity .2s;
+  }
+  .btn:disabled{opacity:.55; cursor:not-allowed; box-shadow:none}
+  .btn:not(:disabled):active{transform:translateY(1px) scale(.995)}
+  .btn.ghost{background:#fff; color:var(--deep); border:1.5px solid var(--line); box-shadow:none; font-weight:700}
+  .fineprint{font-size:12.5px; color:var(--muted); text-align:center; margin:12px 0 0}
+  /* loading */
+  .loading{display:none; margin-top:18px; background:#f4fbf6; border:1px solid #d7ecdf; border-radius:18px; padding:16px}
+  .loading.on{display:block}
+  .bar{height:8px; border-radius:99px; background:#dcefe3; overflow:hidden}
+  .bar i{display:block; height:100%; width:12%; border-radius:99px; background:linear-gradient(90deg,var(--mint),var(--green)); transition:width .6s ease}
+  .steps{list-style:none; padding:0; margin:12px 0 0; font-size:13.5px; color:var(--muted)}
+  .steps li{display:flex; gap:8px; align-items:center; opacity:.45; transition:.3s}
+  .steps li.on{opacity:1; color:var(--deep); font-weight:700}
+  .steps li .b{width:18px;height:18px;border-radius:50%;border:2px solid #bcd8c8; display:grid;place-items:center;font-size:10px}
+  .steps li.on .b{border-color:var(--mint); background:var(--mint); color:#06251b}
+  /* result */
+  #result{margin-top:26px; display:none; scroll-margin-top:84px}
+  #result.on{display:block; animation:rise .45s ease both}
+  @keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow)}
+  .head{display:grid; grid-template-columns:1fr auto; gap:18px; align-items:center}
+  @media (max-width:560px){ .head{grid-template-columns:1fr} }
+  .kicker{font-size:12px; font-weight:800; letter-spacing:.4px; color:var(--mint); text-transform:uppercase}
+  .pname{font-size:clamp(26px,4vw,36px); font-weight:900; margin:2px 0 2px; line-height:1.25}
+  .pname:focus{outline:none}
+  .pname:focus-visible{outline:2px solid var(--green); outline-offset:6px; border-radius:10px}
+  .psci{font-style:italic; color:var(--muted); font-size:15px}
+  .conf{display:flex; align-items:center; gap:12px}
+  .ring{
+    width:74px;height:74px;border-radius:50%; display:grid;place-items:center; font-weight:900; font-size:17px;
+    background:conic-gradient(var(--mint) calc(var(--p)*1%), #e4f0e8 0); position:relative;
+  }
+  .ring::before{content:""; position:absolute; inset:7px; border-radius:50%; background:#fff}
+  .ring span{position:relative}
+  .conf small{display:block; color:var(--muted); font-size:12px; font-weight:600}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px}
+  @media (max-width:700px){ .grid{grid-template-columns:1fr} }
+  .tile{background:#f7fbf8; border:1px solid var(--line); border-radius:18px; padding:16px}
+  .tile h4{margin:0 0 4px; font-size:13px; color:var(--muted); font-weight:700}
+  .tile .big{font-size:20px; font-weight:900; color:var(--deep); line-height:1.4}
+  .tile.life{background:linear-gradient(150deg,#0f3a2c,#12634a); border:0; color:#eafff4}
+  .tile.life h4{color:#9fe3c0}
+  .tile.life .big{color:#fff; font-size:clamp(20px,3vw,26px)}
+  .care{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px}
+  @media (max-width:700px){ .care{grid-template-columns:1fr 1fr} }
+  @media (max-width:359px){ .care{grid-template-columns:1fr} }
+  .care div{background:#fff; border:1px solid var(--line); border-radius:16px; padding:13px 14px}
+  .care b{display:block; font-size:12px; color:var(--muted); font-weight:700; margin-bottom:2px}
+  .care span{font-size:14.5px; font-weight:700; color:var(--deep)}
+  h3.sec{font-size:19px; font-weight:900; margin:28px 0 12px; display:flex; align-items:center; gap:9px}
+  h3.sec .tag{font-size:11px; font-weight:800; color:var(--green); background:#e6f7ee; border:1px solid #c5ebd6; border-radius:999px; padding:2px 9px}
+  .disease{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media (max-width:700px){ .disease{grid-template-columns:1fr} }
+  .dis{background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px}
+  .dis h5{margin:0 0 8px; font-size:16px; font-weight:900; color:#8a2c1a}
+  .dis p{margin:0 0 8px; font-size:14px; color:var(--muted)}
+  .dis p b{color:var(--deep); font-weight:800}
+  .dis .fix{background:#f2fbf5; border:1px dashed #bfe6cd; border-radius:12px; padding:10px 12px; font-size:14px; color:var(--deep)}
+  .note{
+    margin-top:18px; background:var(--warn-bg); border:1px solid #f3d9a8; color:#7c4a03;
+    border-radius:16px; padding:14px 16px; font-size:13.5px; display:flex; gap:10px; align-items:flex-start;
+  }
+  .note b{font-weight:900}
+  .actions{display:flex; gap:12px; margin-top:16px; flex-wrap:wrap}
+  .actions .btn{margin-top:0; width:auto; padding:12px 20px; font-size:15px}
+  /* about */
+  #about{padding:54px 0 10px}
+  .about-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  @media (max-width:820px){ .about-grid{grid-template-columns:1fr} }
+  .about-grid .card{padding:20px}
+  .about-grid h4{margin:10px 0 6px; font-size:16.5px; font-weight:900}
+  .about-grid p{margin:0; color:var(--muted); font-size:14px}
+  .about-grid .ico{width:44px;height:44px;border-radius:14px;background:#e6f7ee;display:grid;place-items:center;font-size:20px}
+  .stack{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .stack span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--deep)}
+  /* footer */
+  footer{margin-top:48px; background:var(--deep); color:#cfe9db; padding:34px 0 26px}
+  footer a{color:#b6f09c}
+  .foot{display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; align-items:center; font-size:13.5px}
+  .foot .brand{display:flex; align-items:center; gap:10px; font-weight:900; color:#fff; font-size:17px}
+  .foot .brand svg{width:32px;height:32px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .err{display:none; margin-top:14px; background:#fdecec; border:1px solid #f5c2c2; color:#8a1f1f; border-radius:14px; padding:12px 14px; font-size:14px}
+  .err.on{display:block}
+
+  /* v3: صورة التحليل + مصدر الرد + خطوات العلاج */
+  .headline{display:flex; gap:14px; align-items:center; min-width:0}
+  .shot{width:88px; height:88px; border-radius:18px; object-fit:cover; border:1px solid var(--line); background:#eef4f0; flex:0 0 auto; display:none}
+  .shot.on{display:block}
+  @media (max-width:560px){ .shot{width:64px; height:64px; border-radius:14px} }
+  .src{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; font-size:12px; color:var(--muted); font-weight:700}
+  .src .tag2{background:#eef7f1; border:1px solid #d5eadf; color:var(--green); border-radius:999px; padding:3px 10px}
+  .src a{color:var(--green); text-decoration:underline}
+  .cap{font-size:11.5px; color:#9fe3c0; margin-top:6px; font-weight:700}
+  .stage{margin-top:10px; padding-top:8px; padding-bottom:2px; border-top:1px dashed var(--line); font-size:13px; color:var(--muted); line-height:1.6}
+  .stage b{color:var(--deep); font-weight:900}
+  .partial{margin-top:14px; background:#eef7fb; border:1px solid #cfe4ef; color:#155169; border-radius:14px; padding:12px 14px; font-size:13.5px; display:none}
+  .partial.on{display:block}
+  .dis .lab{display:block; font-size:11.5px; font-weight:900; color:#8a2c1a; letter-spacing:.3px; margin:0 0 2px}
+  .dis .signs{margin:0 0 10px; font-size:14px; color:var(--deep)}
+  .fix b{display:block; font-size:11.5px; font-weight:900; color:var(--green); letter-spacing:.3px; margin-bottom:4px}
+  .fix ol{margin:0; padding-inline-start:18px; font-size:14px; color:var(--deep)}
+  .fix ol li{margin-bottom:3px}
+  .fix p{margin:0; font-size:14px; color:var(--deep)}
+
+  /* صور + كاميرا + مساعد */
+  .frame img.hero-img{width:100%; height:100%; object-fit:cover; display:block}
+  .shots{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px}
+  @media (max-width:820px){ .shots{grid-template-columns:1fr 1fr} }
+  .shotcard{background:#fff; border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:0 10px 26px rgba(11,43,33,.06); display:flex; flex-direction:column}
+  .shotcard .cap2{flex:1 1 auto}
+  .shotcard img{width:100%; height:190px; object-fit:cover; display:block}
+  @media (max-width:820px){ .shotcard img{height:150px} }
+  .shotcard .cap2{padding:10px 12px; font-size:12.5px; color:var(--muted); font-weight:700}
+  .shotcard.wide{grid-column:span 2}
+  @media (max-width:820px){ .shotcard.wide{grid-column:span 2} }
+  /* كاميرا */
+  .cam{position:fixed; inset:0; z-index:80; background:rgba(6,20,15,.86); display:none; align-items:center; justify-content:center; padding:16px}
+  .cam.on{display:flex}
+  .cam-box{width:100%; max-width:520px; background:#0b2b21; border-radius:24px; overflow:hidden; position:relative; box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .cam-box video{width:100%; max-height:70vh; object-fit:cover; display:block; background:#000}
+  .cam-hud{position:absolute; top:12px; inset-inline:12px; background:rgba(6,20,15,.6); color:#eafff4; font-size:13px; font-weight:700; padding:8px 12px; border-radius:12px; text-align:center; backdrop-filter:blur(6px)}
+  .cam-actions{display:flex; gap:10px; padding:12px}
+  .cam-actions .btn{margin:0}
+  /* مساعد */
+  .chat{margin-top:6px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:14px}
+  .chat-log{display:flex; flex-direction:column; gap:10px; max-height:320px; overflow-y:auto; margin-bottom:10px}
+  .msg{max-width:88%; padding:10px 13px; border-radius:16px; font-size:14px; line-height:1.65}
+  .msg.q{align-self:flex-start; background:#e8f7ee; color:var(--deep); font-weight:700; border-end-start-radius:6px}
+  .msg.a{align-self:flex-end; background:#f5f8f6; border:1px solid var(--line); color:var(--ink); border-end-end-radius:6px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px}
+  .chips button{border:1px solid #cfe6d9; background:#f2fbf6; color:var(--green); border-radius:999px; padding:7px 12px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer}
+  .chat-in{display:flex; gap:8px}
+  .chat-in input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; font-family:inherit; font-size:14px; background:#fbfdfc}
+  .chat-in input:focus{outline:2px solid #b6f09c; outline-offset:1px}
+
+  .unc{display:inline-flex; align-items:center; gap:6px; background:#fff7e6; border:1px solid #f3d9a8; color:#8a5300; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:900; margin-inline-start:8px; vertical-align:middle}
+  .alts{margin-top:12px; background:#fffdf7; border:1px dashed #f0dcb0; border-radius:14px; padding:12px 14px; font-size:13.5px; color:#6b4a06; display:none}
+  .alts.on{display:block}
+  .alts b{display:block; font-size:12px; font-weight:900; margin-bottom:6px; color:#8a5300}
+  .alts ul{margin:0; padding-inline-start:18px}
+  .alts li{margin-bottom:3px}
+
+  .paper{background:#fff; border:1px solid var(--line); border-radius:24px; padding:28px; box-shadow:var(--shadow)}
+  .paper h2{font-size:clamp(22px,3vw,30px); margin:0 0 6px; font-weight:900}
+  .paper h3{font-size:18px; margin:26px 0 8px; font-weight:900; color:var(--deep)}
+  .paper p, .paper li{font-size:15px; color:#1d3329; line-height:1.85}
+  .paper ol, .paper ul{padding-inline-start:22px; margin:8px 0}
+  .paper .meta{font-size:13px; color:var(--muted); margin-bottom:18px}
+  .paper table{width:100%; border-collapse:collapse; margin:12px 0; font-size:13.5px}
+  .paper th, .paper td{border:1px solid var(--line); padding:7px 9px; text-align:start}
+  .paper th{background:#f2faf5; font-weight:900}
+  .paper .num{font-weight:900; color:var(--green)}
+  .paper .srcs li{font-size:13.5px; color:#2b4a3c}
+  .printbtn{display:inline-flex; gap:8px; align-items:center; border:1.5px solid var(--deep); background:#fff; color:var(--deep); border-radius:999px; padding:9px 16px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; margin-top:14px}
+  @media print{
+    header, footer, .hero, #tool, #gallery, .actions, .printbtn, #chat, .cam{display:none !important}
+    body{background:#fff}
+    .wrap{max-width:none; padding:0}
+    .paper{box-shadow:none; border:0; padding:0}
+    .paper h2{font-size:20pt}
+    .paper h3{font-size:13pt; margin-top:14pt}
+    .paper p, .paper li{font-size:10.5pt; line-height:1.5}
+    #about{padding-top:0}
+    a{color:#000; text-decoration:none}
+  }
+
+  .srcTag{display:inline-block; margin-top:6px; font-size:11.5px; font-weight:700; color:var(--muted); background:#f2faf5; border:1px solid var(--line); border-radius:999px; padding:3px 9px}
+  .searchbox{margin-top:18px; padding-top:16px; border-top:1px dashed var(--line)}
+  .searchbox label{display:block; font-size:13px; font-weight:800; color:var(--deep); margin-bottom:8px}
+  .searchrow{display:flex; gap:8px}
+  .searchrow input{flex:1; min-width:0; font-family:inherit; font-size:15px; padding:11px 14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; color:var(--deep)}
+  .searchrow input:focus{outline:none; border-color:var(--green)}
+  .searchrow .btn{flex:0 0 auto; width:auto; min-width:92px; margin-top:0; padding:11px 18px; font-size:15px; box-shadow:none; border:1.5px solid var(--line); background:#fff; color:var(--deep)}
+  .spres{margin-top:10px; display:none}
+  .spres.on{display:block}
+  .spitem{display:flex; justify-content:space-between; gap:10px; align-items:center; width:100%; text-align:start; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 13px; margin-top:8px; font-family:inherit; cursor:pointer}
+  .spitem:hover{border-color:var(--green); background:#f7fdf9}
+  .spitem b{font-size:14.5px; color:var(--deep)}
+  .spitem span{font-size:12px; color:var(--muted)}
+  .spnone{font-size:13px; color:var(--muted); margin-top:8px}
+  .hist{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .hist:empty{display:none}
+  .hchip{font-family:inherit; font-size:12.5px; font-weight:700; color:var(--deep); background:#f2faf5; border:1px solid var(--line); border-radius:999px; padding:6px 12px; cursor:pointer}
+  .hchip:hover{border-color:var(--green)}
+  .guidegrid{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px}
+  @media (max-width:520px){ .guidegrid{grid-template-columns:1fr 1fr; gap:8px} }
+  @media (max-width:359px){ .guidegrid{grid-template-columns:1fr} }
+  .gcard{display:block; width:100%; text-align:start; background:#fff; border:1px solid var(--line); border-radius:16px; padding:11px 13px; font-family:inherit; cursor:pointer}
+  .gcard:hover{border-color:var(--green); background:#f7fdf9}
+  .gwrap{display:flex; flex-direction:column; gap:6px}
+  .gcard b{display:block; font-size:14px; color:var(--deep); font-weight:900; margin-bottom:2px}
+  .gfoot{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 3px}
+  .gw{font-size:11px; font-weight:800; color:#12634a; background:#eaf7ef; border-radius:999px; padding:3px 8px; white-space:nowrap}
+  .gadd{border:1px solid var(--line); background:#fff; border-radius:999px; padding:3px 9px; font:inherit; font-size:11px; font-weight:800; color:var(--deep); cursor:pointer; white-space:nowrap}
+  .gadd:hover{border-color:var(--green); background:#f7fdf9}
+  .gadd.on{background:#eaf7ef; border-color:#bfe6cf; color:#12634a}
+  .gcard span{display:block; font-size:11.5px; color:var(--muted); line-height:1.4}
+  .gsafe{font-size:11px !important; color:var(--muted); margin-top:3px}
+  .gsafe.ok{color:#1a7f4b}
+  .gsafe.warn{color:#b4232a}
+  .wrongbtn{display:block; width:100%; margin-top:14px; font-family:inherit; font-size:13.5px; font-weight:800; color:var(--deep); background:#fff; border:1.5px dashed var(--line); border-radius:14px; padding:11px; cursor:pointer}
+  .wrongbtn:hover{border-color:var(--green); background:#f7fdf9}
+
+  /* نباتاتي + ميعاد الري */
+  .mp-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(290px,1fr)); gap:12px; margin-top:14px}
+  .mp{background:#fff; border:1px solid var(--line); border-radius:18px; padding:12px; display:flex; gap:12px; align-items:flex-start; min-width:0}
+  .mp>div:last-child{flex:1 1 auto; min-width:0}
+  .mp img,.mp .ph{width:64px; height:64px; border-radius:14px; flex:0 0 auto}
+  .mp img{object-fit:cover; background:#eef7f0}
+  .mp .ph{display:grid; place-items:center; font-size:26px; background:#eef7f0}
+  .mp .nm{font-weight:900; color:var(--deep); font-size:15px; line-height:1.4; overflow-wrap:anywhere}
+  .mp .sc{font-size:11.5px; color:var(--muted); font-weight:700; direction:ltr; text-align:start}
+  .gohint{display:inline-block; margin-top:6px; color:var(--green); font-weight:800; text-decoration:underline; text-underline-offset:3px}
+  .mp button.danger{background:#ffe9e9; color:#a11; border-color:#f3c9c9}
+  .mp .due{margin-top:7px; font-size:12.5px; font-weight:800; padding:4px 10px; border-radius:999px; display:inline-block}
+  .mp .due.ok{background:#eaf7ef; color:#12634a}
+  .mp .due.now{background:#fff1e6; color:#a34a00}
+  .mp .due.late{background:#ffe9e9; color:#a11}
+  .mp .acts{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap}
+  .mp button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 11px; font:inherit; font-size:12px; font-weight:800; color:var(--deep); cursor:pointer}
+  .mp button:hover{border-color:var(--green); background:#f7fdf9}
+  .mpnone{background:#fff; border:1px dashed var(--line); border-radius:16px; padding:16px; color:var(--muted); font-weight:700; font-size:13.5px; grid-column:1/-1}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+  .skip{position:absolute; inset-inline-start:12px; top:-60px; z-index:99; background:#12634a; color:#fff; font-weight:800; font-size:14px; padding:10px 16px; border-radius:0 0 12px 12px; text-decoration:none; transition:top .15s}
+  .skip:focus{top:0}
+  .duebar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between; margin:14px 0 0;
+          background:#fff4e8; border:1px solid #f3d7b8; color:#8a4b00; border-radius:16px; padding:11px 14px; font-weight:800; font-size:14px}
+  .duebar a{color:#8a4b00; text-decoration:underline; text-underline-offset:3px}
+  .duebar button{border:0; background:transparent; color:#8a4b00; font:inherit; font-weight:900; font-size:18px; line-height:1; cursor:pointer; padding:0 4px}
+  .mp .last{display:block; margin-top:6px; font-size:11.5px; color:var(--muted); font-weight:700}
+  .matcher{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:12px; margin-top:16px; align-items:end}
+  .matcher label{display:block; font-size:12.5px; font-weight:800; color:var(--muted)}
+  .matcher select{width:100%; margin-top:6px; padding:11px 12px; border:1.5px solid var(--line); border-radius:12px; font:inherit; font-size:14px; font-weight:700; color:var(--deep); background:#fff}
+  .matcher .btn{width:100%; margin:0; padding:12px 18px; font-size:15px}
+  .matchres{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px; margin-top:16px}
+  .mcard{background:#fff; border:1px solid var(--line); border-radius:18px; padding:13px 14px}
+  .mcard b{display:block; font-size:15px; color:var(--deep); font-weight:900}
+  .mcard .sc{font-size:11.5px; color:var(--muted); font-weight:700; direction:ltr; text-align:start}
+  .mcard .why{margin-top:8px; font-size:12px; line-height:1.8; color:var(--deep)}
+  .mcard .why span{display:block}
+  .mcard button{margin-top:9px; border:0; background:#eaf7ef; color:#12634a; border-radius:999px; padding:7px 12px; font:inherit; font-size:12px; font-weight:900; cursor:pointer}
+  .symchips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px}
+  .symchip{font-family:inherit; font-size:13px; padding:8px 13px; border-radius:999px; border:1.5px solid var(--line); background:#fff; color:var(--deep); cursor:pointer}
+  .symchip.on{background:var(--green); border-color:var(--green); color:#fff; font-weight:800}
+  .prob[hidden]{display:none}
+  .probs{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:12px; margin-top:16px}
+  .prob{background:#fff; border:1px solid var(--line); border-radius:18px; padding:14px 15px}
+  .prob h4{margin:0 0 6px; font-size:15px; color:var(--deep); font-weight:900}
+  .prob .sym{font-size:12.5px; color:var(--muted); font-weight:700; margin:0 0 8px; line-height:1.7}
+  .prob .caus{font-size:12.5px; margin:0 0 8px; line-height:1.7}
+  .prob .caus b{color:#a34a00}
+  .prob ol{margin:0; padding-inline-start:18px; font-size:12.5px; line-height:1.85; color:var(--deep)}
+  .mp-actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px}
+  .mp-ics{border:1px solid var(--line); background:#fff; color:var(--deep); border-radius:999px; padding:10px 16px; font:inherit; font-weight:900; font-size:13.5px; cursor:pointer}
+  .mp-ics:hover{border-color:var(--green); background:#f7fdf9}
+  .addbtn{border:0; background:#eaf7ef; color:#12634a; border-radius:999px; padding:10px 16px; font:inherit; font-weight:900; font-size:13.5px; cursor:pointer; margin-top:10px}
+  .addbtn:hover{background:#d9f0e2}
+  .mpcount{display:inline-block; min-width:18px; height:18px; line-height:18px; text-align:center; border-radius:999px; background:#ff6b3d; color:#fff; font-size:11px; font-weight:900; padding:0 5px; margin-inline-start:4px}
+</style>
+</head>
+<body>
+<a class="skip" href="#tool">تخطَّ للتحليل</a>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="Doctor AI">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0b2b21"/><path d="M32 50c0-14 6-24 18-28-1 15-7 24-18 28z" fill="#b6f09c"/><path d="M32 50c0-10-5-17-14-20 1 11 5 17 14 20z" fill="#34d399"/></svg>
+      <span>Doctor AI<small>دكتور النباتات</small></span>
+    </a>
+    <nav class="links">
+      <a href="#tool">جرّب الآن</a>
+      <a href="#about">عن المشروع</a>
+      <a href="#guide">دليل النباتات</a>
+      <a href="#research">البحث</a>
+      <a href="#myplants">نباتاتي<span class="mpcount" id="navcount" style="display:none">0</span></a>
+      <a href="#problems">مشاكل شائعة</a>
+      <a href="#match">اختار نبتتك</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap"><div class="duebar" id="duebar" style="display:none">
+  <span id="duetext">عندك نبات محتاج ري</span>
+  <span><a href="#myplants">افتح نباتاتي</a> <button type="button" id="duedismiss" aria-label="إخفاء التنبيه">×</button></span>
+</div></div>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill"><i class="dot"></i> مجاني · من غير تسجيل · مفتوح المصدر</span>
+        <h1>صوّر نبتتك… واعرف <em>اسمها وعمرها</em> وعنايتها وأمراضها</h1>
+        <p class="lede">ارفع صورة واحدة أو لحد 4 صور من زوايا مختلفة، و Doctor AI يقولك النبتة اسمها إيه، تعيش قد إيه في البيت، بتتسقى وتتحط فين، وإيه الأمراض اللي بتيجيها وإزاي تتعالج.</p>
+        <div class="badges">
+          <span>🌿 تعرّف على النوع</span>
+          <span>⏳ العمر الافتراضي</span>
+          <span>💧 عناية كاملة</span>
+          <span>🩺 أمراض وعلاج</span>
+        </div>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="frame">
+          <img decoding="async" class="hero-img" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Balazo.jpg/960px-Balazo.jpg" srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Balazo.jpg/960px-Balazo.jpg 960w, https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Balazo.jpg/1280px-Balazo.jpg 1280w" sizes="(max-width:900px) 92vw, 390px" alt="ورق مونستيرا" loading="eager" width="900" height="640">
+        </div>
+        <div class="chip c1">🌱 <span>مونستيرا</span></div>
+        <div class="chip c2">⏳ <b>من 10 لـ 15 سنة</b></div>
+        <div class="chip c3">🩺 <span>أمراض + علاج</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tool" class="wrap">
+    <div class="panel">
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="اختار صور النبتة">
+        <div class="ico">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#12634a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/></svg>
+        </div>
+        <h3>ارفع صور النبتة</h3>
+        <p>من الكاميرا أو من الجهاز · لحد <b>4 صور</b> لنفس النبتة (كل صورة أقل من 10 ميجا)</p>
+      </div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="fineprint" style="text-align:start; margin-top:10px">صورتك بتروح للتحليل وبس — مش بنحفظها على أي سيرفر بعد ما الرد يرجع. التفاصيل في <a href="#research">«عن المشروع»</a>.</p>
+      <button type="button" class="btn" id="go" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="7"/></svg>
+        حلّل الصور
+      </button>
+      <button type="button" class="btn ghost" id="cambtn" style="margin-top:10px">📷 صوّر بالكاميرا</button>
+      <p class="fineprint">التحليل بياخد من 5 لـ 20 ثانية غالبًا · مفيش صور بتتخزن عندنا</p>
+
+      <div class="searchbox">
+        <label for="spq">أو دوّر على النبتة بالاسم (من غير صورة ولا حصة)</label>
+        <div class="searchrow">
+          <input id="spq" type="search" placeholder="مثال: مونستيرا · بوتس · pothos · aloe" autocomplete="off">
+          <button class="btn ghost" id="spgo" type="button" style="margin:0">دوّر</button>
+        </div>
+        <div class="spres" id="spres" aria-live="polite"></div>
+        <div class="hist" id="hist"></div>
+      </div>
+
+      <div class="loading" id="loading" aria-live="polite">
+        <div class="bar"><i id="bar"></i></div>
+        <ul class="steps" id="steps">
+          <li class="on"><span class="b">✓</span> بنجهّز الصور ونبعتهم للموديل</li>
+          <li><span class="b">2</span> الموديل بيشوف الصورة ويحدد النوع</li>
+          <li><span class="b">3</span> بنجهّز العناية والأمراض والعلاج بالعربي</li>
+        </ul>
+        <p class="fineprint" id="timer" style="margin-top:10px">0 ثانية</p>
+      </div>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div id="result">
+      <div class="card">
+        <div class="head">
+          <div class="headline">
+            <img decoding="async" class="shot" id="r-photo" alt="الصورة اللي اتحللت">
+            <div>
+              <div class="kicker">نتيجة التحليل</div>
+              <h2 class="pname" id="r-name" tabindex="-1">—</h2><span class="unc" id="r-unc" style="display:none">مش متأكد</span>
+              <div class="psci" id="r-sci">—</div>
+              <div class="src" id="r-src"></div>
+            </div>
+          </div>
+          <div class="conf">
+            <div class="ring" id="r-ring" style="--p:0"><span id="r-conf">0%</span></div>
+            <div>
+              <b style="font-size:13px">ثقة الموديل</b>
+              <small>تقدير الموديل نفسه، مش ضمان</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="alts" id="r-alts"></div>
+
+        <div class="grid">
+          <div class="tile life">
+            <h4>العمر الافتراضي</h4>
+            <div class="big" id="r-life">—</div>
+            <div class="cap" id="r-lifecap"></div>
+          </div>
+          <div class="tile">
+            <h4>حالة النبتة في الصورة</h4>
+            <div class="big" id="r-health" style="font-size:16.5px; line-height:1.6">—</div>
+            <div class="stage" id="r-stage"></div>
+          </div>
+        </div>
+
+        <h3 class="sec">العناية <span class="tag">مية · شمس · تربة</span></h3>
+        <div class="care">
+          <div><b>💧 الميّة</b><span id="r-water">—</span></div>
+          <div><b>☀️ الشمس</b><span id="r-light">—</span></div>
+          <div><b>🪴 التربة</b><span id="r-soil">—</span></div>
+          <div><b>🌡️ الحرارة</b><span id="r-temp">—</span></div>
+          <div><b>⚠️ السُمّية للحيوانات</b><span id="r-tox">—</span></div>
+          <div id="r-kidwrap" style="display:none"><b>👶 أمان الأطفال</b><span id="r-kid">—</span></div>
+          <div><b>📈 الصعوبة</b><span id="r-diff">—</span></div>
+        </div>
+
+        <h3 class="sec">الأمراض والمشاكل الشائعة <span class="tag">وإزاي تتعالج</span></h3>
+        <div class="disease" id="r-dis"></div>
+        <div class="alts" id="r-poss"></div>
+        <p class="fineprint" id="r-prev" style="text-align:start; margin-top:12px"></p>
+        <button class="wrongbtn" id="wrongbtn" type="button">مش دي النبتة؟ دوّر بالاسم</button>
+        <button class="wrongbtn" id="sharebtn" type="button">🔗 انسخ لينك النبتة دي</button>
+        <button class="wrongbtn" id="copybtn" type="button">📋 انسخ ملخص العناية</button>
+        <button class="addbtn" id="addbtn" type="button">🌱 ضيفها لنباتاتي</button>
+
+        <h3 class="sec">اسأل عن النبتة <span class="tag">مساعد مجاني</span></h3>
+        <div class="chat">
+          <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="المحادثة عن النبتة"></div>
+          <div class="chips" id="chatChips"></div>
+          <div class="chat-in">
+            <input id="chatText" type="text" placeholder="اكتب سؤالك… مثال: أرويها كل قد إيه؟" aria-label="سؤال عن النبتة">
+            <button type="button" class="btn" id="chatSend" style="width:auto; margin:0; padding:12px 18px; font-size:15px">اسأل</button>
+          </div>
+          <p class="fineprint" style="text-align:start; margin-top:10px">المساعد بيجاوب من بيانات النبتة اللي فوق + معرفة عامة عن العناية. مش تشخيص طبي أو بيطري — لو في حالة تسمم كلّم متخصص.</p>
+        </div>
+
+        <div class="partial" id="r-partial"></div>
+
+        <div class="note">
+          <span style="font-size:18px; line-height:1.2">⚠️</span>
+          <div><b>خد بالك:</b> التعرّف بالذكاء الاصطناعي، والأنواع المتشابهة ممكن تتلخبط. راجع الاسم العلمي قبل ما تستخدم أي علاج أو تاكل أي ورق. لو النبتة سامة أو حد من البيت تعب، اسأل طبيب أو متخصص.</div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn ghost" id="again">🔄 صورة تانية</button>
+          <a class="btn ghost" href="#about">إزاي بيشتغل؟</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">نباتات بيعرفها</h2>
+    <p style="color:var(--muted); margin:0; font-size:14.5px">من نباتات البيت الشائعة، وفيها نباتات بتنمو في مية لوحدها من غير تربة.</p>
+    <div class="shots">
+      <div class="shotcard">
+        <img decoding="async" srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Broad_leaved_houseplant_taking_root_in_jar_of_water.jpg/500px-Broad_leaved_houseplant_taking_root_in_jar_of_water.jpg 500w, https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Broad_leaved_houseplant_taking_root_in_jar_of_water.jpg/960px-Broad_leaved_houseplant_taking_root_in_jar_of_water.jpg 960w" sizes="(max-width:520px) 45vw, (max-width:900px) 44vw, 300px" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Broad_leaved_houseplant_taking_root_in_jar_of_water.jpg/500px-Broad_leaved_houseplant_taking_root_in_jar_of_water.jpg" alt="نبات بيتجذّر في برطمان مية" loading="lazy" width="960" height="1280">
+        <div class="cap2">نبات بيتجذّر في برطمان مية — نباتات كتير بتعيش كده، والمساعد بيقولك لو نبتتك منهم وإزاي تنقلها للتربة.</div>
+      </div>
+      <div class="shotcard">
+        <img decoding="async" srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Snake_plant_Sansevieria_growing_in_a_pot_portrait.jpg/500px-Snake_plant_Sansevieria_growing_in_a_pot_portrait.jpg 500w, https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Snake_plant_Sansevieria_growing_in_a_pot_portrait.jpg/960px-Snake_plant_Sansevieria_growing_in_a_pot_portrait.jpg 960w" sizes="(max-width:520px) 45vw, (max-width:900px) 44vw, 300px" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Snake_plant_Sansevieria_growing_in_a_pot_portrait.jpg/500px-Snake_plant_Sansevieria_growing_in_a_pot_portrait.jpg" alt="نبات الأفعى في أصيص" loading="lazy" width="960" height="1280">
+        <div class="cap2">نبات الأفعى</div>
+      </div>
+      <div class="shotcard">
+        <img decoding="async" srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Ficus_lyrata_393081768.jpg/500px-Ficus_lyrata_393081768.jpg 500w, https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Ficus_lyrata_393081768.jpg/960px-Ficus_lyrata_393081768.jpg 960w" sizes="(max-width:520px) 45vw, (max-width:900px) 44vw, 300px" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Ficus_lyrata_393081768.jpg/500px-Ficus_lyrata_393081768.jpg" alt="فيكس ليراتا" loading="lazy" width="960" height="1280">
+        <div class="cap2">فيكس ليراتا</div>
+      </div>
+      <div class="shotcard">
+        <img decoding="async" srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Small_echeveria_D2204.jpg/500px-Small_echeveria_D2204.jpg 500w, https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Small_echeveria_D2204.jpg/960px-Small_echeveria_D2204.jpg 960w" sizes="(max-width:520px) 45vw, (max-width:900px) 44vw, 300px" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Small_echeveria_D2204.jpg/500px-Small_echeveria_D2204.jpg" alt="إيكيفيريا" loading="lazy" width="960" height="1280">
+        <div class="cap2">إيكيفيريا</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="guide" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">دليل النباتات</h2>
+    <p style="color:var(--muted); margin:0 0 14px; font-size:14.5px">كل الأنواع اللي الموقع بيعرفها بعنايتها الكاملة — من غير صورة ومن غير استهلاك حصة. اضغط على أي نوع تشوف العناية.</p>
+    <div class="symchips" id="gfilters" style="margin:0 0 12px">
+      <button type="button" class="symchip on" data-f="all">الكل</button>
+      <button type="button" class="symchip" data-f="petsafe">🐾 آمن للحيوانات</button>
+      <button type="button" class="symchip" data-f="kidsafe">👶 آمن للأطفال</button>
+      <button type="button" class="symchip" data-f="easy">سهل العناية</button>
+      <button type="button" class="symchip" data-f="lowlight">يتحمل الضوء الضعيف</button>
+    </div>
+    <input id="gq" type="search" placeholder="فلتر بالاسم… (عربي أو إنجليزي)" autocomplete="off" style="width:100%; max-width:420px; font-family:inherit; font-size:15px; padding:11px 14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; color:var(--deep); margin-bottom:14px">
+    <div class="guidegrid" id="ggrid"></div>
+    <p class="fineprint" id="gcount" style="text-align:start; margin-top:10px"></p>
+  </section>
+
+  <section id="myplants" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">نباتاتي <span class="tag">وميعاد الري</span></h2>
+    <p class="lead" style="margin:0 0 6px">لما تحلّل نبتة اضغط «ضيفها لنباتاتي»، والموقع يحسبلك ميعاد الري من جدول العناية ويقولك النهاردة محتاجة مية ولا لسه.</p>
+    <div class="mp-grid" id="mpgrid"></div>
+    <div class="mp-actions">
+      <button class="mp-ics" id="icsbtn" type="button">📅 نزّل مواعيد الري (تقويم)</button>
+      <span class="fineprint" style="margin:0">بيفتح في تقويم موبايلك أو الكمبيوتر ويفضل يذكّرك لوحده — من غير أي حساب عندنا.</span>
+    </div>
+    <p class="fineprint" style="text-align:start; margin-top:12px">المواعيد تقديرية من جدول العناية وبتتحسب في متصفحك بس — مفيش حاجة بتتبعت لأي سيرفر، ولو مسحت بيانات المتصفح القايمة بتمسح. في الحر أو الشمس القوية قلّل المدة.</p>
+  </section>
+
+  <section id="problems" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">مشاكل شائعة <span class="tag">وإزاي تتعالج</span></h2>
+    <p style="color:var(--muted); margin:0; font-size:14.5px">أكتر 10 حاجات بتحصل لنباتات البيت — الأعراض، السبب، والخطوات. من غير صورة ومن غير حصة. ولو مش عارف السبب، ارفع صورة فوق والموقع يقولك.</p>
+    <p style="color:var(--deep); margin:14px 0 0; font-size:14px; font-weight:800">شوف إيه اللي بيحصل في نبتتك (تقدر تختار أكتر من حاجة):</p>
+    <div class="symchips" id="symchips"></div>
+    <p class="fineprint" id="symcount" style="text-align:start; margin:8px 0 0"></p>
+    <div class="probs">
+      <div class="prob" data-p="1">
+        <h4>1) الورق بقى أصفر</h4>
+        <p class="sym">أعراض: اصفرار من تحت لفوق، والورق طري أو بيدبل.</p>
+        <p class="caus"><b>السبب الغالب:</b> ري زيادة (الجذور مش بتتنفس). لو الأصفر من فوق والنمو ضعيف، فغالبًا نقص ضوء أو تغذية.</p>
+        <ol><li>قف الري لحد ما أول 3-5 سم تنشف.</li><li>اتأكد إن الأصيص فيه خرم تصريف.</li><li>لو التربة ريحتها وحشة، غيّرها.</li><li>حرّك النبتة لمكان أضوء.</li></ol>
+      </div>
+      <div class="prob" data-p="2">
+        <h4>2) أطراف الورق بنّية وناشفة</h4>
+        <p class="sym">أعراض: الأطراف جافة ومقرمشة، أحيانًا مع هالة صفراء.</p>
+        <p class="caus"><b>السبب الغالب:</b> هوا جاف أو مياه فيها أملاح كتير، أو ري مش منتظم.</p>
+        <ol><li>بخّ رطوبة حوالين النبتة أو حطها مع نباتات تانية.</li><li>اسيب مية الصنبور ترتاح ليلة قبل الري.</li><li>اقطع الجزء الجاف بمقص نضيف.</li></ol>
+      </div>
+      <div class="prob" data-p="3">
+        <h4>3) الورق بيدبل ويقع</h4>
+        <p class="sym">أعراض: تدبّل مفاجئ مع ورق طري، أو تساقط من غير اصفرار.</p>
+        <p class="caus"><b>السبب الغالب:</b> برد أو تيار هوا، أو تغيير مكان مفاجئ، أو ري زيادة.</p>
+        <ol><li>ابعدها عن التكييف والشباك المفتوح.</li><li>سيبها في مكانها أسبوعين.</li><li>اختبر التربة قبل الري.</li></ol>
+      </div>
+      <div class="prob" data-p="4">
+        <h4>4) واقفة مش بتكبر</h4>
+        <p class="sym">أعراض: مفيش ورق جديد من شهور، والساق رفيعة.</p>
+        <p class="caus"><b>السبب الغالب:</b> ضوء ضعيف، أو الأصيص بقى صغير، أو التربة استهلكت.</p>
+        <ol><li>قرّبها من الشباك أو ضيف لمبة بيضاء.</li><li>لو الجذور طلعت من تحت، كبّر الأصيص درجة واحدة.</li><li>سمّد مرة في الشهر في موسم النمو.</li></ol>
+      </div>
+      <div class="prob" data-p="5">
+        <h4>5) تعفن الجذور (الساق طري وريحته وحشة)</h4>
+        <p class="sym">أعراض: بقع بنية طرية، ساق سودا من تحت، ورق بيصفر ويسقط بسرعة.</p>
+        <p class="caus"><b>السبب الغالب:</b> ري زيادة + تربة مش بتصرّف.</p>
+        <ol><li>طلّع النبتة واقطع الجذور الطرية البنية بمقص معقّم.</li><li>غيّر التربة بتربة خفيفة بتصريف، وأصيص بخرم.</li><li>اسقي بقلّة لحد ما تشوف نمو جديد.</li></ol>
+      </div>
+      <div class="prob" data-p="6">
+        <h4>6) خيوط ونقط بيضاء دقيقة (عنكبوت أحمر)</h4>
+        <p class="sym">أعراض: نقط باهتة على الورق وخيوط رفيعة تحت الورق، والورق بيهتر.</p>
+        <p class="caus"><b>السبب الغالب:</b> هوا جاف وحرارة، وبيتنقل من نبتة لنبتة.</p>
+        <ol><li>اعزل النبتة فورًا.</li><li>اغسل الورق بمية وصابون بوتاسيوم أو زيت نيم.</li><li>كرّر كل 5-7 أيام 3 مرات.</li><li>زوّد الرطوبة حوالين النبتة.</li></ol>
+      </div>
+      <div class="prob" data-p="7">
+        <h4>7) حشرات قطنية بيضاء في الزوايا</h4>
+        <p class="sym">أعراض: كتل قطنية في إبط الورق، ورق لزج أو مسوّد.</p>
+        <p class="caus"><b>السبب الغالب:</b> بق دقيقي، بيختبي في الزوايا وبيتنقل باللمس.</p>
+        <ol><li>امسحهم بقطنة فيها كحول.</li><li>رش صابون بوتاسيوم أو زيت نيم.</li><li>افحص النباتات اللي جانبها.</li></ol>
+      </div>
+      <div class="prob" data-p="8">
+        <h4>8) ذباب صغير بيطير من التربة</h4>
+        <p class="sym">أعراض: حشرات سودا صغيرة بتطلع لما تسقي، وبتحوم حوالين الأصيص.</p>
+        <p class="caus"><b>السبب الغالب:</b> تربة رطبة دايمًا + مواد عضوية متحللة.</p>
+        <ol><li>خلّي سطح التربة ينشف بين الريات.</li><li>حط طبقة رمل أو حصى فوق السطح.</li><li>لو مستمرة، غيّر الطبقة العلوية.</li></ol>
+      </div>
+      <div class="prob" data-p="9">
+        <h4>9) بقع بنية في وسط الورق (حرق شمس)</h4>
+        <p class="sym">أعراض: بقع جافة فاتحة في النص، والورق اللي كان في الشمس بس.</p>
+        <p class="caus"><b>السبب الغالب:</b> نقل مفاجئ لشمس قوية، أو رش مية في الشمس.</p>
+        <ol><li>انقلها لضوء غير مباشر.</li><li>عرّضها للشمس تدريجيًا على أسبوعين.</li><li>بلاش رش ورق في وقت الشمس.</li></ol>
+      </div>
+      <div class="prob" data-p="10">
+        <h4>10) البراعم بتقع قبل ما تفتح</h4>
+        <p class="sym">أعراض: براعم أو أزهار صغيرة بتصفر وتقع.</p>
+        <p class="caus"><b>السبب الغالب:</b> تغيير مفاجئ في الحرارة أو الضوء، أو ري غير منتظم.</p>
+        <ol><li>ثبّت مكانها وميعاد ريها.</li><li>ابعدها عن مصدر حرارة مباشر.</li><li>متغيّرش التربة وهي مزهرة.</li></ol>
+      </div>
+    </div>
+    <p class="fineprint" style="text-align:start; margin-top:14px">دي إرشادات عامة لنباتات البيت، مش تشخيص لحالة معيّنة. لو المشكلة في نبتة معيّنة، ارفع صورتها فوق والموقع يحلّلها ويقولك الأعراض والعلاج.</p>
+  </section>
+
+  <section id="match" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">اختار نبتتك <span class="tag">حسب ظروفك</span></h2>
+    <p style="color:var(--muted); margin:0; font-size:14.5px">قوللي إضاءة المكان وظروفك، وأنا أرشّحلك من الـ<span id="m-total">125</span> نوع اللي في الجدول — بالسبب، ومن غير أي موديل. تصنيف الأمان للحيوانات مبني على قوايم ASPCA للنباتات السامة وغير السامة للقطط والكلاب، وأي نوع حالته «مش متأكد» مش بيظهر في الترشيح لما تختار حيوانات أو أطفال.</p>
+    <div class="matcher">
+      <label>الإضاءة في المكان
+        <select id="m-light">
+          <option value="low">ضعيفة (بعيد عن الشباك)</option>
+          <option value="mid" selected>متوسطة (شباك بضوء غير مباشر)</option>
+          <option value="sun">شمس مباشرة</option>
+          <option value="any">مش مهم — أي إضاءة</option>
+        </select>
+      </label>
+      <label>وقت العناية
+        <select id="m-care">
+          <option value="easy" selected>قليل — عايز حاجة سهلة</option>
+          <option value="any">عادي، عندي وقت</option>
+        </select>
+      </label>
+      <label>عندك حيوانات (قطط/كلاب)؟
+        <select id="m-pets">
+          <option value="no" selected>لأ</option>
+          <option value="yes">أيوه</option>
+        </select>
+      </label>
+      <label>عندك أطفال صغيرين بيلعبوا في النبات؟
+        <select id="m-kids">
+          <option value="no" selected>لأ</option>
+          <option value="yes">أيوه</option>
+        </select>
+      </label>
+      <button class="btn" id="m-go" type="button">قوللي تناسبني إيه</button>
+      <p class="fineprint" style="grid-column:1/-1; margin:2px 0 0">أمان الحيوانات = تصنيف ASPCA لكل نوع (آمن / سام / مش متأكد). أمان الأطفال = غير سامة عند البلع + من غير أشواك أو حواف حادة أو ثمار حارقة. الحقلين منفصلين، ومفيش استنتاج من جنس النوع ولا من الصورة.</p>
+    </div>
+    <div class="matchres" id="m-res"></div>
+  </section>
+
+  <section id="research" class="wrap" style="padding-top:44px">
+    <div class="paper">
+      <h2>عن المشروع والبحث</h2>
+      <div class="meta">Doctor AI — أداة مجانية للتعرّف على نباتات البيت من صورة، من تطوير M ashraf &amp; A emad. آخر تحديث للنتائج: 20 ديسمبر 2026 — وآخر تحديث لجدول العناية وتصنيف الأمان: 20 ديسمبر 2026.</div>
+
+      <h3>1) المشكلة</h3>
+      <p>معظم الناس عندهم نباتات في البيت ومش عارفين اسمها الحقيقي ولا احتياجاتها. النتيجة إن النبتة بتموت من الري الزيادة أو قلة الضوء، وصاحبها مش عارف السبب. أدوات التعرّف الموجودة غالبًا إنجليزي، أو بتحتاج حساب، أو مدفوعة.</p>
+
+      <h3>2) الهدف</h3>
+      <p>أداة عربية مجانية من غير تسجيل: ترفع صورة، تطلع اسم النبتة (عربي/إنجليزي/علمي)، عمرها الافتراضي، احتياجاتها، وأشهر مشاكلها وعلاجها — مع توضيح صريح لحدود دقة الذكاء الاصطناعي.</p>
+
+      <h3>3) الطريقة</h3>
+      <ol>
+        <li><b>الرؤية:</b> موديل رؤية (Llama 3.2 Vision على Cloudflare Workers AI) بيشوف الصورة ويرجّع أقرب 3 أنواع باحتمالات، مع وصف لشكل الورق والنقشة وطريقة النمو، ودرجة ثقة صادقة.</li>
+        <li><b>رأي تاني:</b> نفس الصورة بتروح لمحرك Pl@ntNet المتخصص في تحديد الأنواع. لو الاتنين اتفقوا على نفس الجنس، النتيجة بتاخد ثقة أعلى وبتظهر شارة «متوافق مع Pl@ntNet». لو اختلفوا، الموقع بيعتمد اسم Pl@ntNet وبيعلّم النتيجة «مش متأكد» وبيعرض البدائل.</li>
+        <li><b>التعريب والعناية:</b> موديل نصي بيحوّل النتيجة لعربي بسيط. ولـ<span class="js-total">125</span> نوع من نباتات البيت الشائعة في مصر، العناية والعمر الافتراضي بيتاخدوا من جدول ثابت مكتوب يدويًا، عشان نفس النوع يطلّع نفس المعلومات كل مرة.</li>
+        <li><b>الكاميرا:</b> تقدر تفتح الكاميرا والموقع يصوّر لوحده لما الصورة تبقى واضحة ومستقرة، مع زر تصوير يدوي كاحتياطي.</li>
+        <li><b>دليل النباتات:</b> الـ<span class="js-total">125</span> نوع كلهم في صفحة واحدة بفلتر بالاسم، وكل نوع بيفتح كارت عنايته الكامل من غير صورة ومن غير أي استهلاك للحصة.</li>
+      </ol>
+
+      <h3>4) اختبار الدقة</h3>
+      <p>الاختبار اتعمل على <b>10 صور</b> لأنواع معروفة بشكل مؤكد (صور المقالات الرسمية للنوع على ويكيبيديا)، وصغّرناها لنفس مقاس اللي الموقع بيبعته (720 بكسل)، وشغّلناها على نفس مسار الموقع.</p>
+      <table>
+        <tr><th>المتوقع</th><th>اللي رجع</th><th>الحكم</th></tr>
+        <tr><td>Monstera deliciosa</td><td>Monstera deliciosa</td><td>صح</td></tr>
+        <tr><td>Epipremnum aureum (بوتس)</td><td>Epipremnum pinnatum</td><td>الجنس صح / النوع مختلف</td></tr>
+        <tr><td>Sansevieria trifasciata</td><td>Sansevieria trifasciata</td><td>صح</td></tr>
+        <tr><td>Zamioculcas zamiifolia</td><td>Zamioculcas zamiifolia</td><td>صح</td></tr>
+        <tr><td>Spathiphyllum wallisii</td><td>Spathiphyllum wallisii</td><td>صح</td></tr>
+        <tr><td>Ficus lyrata</td><td>Ficus lyrata</td><td>صح</td></tr>
+        <tr><td>Aloe vera</td><td>Aloe vera</td><td>صح</td></tr>
+        <tr><td>Phalaenopsis</td><td>Phalaenopsis amabilis</td><td>صح</td></tr>
+        <tr><td>Chlorophytum comosum</td><td>Chlorophytum comosum</td><td>صح</td></tr>
+        <tr><td>Calathea</td><td>Calathea crotalifera</td><td>الجنس صح</td></tr>
+      </table>
+      <p><span class="num">10/10</span> على مستوى الجنس، و<span class="num">8/10</span> على مستوى النوع بالظبط، و<span class="num">0</span> حالة «غلط بثقة عالية». قبل إضافة المقارنة مع Pl@ntNet كانت النتيجة <span class="num">8/10</span> مع <span class="num">2</span> حالة غلط مطمئنة (ثقة 100%).</p>
+
+      <h3>5) اختبار تاني على صور أقل جودة</h3>
+      <p>عشان نتأكد إن الأرقام فوق مش بسبب إن الصور نظيفة، عملنا نسخة معدّلة من نفس الصور العشرة بتحاكي صور الموبايل في البيت: قص لـ70% من الصورة، إضاءة أقل (65%)، تبايُن أقل، ضبابية خفيفة، وجودة JPEG 55%. نفس المسار بالظبط:</p>
+      <ul>
+        <li><span class="num">10/10</span> على مستوى الجنس (نفس النتيجة).</li>
+        <li><span class="num">9/10</span> على مستوى النوع بالظبط.</li>
+        <li><span class="num">0</span> حالة غلط بثقة عالية.</li>
+        <li><span class="num">3</span> حالات اتعلّمت «مش متأكد» وعرضت بدائل — وده المطلوب: البوتس (اتقرأ Epipremnum pinnatum)، الأوركيد، والكالاتيا. يعني النظام بيقلل ثقته لما الصورة تبقى مش واضحة بدل ما يخمّن بثقة.</li>
+      </ul>
+      <p>اللي لسه مش مقاس: صور حقيقية بكاميرا موبايل في إضاءة بيت فعلية، ونباتات مصوّرة من زاوية وحشة أو وسط حاجات تانية. ده اختبار محتاج حد يصوّر بنفسه.</p>
+
+      <h3>5-ب) إعادة نفس الاختبار بعد توسيع الجدول (20 ديسمبر 2026)</h3>
+      <p>أعدنا تشغيل نفس الصور العشرة بعد ما الجدول كبر من 92 لـ108 نوع (وبقى 125 دلوقتي)، عشان نتأكد إن التوسيع مقلبش النتايج:</p>
+      <ul>
+        <li><span class="num">10/10</span> على مستوى الجنس.</li>
+        <li><span class="num">7/10</span> مطابقة نوع بالظبط (قبل كده 8/10) — الفرق في البوتس، اللي اتقرأ Epipremnum pinnatum بدل aureum.</li>
+        <li><span class="num">0</span> حالة غلط بثقة عالية: البوتس والأوركيد والكالاتيا كلهم اتعلّموا «مش متأكد» وعرضوا بدائل.</li>
+      </ul>
+      <p>يعني الرقم بيتحرك شوية من تشغيل للتشغيل (الموديل مش حاسبة)، والمهم إنه مبيغلطش بثقة عالية. الأرقام فوق محدّثة بتاريخها، وده تشغيل تاني بنفس التاريخ.</p>
+
+      <h3>5-ج) تشغيل تالت للاختبار (20 ديسمبر 2026 — بعد ما الجدول بقى <span class="js-total">125</span> نوع)</h3>
+        <p>نفس الصور العشرة على نفس مسار الموقع. النتيجة: <span class="num">10/10</span> على مستوى الجنس، و<span class="num">7/8</span> على مستوى النوع (اتنين من العشرة كان المتوقع فيهم الجنس بس)، و<span class="num">0</span> حالة «غلط بثقة عالية» — التلاتة اللي فيها شك اتعلّمت «مش متأكد» فعلًا.</p>
+        <table>
+          <tr><th>المتوقع</th><th>اللي رجع</th><th>الحكم</th><th>الثقة</th></tr>
+          <tr><td>Monstera deliciosa</td><td>Monstera deliciosa</td><td>صح</td><td>95</td></tr>
+          <tr><td>Epipremnum aureum (بوتس)</td><td>Epipremnum pinnatum</td><td>الجنس صح / النوع مختلف</td><td>55 (مش متأكد)</td></tr>
+          <tr><td>Sansevieria trifasciata</td><td>Sansevieria trifasciata</td><td>صح</td><td>95</td></tr>
+          <tr><td>Zamioculcas zamiifolia</td><td>Zamioculcas zamiifolia</td><td>صح</td><td>95</td></tr>
+          <tr><td>Spathiphyllum wallisii</td><td>Spathiphyllum wallisii</td><td>صح</td><td>95</td></tr>
+          <tr><td>Ficus lyrata</td><td>Ficus lyrata</td><td>صح</td><td>95</td></tr>
+          <tr><td>Aloe vera</td><td>Aloe vera</td><td>صح</td><td>95</td></tr>
+          <tr><td>Phalaenopsis (جنس)</td><td>Phalaenopsis</td><td>صح</td><td>55 (مش متأكد)</td></tr>
+          <tr><td>Chlorophytum comosum</td><td>Chlorophytum comosum</td><td>صح</td><td>95</td></tr>
+          <tr><td>Calathea (جنس)</td><td>Calathea crotalifera</td><td>الجنس صح</td><td>80 (مش متأكد)</td></tr>
+        </table>
+        <p>الملاحظة الأهم: الحالة اللي غلطت في النوع (البوتس) طلعت بثقة 55 ومعلّمة «مش متأكد» — يعني الموقع ماادّعاش إنه متأكد وهو غلط. ودي الحاجة اللي بنحاول نحافظ عليها أكتر من دقة الاسم نفسه.</p>
+
+      <h3>5-د) تشغيل رابع للاختبار (20 ديسمبر 2026، 7:40 م — بعد ما الجدول كبر لـ <span class="js-total">125</span> نوع)</h3>
+        <p>نفس الصور العشرة على نفس مسار الموقع، بعد إضافة الكاميليا والأزالية والأوكالبتوس للجدول. النتيجة: <span class="num">10/10</span> على مستوى الجنس، و<span class="num">7/8</span> على مستوى النوع، و<span class="num">0</span> حالة «غلط بثقة عالية» — نفس مستوى التشغيل اللي قبله بالظبط، يعني التوسيع مقلبش الدقة.</p>
+        <table>
+          <tr><th>المتوقع</th><th>اللي رجع</th><th>الحكم</th><th>الثقة</th></tr>
+          <tr><td>Monstera deliciosa</td><td>Monstera deliciosa</td><td>صح</td><td>95</td></tr>
+          <tr><td>Epipremnum aureum (بوتس)</td><td>Epipremnum pinnatum</td><td>الجنس صح / النوع مختلف</td><td>55 (مش متأكد)</td></tr>
+          <tr><td>Sansevieria trifasciata</td><td>Sansevieria trifasciata</td><td>صح</td><td>95</td></tr>
+          <tr><td>Zamioculcas zamiifolia</td><td>Zamioculcas zamiifolia</td><td>صح</td><td>95</td></tr>
+          <tr><td>Spathiphyllum wallisii</td><td>Spathiphyllum wallisii</td><td>صح</td><td>95</td></tr>
+          <tr><td>Ficus lyrata</td><td>Ficus lyrata</td><td>صح</td><td>95</td></tr>
+          <tr><td>Aloe vera</td><td>Aloe vera</td><td>صح</td><td>95</td></tr>
+          <tr><td>Phalaenopsis (جنس)</td><td>Phalaenopsis</td><td>صح</td><td>55 (مش متأكد)</td></tr>
+          <tr><td>Chlorophytum comosum</td><td>Chlorophytum comosum</td><td>صح</td><td>95</td></tr>
+          <tr><td>Calathea (جنس)</td><td>Calathea crotalifera</td><td>الجنس صح</td><td>80 (مش متأكد)</td></tr>
+        </table>
+        <p>نفس الحالة الوحيدة اللي اختلفت في النوع (البوتس) طلعت تاني بثقة 55 ومعلّمة «مش متأكد» — يعني السلوك ثابت من تشغيل لتشغيل، ومفيش حالة واحدة ادّعت الثقة وهي غلط.</p>
+
+        <h3>6) تصنيف الأمان و«اختار نبتتك» (تحديث 20 ديسمبر 2026)</h3>
+        <p>كل نوع من الـ<span class="js-total">125</span> بقى له حقلين منفصلين ومعلوم مصدرهم:</p>
+        <ul class="srcs">
+          <li><b>سُمّية الحيوانات (pet):</b> آمن / سام / مش متأكد — من قوايم ASPCA للنباتات السامة وغير السامة للقطط والكلاب. النتيجة الحالية: <b><span class="js-pet-safe">44</span> آمنة، <span class="js-pet-toxic">63</span> سامة، <span class="js-pet-unknown">3</span> مش متأكد</b> (بوجانفيليا، ميموزا، مورايا — مالهمش صفحة في قايمة ASPCA فسيبناهم «مش متأكد»).</li>
+          <li><b>أمان الأطفال (kid):</b> حقل مستقل بمعيار مكتوب على الصفحة: غير سامة عند البلع + من غير أشواك أو حواف حادة أو ثمار حارقة. النتيجة: <b><span class="js-kid-ok">40</span> آمنة، <span class="js-kid-watch">4</span> فيها أشواك/حواف، <span class="js-kid-toxic">63</span> مش للأطفال، <span class="js-kid-unknown">3</span> مش متأكد</b>.</li>
+          <li><b>الإضاءة (light_levels):</b> low / mid / sun لكل نوع، عشان فلتر الإضاءة في الماتشر والدليل يبقى على بيانات مش على تحليل نص.</li>
+        </ul>
+        <p>الماتشر والدليل بيفلتروا على الحقول دي مباشرة. أي نوع حالته «مش متأكد» أو «فيها أشواك» مش بيتعرض كترشيح لما الفلتر مفعّل، ولو مفيش نتايج آمنة الموقع بيقول كده بدل ما يعرض بدائل غير آمنة. التصنيف لكل نوع على حدة — مش مستنتج من الجنس ولا من الصورة.</p>
+        <p><b>حدود مهمة:</b> التصنيف إرشادي للتعامل مع نباتات البيت، ومش تشخيص بيطري. سُمّية النبتة بتختلف حسب الجزء والكمية وحالة الحيوان، وكتب التصنيف نفسها بتقول إنها مش شاملة. لو حيوان أو طفل بلع نبتة وظهرت عليه أعراض، كلّم الطبيب فورًا.</p>
+
+        <h3>7) الحدود (بصراحة)</h3>
+      <ul>
+        <li>الاختبار على صور واضحة من ويكيبيديا. صور الموبايل (إضاءة ضعيفة، خلفية مزدحمة، اهتزاز) أقل دقة، وده مش مقاس بعد.</li>
+        <li>الأنواع المتشابهة (بوتس ضد فيلودندرون، كالاتيا ضد ستريليتزيا) لسه مصدر غلط، عشان كده بنعلّم «مش متأكد» وبنعرض البدائل بدل اسم واثق غلط.</li>
+        <li>الحصة المجانية: 10,000 نيورون يوميًا على Cloudflare (حوالي 100 تحليل كامل) + 500 تحليل/يوم من Pl@ntNet + حوالي 50/يوم من مزود احتياطي. لما تخلص، الموقع بيقول «جرّب بعد شوية» وترجع تلقائيًا.</li>
+        <li>العمر الافتراضي والمرحلة التقديرية تقديرات، مش قياس. والموقع مش بديل عن طبيب أو بيطري في حالات التسمم.</li>
+        <li>الأمراض اللي بتبان بثقة أقل من 60% بتتعرض كـ«احتمالات» مش كتشخيص.</li>
+      </ul>
+
+      <h3>8) الخصوصية والصورة</h3>
+        <ul class="srcs">
+          <li><b>الصورة:</b> بتتبعت من متصفحك لسيرفر الموقع، وبعدها لمزوّد التحليل (Cloudflare Workers AI) ومحرك Pl@ntNet للمقارنة. السيرفر مابيحفظش الصورة — مفيش عندنا تخزين صور، واللي بيتحفظ في الكاش هو نص العناية للنوع (7 أيام) عشان الرد يبقى أسرع، من غير أي صورة.</li>
+          <li><b>على جهازك بس:</b> «نباتاتي» (وفيها صورة مصغّرة لو ضفتها بنفسك) وكاش دليل النباتات بيتحفظوا في متصفحك (localStorage) ومش بيتبعتوا لأي حد. لو مسحت بيانات المتصفح بيروحوا.</li>
+          <li><b>مفيش حساب ولا تتبع:</b> مفيش تسجيل، مفيش إعلانات، ومفيش أدوات تحليل زوار. ولو مش عايز ترفع صورة خالص، دليل النباتات و«اختار نبتتك» بيشتغلوا من غير صورة ومن غير أي رفع.</li>
+        </ul>
+
+        <h3>9) المصادر والتراخيص</h3>
+      <ul class="srcs">
+        <li>Cloudflare Workers AI — حدود الحصة المجانية والأسعار: <a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">developers.cloudflare.com/workers-ai/platform/pricing</a> و<a href="https://developers.cloudflare.com/workers/platform/limits/">/workers/platform/limits</a> (اتفتحت وتتحقق منها في 19 ديسمبر 2026).</li>
+        <li>Pl@ntNet API — التعرّف على الأنواع والحصة المجانية (500 تحليل/يوم): <a href="https://my.plantnet.org/">my.plantnet.org</a>. الاستخدام بيحتاج ذكر المصدر، وده مكتوب في نتيجة التحليل.</li>
+        <li>صور الاختبار: صور المقالات الرسمية لكل نوع على ويكيبيديا (ويكيميديا كومنز)، برخص حرة (CC BY-SA / CC0 / ملكية عامة).</li>
+        <li>صور الصفحة: ويكيميديا كومنز — AmiGueko, Hellacious2, 999real, Djibo Zanzot, Tangopaso (CC BY-SA 4.0 / CC0 / ملكية عامة).</li>
+        <li>جدول العناية (<span class="js-total">111</span> نوع): مكتوب يدويًا من معلومات بستنة عامة شائعة (احتياجات الري والضوء والتربة)، ومش منسوخ من مصدر واحد.</li>
+        <li>تصنيف السُمّية للحيوانات (آمن / سام / مش متأكد): مبني على قوايم ASPCA للنباتات السامة وغير السامة للقطط والكلاب — <a href="https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants" target="_blank" rel="noopener">aspca.org</a>. والحالات اللي مش متأكدين منها <b>مش</b> بتتعرض كترشيح للي عنده حيوانات أو أطفال.</li>
+      </ul>
+
+      <button type="button" class="printbtn" onclick="window.print()">🖨️ اطبع الصفحة</button>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <h2 style="font-size:clamp(22px,3vw,30px); font-weight:900; margin:0 0 6px">عن Doctor AI</h2>
+      <p style="color:var(--muted); max-width:65ch; margin:0 0 20px">مشروع بحث مدرسي بيستخدم موديلات رؤية اصطناعية عشان أي حد يقدر يعرف نبتته من صورة واحدة، بالعربي وببلاش، من غير ما يعمل حساب.</p>
+      <div class="about-grid">
+        <div class="card">
+          <div class="ico">🔍</div>
+          <h4>بيعمل إيه؟</h4>
+          <p>بيديك اسم النبتة بالعربي والعلمي، العمر الافتراضي، احتياجات الميّة والشمس والتربة والحرارة، حالة النبتة في الصورة، وأشهر أمراضها وخطوات العلاج.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⚙️</div>
+          <h4>بيشتغل إزاي؟</h4>
+          <p>موديل رؤية على Cloudflare Workers AI بتحدد النبتة، وبعدها موديل نصي بيحوّل النتيجة لعربي بسيط. فيه موديل احتياطي لكل خطوة لو الأول اتعطل.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🔓</div>
+          <h4>مفتوح المصدر</h4>
+          <p>الكود مفتوح المصدر برخصة MIT: تقدر تقراه، تعدّله، وتستخدمه في مشروعك. من تطوير <b>M ashraf &amp; A emad</b>.</p>
+          <a class="btn ghost" style="margin-top:12px; display:inline-flex" href="https://nabta-api.mahmoud11ashraf2.workers.dev/selfhost.zip" download>⬇️ نزّل النسخة الكاملة (ZIP)</a>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px">الملفات كلها: الواجهة، الـ Worker، الرخصة، وخطوات التشغيل عندك.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h4 style="margin:0 0 6px; font-size:16.5px; font-weight:900">حدود لازم تعرفها بصراحة</h4>
+        <p style="margin:0; color:var(--muted); font-size:14px">
+          الموقع شغال على حصة مجانية من Cloudflare Workers AI، فممكن توصل لحدها في يوم مزدحم وتظهرلك رسالة «خلصت الحصة دلوقتي — جرّب بعد شوية»، وبترجع تلقائيًا. الموديل بياخد من 5 لـ 25 ثانية للتحليل، وأحيانًا بيغلط في الأنواع القريبة من بعضها، ودرجة «الثقة» تقدير منه مش ضمان. الصور مش بتتخزن عندنا، بتروح للموديل وبس.
+        </p>
+        <div class="stack">
+          <span>HTML/CSS/JS</span><span>موديلات رؤية مجانية</span><span>Llama Vision</span><span>مساعد عربي</span><span>MIT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+<div class="cam" id="camSheet" aria-hidden="true">
+  <div class="cam-box">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <div class="cam-hud" id="camHud">قرّب الكاميرا على النبتة… هصوّر لوحدي لما الصورة تبقى واضحة</div>
+    <div class="cam-actions">
+      <button type="button" class="btn" id="camShot">التقط دلوقتي</button>
+      <button type="button" class="btn ghost" id="camClose">إلغاء</button>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#12634a"/><path d="M32 50c0-14 6-24 18-28-1 15-7 24-18 28z" fill="#b6f09c"/><path d="M32 50c0-10-5-17-14-20 1 11 5 17 14 20z" fill="#34d399"/></svg>
+      Doctor AI
+    </div>
+    <div style="display:flex; gap:16px; flex-wrap:wrap; font-weight:700">
+      <a href="#tool">جرّب الآن</a>
+      <a href="#about">عن المشروع</a>
+      <a href="#guide">دليل النباتات</a>
+      <a href="#research">البحث</a>
+      <a href="#gallery">صور النباتات</a>
+      <a href="#problems">مشاكل شائعة</a>
+      <a href="#match">اختار نبتتك</a>
+      <a href="#myplants">نباتاتي</a>
+    </div>
+    <div>من تطوير <b style="color:#fff">M ashraf &amp; A emad</b> · مفتوح المصدر برخصة MIT</div>
+    <div style="max-width:520px; font-size:12px; opacity:.85">صور النباتات من Wikimedia Commons: AmiGueko, Hellacious2, 999real, Djibo Zanzot, Tangopaso — رخصة CC BY-SA 4.0 أو CC0 أو ملكية عامة.</div>
+  </div>
+</footer>
+
+<script>
+/* ===== إعدادات سهلة التغيير ===== */
+const API_BASE = "https://nabta-api.mahmoud11ashraf2.workers.dev"; // سيرفر التحليل
+const MAX_PHOTOS = 4;
+const MAX_SIDE = 720;      // أقصى بعد للصورة الواحدة بعد التصغير
+const COLLAGE = 900;       // مقاس صورة التحليل النهائية
+
+const $ = (id) => document.getElementById(id);
+let files = [];
+
+/* ===== رفع الصور ===== */
+$("drop").addEventListener("click", () => $("file").click());
+$("drop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") $("file").click(); });
+$("cambtn").addEventListener("click", openCamera);
+$("camClose").addEventListener("click", closeCamera);
+$("camShot").addEventListener("click", () => captureNow(true));
+["dragover","dragenter"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave","drop"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => addFiles(e.dataTransfer.files));
+$("file").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+$("cam").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+
+function addFiles(list) {
+  const incoming = Array.from(list || []).filter(f => f.type.startsWith("image/"));
+  if (!incoming.length) return;
+  if (files.length + incoming.length > MAX_PHOTOS) {
+    showErr("أقصى عدد صور " + MAX_PHOTOS + " في المرة الواحدة — شيل صورة الأول.");
+  }
+  for (const f of incoming) {
+    if (files.length >= MAX_PHOTOS) break;
+    if (f.size > 10 * 1024 * 1024) { showErr("الصورة " + f.name + " أكبر من 10 ميجا."); continue; }
+    files.push(f);
+  }
+  renderThumbs();
+}
+
+/* ===== كاميرا أوتوماتيك ===== */
+let camStream = null, camTimer = null, camStill = 0, camSafety = null;
+const camCanvas = document.createElement("canvas");
+
+async function openCamera() {
+  hideErr();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showErr("المتصفح ده مش بيدعم الكاميرا — ارفع صورة من الجهاز.");
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 1280 } },
+      audio: false
+    });
+  } catch (e) {
+    showErr("مش قادر أفتح الكاميرا (يمكن الإذن مقفول) — ارفع صورة من الجهاز.");
+    return;
+  }
+  const v = $("camVideo");
+  v.srcObject = camStream;
+  try { await v.play(); } catch (_) {}
+  $("camHud").textContent = "قرّب الكاميرا على النبتة… هصوّر لوحدي لما الصورة تبقى واضحة";
+  $("camSheet").classList.add("on");
+  camStill = 0;
+  camTimer = setInterval(autoTick, 450);
+  clearTimeout(camSafety);
+  camSafety = setTimeout(() => {
+    if (camStream) {
+      $("camHud").textContent = "هصوّر دلوقتي وأحلّل — تقدر تجرّب تاني لو الصورة مش واضحة";
+      captureNow(false);
+    }
+  }, 15000);
+}
+
+function closeCamera() {
+  if (camSafety) { clearTimeout(camSafety); camSafety = null; }
+  if (camTimer) { clearInterval(camTimer); camTimer = null; }
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  const v = $("camVideo"); if (v) v.srcObject = null;
+  $("camSheet").classList.remove("on");
+}
+
+function frameStats() {
+  const v = $("camVideo");
+  if (!v || !v.videoWidth) return null;
+  const w = 160, h = Math.max(1, Math.round(v.videoHeight / v.videoWidth * 160));
+  camCanvas.width = w; camCanvas.height = h;
+  const ctx = camCanvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(v, 0, 0, w, h);
+  const d = ctx.getImageData(0, 0, w, h).data;
+  let sum = 0, sum2 = 0, sharp = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const g = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      sum += g; sum2 += g * g;
+      if (x < w - 1 && y < h - 1) {
+        const r = (y * w + x + 1) * 4, b = ((y + 1) * w + x) * 4;
+        sharp += Math.abs(g - d[r]) + Math.abs(g - d[b]);
+      }
+    }
+  }
+  const n = w * h;
+  const mean = sum / n;
+  return { mean, sharp: sharp / n, var: sum2 / n - mean * mean };
+}
+
+// بتصوّر لوحدها لما الصورة تبقى مضوّية وواضحة ومستقرة
+function autoTick() {
+  const st = frameStats();
+  if (!st) return;
+  const bright = st.mean > 45 && st.mean < 225;
+  const sharpEnough = st.sharp > 9;
+  if (bright && sharpEnough) {
+    camStill++;
+    $("camHud").textContent = "ثبّت لحظة… " + Math.min(3, camStill) + "/3";
+    if (camStill >= 3) captureNow(false);
+  } else {
+    camStill = 0;
+    $("camHud").textContent = st.mean <= 45
+      ? "الدنيا ضلمة — قرّب النبتة لضوء أحسن"
+      : (sharpEnough ? "ثبّت الكاميرا شوية…" : "قرّب الكاميرا على النبتة…");
+  }
+}
+
+function captureNow(manual) {
+  const v = $("camVideo");
+  if (!v || !v.videoWidth) { if (manual) showErr("الكاميرا لسه بتفتح — استنى لحظة."); return; }
+  const maxSide = 1280;
+  const scale = Math.min(1, maxSide / Math.max(v.videoWidth, v.videoHeight));
+  const cw = Math.round(v.videoWidth * scale), ch = Math.round(v.videoHeight * scale);
+  const c = document.createElement("canvas");
+  c.width = cw; c.height = ch;
+  c.getContext("2d").drawImage(v, 0, 0, cw, ch);
+  c.toBlob(blob => {
+    if (!blob) { showErr("مش قادر آخد الصورة — جرّب تاني."); return; }
+    closeCamera();
+    addFiles([new File([blob], "camera.jpg", { type: "image/jpeg" })]);
+    analyze();
+  }, "image/jpeg", 0.88);
+}
+
+/* ===== مساعد النبتة ===== */
+let lastPlant = null;
+const ASK_SUGGEST = ["أرويها كل قد إيه؟", "ينفع أحطها في مية بدل التربة؟", "لو الورق بقى أصفر أعمل إيه؟", "هي سامة للقطط؟"];
+
+function renderChips() {
+  const box = $("chatChips");
+  box.innerHTML = "";
+  ASK_SUGGEST.forEach(q => {
+    const b = document.createElement("button");
+    b.textContent = q;
+    b.onclick = () => askPlant(q);
+    box.appendChild(b);
+  });
+}
+
+function addMsg(text, who) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = text;
+  $("chatLog").appendChild(d);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+  return d;
+}
+
+async function askPlant(question) {
+  const q = String(question || "").trim();
+  if (!q) return;
+  addMsg(q, "q");
+  $("chatText").value = "";
+  const pending = addMsg("بفكر…", "a");
+  try {
+    const res = await fetch(API_BASE + "/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, plant: lastPlant || {} })
+    });
+    const data = await res.json().catch(() => ({}));
+    pending.textContent = data.answer || data.error || "مش قادر أجاوب دلوقتي — جرّب تاني.";
+    if (data.answer && data.provider_ar) {
+      const tag = document.createElement("span");
+      tag.className = "srcTag";
+      tag.textContent = "اللي رد: " + data.provider_ar;
+      pending.appendChild(document.createElement("br"));
+      pending.appendChild(tag);
+    }
+  } catch (e) {
+    pending.textContent = "مش قادر أوصل للسيرفر — جرّب تاني.";
+  }
+}
+
+if ("IntersectionObserver" in window && $("guide")) {
+  new IntersectionObserver((es, ob) => {
+    if (es.some((e) => e.isIntersecting)) { loadGuide(); ob.disconnect(); }
+  }, { rootMargin: "300px" }).observe($("guide"));
+}
+$("gq").addEventListener("input", (e) => renderGuide(e.target.value));
+
+// ملخص قصير جاهز للواتساب — الاسم + العناية الأساسية
+function careSummary(p) {
+  const lines = [];
+  const nm = [p.name_ar, p.scientific || p.name_en].filter(Boolean).join(" — ");
+  if (nm) lines.push("🌿 " + nm);
+  if (p.water) lines.push("💧 الري: " + p.water);
+  if (p.light) lines.push("☀️ الإضاءة: " + p.light);
+  if (p.temp) lines.push("🌡️ الحرارة: " + p.temp);
+  if (p.toxicity) lines.push("⚠️ السمية: " + p.toxicity);
+  lines.push("— من Doctor AI");
+  return lines.join("\n");
+}
+const copyBtn = $("copybtn");
+if (copyBtn) copyBtn.addEventListener("click", async () => {
+  const p = lastPlant || {};
+  if (!p.name_ar && !p.scientific) return;
+  const text = careSummary(p);
+  const done = (ok) => { copyBtn.textContent = ok ? "✓ اتنسخ الملخص" : "مش قادر أنسخ — حدّد النص يدوي"; setTimeout(() => { copyBtn.textContent = "📋 انسخ ملخص العناية"; }, 2600); };
+  try { await navigator.clipboard.writeText(text); done(true); }
+  catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove(); done(ok);
+  }
+});
+
+$("sharebtn").addEventListener("click", async () => {
+  const p = lastPlant || {};
+  const sci = p.scientific || p.name_en || "";
+  if (!sci) return;
+  const link = currentSpeciesLink(sci);
+  const btn = $("sharebtn");
+  const done = (ok) => { btn.textContent = ok ? "✓ اتنسخ اللينك" : "اللينك: " + link; setTimeout(() => { btn.textContent = "🔗 انسخ لينك النبتة دي"; }, 2600); };
+  try {
+    await navigator.clipboard.writeText(link);
+    done(true);
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = link; document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove();
+    done(ok);
+  }
+});
+
+// لينك نبتة معيّنة: ?p=<الاسم العلمي> بيفتح الكارت على طول
+async function openFromUrl() {
+  const p = new URLSearchParams(location.search).get("p");
+  if (!p) return;
+  try {
+    const r = await fetch(API_BASE + "/species?q=" + encodeURIComponent(p));
+    const d = await r.json();
+    const rows = Array.isArray(d.results) ? d.results : [];
+    const hit = rows.find((x) => (x.scientific || "").toLowerCase() === p.toLowerCase()) || rows[0];
+    if (hit) { showFromTable(hit, { noUrl: true }); $("result").classList.add("on"); }
+  } catch (_) {}
+}
+openFromUrl();
+
+$("wrongbtn").addEventListener("click", () => {
+  const q = $("spq");
+  $("spq").scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => q.focus(), 400);
+});
+
+$("chatSend").addEventListener("click", () => askPlant($("chatText").value));
+$("chatText").addEventListener("keydown", e => { if (e.key === "Enter") askPlant($("chatText").value); });
+renderChips();
+renderHist();
+
+function renderThumbs() {
+  const box = $("thumbs");
+  box.innerHTML = "";
+  files.forEach((f, i) => {
+    const d = document.createElement("div");
+    d.className = "thumb";
+    const img = document.createElement("img");
+    img.alt = "صورة " + (i + 1);
+    img.src = URL.createObjectURL(f);
+    const b = document.createElement("button");
+    b.textContent = "×";
+    b.setAttribute("aria-label", "شيل الصورة");
+    b.onclick = () => { files.splice(i, 1); renderThumbs(); };
+    d.append(img, b);
+    box.appendChild(d);
+  });
+  if (files.length < MAX_PHOTOS) {
+    const add = document.createElement("div");
+    add.className = "thumb add";
+    add.textContent = "+";
+    add.onclick = () => $("file").click();
+    box.appendChild(add);
+  }
+  $("go").disabled = files.length === 0;
+  hideErr();
+}
+
+/* ===== تجهيز الصور: تصغير + تجميع في صورة واحدة ===== */
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
+    im.src = url;
+  });
+}
+
+async function buildCollage(list) {
+  const imgs = await Promise.all(list.map(loadImage));
+  const n = imgs.length;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  let cols = 1, rows = 1;
+  if (n === 2) { cols = 2; rows = 1; }
+  if (n === 3 || n === 4) { cols = 2; rows = 2; }
+  const cell = Math.floor(COLLAGE / cols);
+  canvas.width = cell * cols;
+  canvas.height = cell * rows;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  imgs.forEach((im, i) => {
+    const cx = (i % cols) * cell;
+    const cy = Math.floor(i / cols) * cell;
+    const scale = Math.min(cell / im.width, cell / im.height);
+    const w = im.width * scale, h = im.height * scale;
+    ctx.drawImage(im, cx + (cell - w) / 2, cy + (cell - h) / 2, w, h);
+  });
+  // لو صورة واحدة بس، رجّعها بمقاس معقول
+  const outW = n === 1 ? Math.min(canvas.width, MAX_SIDE) : canvas.width;
+  const outH = n === 1 ? Math.round(canvas.height * (outW / canvas.width)) : canvas.height;
+  const out = document.createElement("canvas");
+  out.width = outW; out.height = outH;
+  out.getContext("2d").drawImage(canvas, 0, 0, outW, outH);
+  return out.toDataURL("image/jpeg", 0.85);
+}
+
+/* ===== التحليل ===== */
+let timerId = null;
+let lastShot = "";
+function startLoading() {
+  $("loading").classList.add("on");
+  $("go").disabled = true;
+  const t0 = Date.now();
+  const steps = $("steps").children;
+  const bar = $("bar");
+  const messages = [
+    [0, "بنجهّز الصور ونبعتهم للموديل", 10],
+    [2500, "الموديل بيشوف الصورة ويحدد النوع", 45],
+    [9000, "بنجهّز العناية والأمراض والعلاج بالعربي", 75],
+    [20000, "آخر خطوة… بنلمّ النتيجة", 92]
+  ];
+  timerId = setInterval(() => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    $("timer").textContent = s + " ثانية";
+    let idx = 0, pct = 10;
+    for (const [at, , p] of messages) if (Date.now() - t0 >= at) { pct = p; }
+    for (let i = 0; i < messages.length; i++) if (Date.now() - t0 >= messages[i][0]) idx = i;
+    bar.style.width = pct + "%";
+    for (let i = 0; i < steps.length; i++) steps[i].classList.toggle("on", i <= idx);
+  }, 400);
+}
+function stopLoading() {
+  clearInterval(timerId);
+  $("loading").classList.remove("on");
+  $("go").disabled = files.length === 0;
+}
+
+function showErr(msg) { const e = $("err"); e.textContent = msg; e.classList.add("on"); }
+function hideErr() { $("err").classList.remove("on"); }
+
+$("go").addEventListener("click", analyze);
+$("again").addEventListener("click", () => {
+  files = []; renderThumbs();
+  $("result").classList.remove("on");
+  window.scrollTo({ top: $("tool").offsetTop - 70, behavior: "smooth" });
+});
+
+async function analyze() {
+  if (!files.length) return;
+  hideErr();
+  $("result").classList.remove("on");
+  startLoading();
+  try {
+    const image = await buildCollage(files);
+    lastShot = image;
+    const ctrl = new AbortController();
+    const killer = setTimeout(() => ctrl.abort(), 75000);
+    const res = await fetch(API_BASE + "/identify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image }),
+      signal: ctrl.signal
+    });
+    clearTimeout(killer);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || "حصلت مشكلة في التحليل — جرّب تاني");
+    render(data.plant, data.lang, data);
+    if (!data.plant.kid) fillKidFromGuide(data.plant);
+  } catch (e) {
+    const msg = e.name === "AbortError"
+      ? "التحليل خد وقت أطول من المعتاد — جرّب صورة أوضح أو أعد المحاولة."
+      : (/failed to fetch|networkerror|load failed|aborted/i.test(String(e && e.message || ""))
+          ? "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."
+          : (e.message || "حصلت مشكلة — جرّب تاني"));
+    showErr(msg);
+  } finally {
+    stopLoading();
+    if ($("result").classList.contains("on")) scrollToResult();
+  }
+}
+
+function scrollToResult() {
+  const top = $("result").getBoundingClientRect().top + window.scrollY - 78;
+  window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+}
+
+function splitSteps(text) {
+  const t = String(text || "").trim();
+  if (!t) return [];
+  const parts = t.split(/\s*(?:^|\s)\d{1,2}[).\-]\s*/).map(x => x.trim()).filter(Boolean);
+  return parts.length > 1 ? parts : [];
+}
+
+// بحث بالاسم في جدول العناية (125 نوع) — من غير صور ولا استهلاك حصة
+async function searchSpecies() {
+  const q = ($("spq").value || "").trim();
+  const box = $("spres");
+  box.innerHTML = "";
+  box.classList.add("on");
+  const load = document.createElement("div");
+  load.className = "spnone";
+  load.textContent = "بندوّر…";
+  box.appendChild(load);
+  try {
+    const r = await fetch(API_BASE + "/species?q=" + encodeURIComponent(q));
+    const d = await r.json();
+    const rows = Array.isArray(d.results) ? d.results : [];
+    box.innerHTML = "";
+    if (!rows.length) {
+      const n = document.createElement("div");
+      n.className = "spnone";
+      n.textContent = "مفيش نوع بالاسم ده في الجدول. جرّب الاسم العلمي، أو ارفع صورة.";
+      box.appendChild(n);
+      return;
+    }
+    rows.slice(0, 8).forEach((r0) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "spitem";
+      const t = document.createElement("div");
+      const nm = document.createElement("b");
+      nm.textContent = r0.name_ar || r0.scientific;
+      const sc = document.createElement("span");
+      sc.textContent = (r0.name_en ? r0.name_en + " · " : "") + r0.scientific;
+      t.append(nm, document.createElement("br"), sc);
+      const go = document.createElement("span");
+      go.textContent = "اعرض العناية ←";
+      b.append(t, go);
+      b.addEventListener("click", () => showFromTable(r0));
+      box.appendChild(b);
+    });
+    const cnt = document.createElement("div");
+    cnt.className = "spnone";
+    cnt.textContent = "الجدول فيه " + d.total + " نوع · اللي فوق أول " + Math.min(8, rows.length) + " نتيجة";
+    box.appendChild(cnt);
+  } catch (e) {
+    box.innerHTML = "";
+    const n = document.createElement("div");
+    n.className = "spnone";
+    n.textContent = "مش قادر أوصل للجدول دلوقتي. جرّب تاني بعد شوية.";
+    box.appendChild(n);
+  }
+}
+
+// سجلّ آخر التحليلات (في المتصفح بس — مفيش حاجة بتتبعت للسيرفر)
+const HIST_KEY = "doctorai_hist_v1";
+function readHist() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]").slice(0, 6); } catch (_) { return []; }
+}
+function pushHist(p) {
+  try {
+    const item = {
+      name_ar: p.name_ar || "", scientific: p.scientific || "", name_en: p.name_en || "",
+      lifespan: p.lifespan || "", life_source: p.life_source || "species",
+      water: p.water || "", light: p.light || "", soil: p.soil || "", temp: p.temp || "",
+      toxicity: p.toxicity || "", difficulty: p.difficulty || "", ts: Date.now(),
+    };
+    if (!item.name_ar && !item.scientific) return;
+    const list = readHist().filter((x) => (x.scientific || x.name_ar) !== (item.scientific || item.name_ar));
+    list.unshift(item);
+    localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 6)));
+    renderHist();
+  } catch (_) {}
+}
+function renderHist() {
+  const box = $("hist");
+  if (!box) return;
+  box.innerHTML = "";
+  readHist().forEach((h) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hchip";
+    b.textContent = "🕘 " + (h.name_ar || h.scientific);
+    b.addEventListener("click", () => {
+      lastShot = null;
+      render({
+        name_ar: h.name_ar, scientific: h.scientific, name_en: h.name_en,
+        confidence: 0, lifespan: h.lifespan, life_source: h.life_source || "species",
+        health: "من سجلّك، مش من تحليل جديد",
+        water: h.water, light: h.light, soil: h.soil, temp: h.temp,
+        toxicity: h.toxicity, difficulty: h.difficulty,
+        diseases: [], alternatives: [], uncertain: false,
+      }, "ar", { fromTable: true, fromHistory: true, provider_ar: "سجلّك (من غير صورة)" });
+      $("result").classList.add("on");
+      scrollToResult();
+    });
+    box.appendChild(b);
+  });
+}
+
+// نباتاتي + ميعاد الري (كله في المتصفح — مفيش أي بيانات بتتبعت للسيرفر)
+const PLANT_KEY = "doctorai_plants_v1";
+function readPlants() {
+  try { return JSON.parse(localStorage.getItem(PLANT_KEY) || "[]"); } catch (_) { return []; }
+}
+function writePlants(list) {
+  try { localStorage.setItem(PLANT_KEY, JSON.stringify(list.slice(0, 40))); } catch (_) {}
+  renderPlants();
+}
+// بنحوّل نص الري من الجدول لعدد أيام تقديري (بناخد أقل رقم في المدى)
+function waterDays(txt) {
+  const t = String(txt || "").replace(/[\u0660-\u0669]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  if (!t) return 7;
+  let unit = 0;
+  if (/أسبوع|اسبوع|أسابيع|اسابيع/.test(t)) unit = 7;
+  else if (/شهر|شهور/.test(t)) unit = 30;
+  else if (/يوم|أيام|ايام/.test(t)) unit = 1;
+  else return 7;
+  const m = t.match(/(\d+)\s*(?:-\s*(\d+))?/);
+  let n = 1;
+  if (m) n = parseInt(m[1], 10) || 1;
+  else if (/أسبوعين|اسبوعين|شهرين/.test(t)) n = 2;
+  return Math.max(1, Math.min(120, Math.round(n * unit)));
+}
+function makeThumb(src) {
+  return new Promise((res) => {
+    if (!src) return res("");
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const S = 96, c = document.createElement("canvas");
+        c.width = S; c.height = S;
+        const x = c.getContext("2d");
+        const k = Math.max(S / im.width, S / im.height);
+        const w = im.width * k, h = im.height * k;
+        x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h);
+        res(c.toDataURL("image/jpeg", 0.6));
+      } catch (_) { res(""); }
+    };
+    im.onerror = () => res("");
+    im.src = src;
+  });
+}
+async function addCurrentPlant() {
+  const p = lastPlant || {};
+  const sci = p.scientific || p.name_en || p.name_ar || "";
+  if (!sci) return;
+  const btn = $("addbtn");
+  const days = waterDays(p.water);
+  const thumb = await makeThumb(lastShot);
+  const list = readPlants().filter((x) => (x.sci || "") !== sci);
+  list.unshift({ sci, name_ar: p.name_ar || "", name_en: p.name_en || "", water: p.water || "", days, last: Date.now(), thumb });
+  writePlants(list);
+  if (btn) {
+    btn.textContent = "✓ اتضافت — الري كل " + days + " يوم";
+    setTimeout(() => { btn.textContent = "🌱 ضيفها لنباتاتي"; }, 2800);
+  }
+}
+let plantsLoadTried = false;
+function renderPlants() {
+  const grid = $("mpgrid");
+  if (!grid) return;
+  const list = readPlants();
+  if (!GUIDE && list.length && !plantsLoadTried) {
+    plantsLoadTried = true;
+    setTimeout(() => { try { loadGuide().then(() => renderPlants()).catch(() => {}); } catch (e) {} }, 0);
+  }
+  grid.innerHTML = "";
+  let due = 0;
+  if (!list.length) {
+    const d = document.createElement("div");
+    d.className = "mpnone";
+    d.textContent = "لسه مفيش نباتات محفوظة. حلّل صورة نبتة واضغط «ضيفها لنباتاتي» وهيظهر هنا ميعاد ريها.";
+    grid.appendChild(d);
+  }
+  list.forEach((pl, i) => {
+    const days = pl.days || waterDays(pl.water);
+    const dueAt = (pl.last || Date.now()) + days * 86400000;
+    const left = Math.ceil((dueAt - Date.now()) / 86400000);
+    if (left <= 0) due++;
+    const card = document.createElement("div");
+    card.className = "mp";
+    if (pl.thumb) {
+      const im = document.createElement("img");
+      im.src = pl.thumb; im.alt = pl.name_ar || pl.sci || "نبتة";
+      card.appendChild(im);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "ph"; ph.textContent = "🪴";
+      card.appendChild(ph);
+    }
+    const body = document.createElement("div");
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = pl.name_ar || pl.name_en || pl.sci;
+    const sc = document.createElement("div"); sc.className = "sc"; sc.textContent = pl.sci || "";
+    const dd = document.createElement("span");
+    dd.className = "due " + (left > 0 ? "ok" : (left === 0 ? "now" : "late"));
+    dd.textContent = left > 0
+      ? "الري بعد " + left + " يوم"
+      : (left === 0 ? "محتاجة ري النهاردة" : "فات معاد الري بـ " + Math.abs(left) + " يوم");
+    const acts = document.createElement("div"); acts.className = "acts";
+    const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = "💧 سقيتها النهاردة";
+    b1.addEventListener("click", () => {
+      const l = readPlants();
+      if (l[i]) { l[i].last = Date.now(); writePlants(l); }
+      // نعيد رسم القايمة على طول عشان «آخر سقي» و«الري بعد كام يوم» يتحدّثوا قدام المستخدم
+      renderPlants();
+    });
+    const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "مسح";
+    let armed = false;
+    b2.addEventListener("click", () => {
+      // مسحة واحدة ممكن تضيّع نبتة محفوظة بالغلط — بنطلب تأكيد تاني على نفس الزرار
+      if (!armed) {
+        armed = true;
+        b2.textContent = "متأكد؟ اضغط تاني";
+        b2.classList.add("danger");
+        setTimeout(() => { if (armed) { armed = false; b2.textContent = "مسح"; b2.classList.remove("danger"); } }, 4000);
+        return;
+      }
+      const l = readPlants();
+      l.splice(i, 1);
+      writePlants(l);
+      renderPlants();
+    });
+    acts.append(b1, b2);
+    const lw = document.createElement("span");
+    lw.className = "last";
+    lw.textContent = pl.last ? ("آخر سقي: " + new Date(pl.last).toLocaleDateString("ar-EG", { day: "numeric", month: "long" })) : "لسه مفيش سقي مسجّل";
+    const sp = GUIDE ? GUIDE.find((x) => x.scientific === pl.sci) : null;
+    let sfl = null;
+    if (sp) {
+      const ch = safeChips(sp);
+      sfl = document.createElement("span");
+      sfl.className = "gsafe" + (ch.warn ? " warn" : (ch.ok ? " ok" : ""));
+      sfl.textContent = ch.text;
+      sfl.title = ch.full;
+    }
+    body.append(nm, sc, dd);
+    if (sfl) body.append(sfl);
+    body.append(lw, acts);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+  const badge = $("navcount");
+  if (badge) {
+    if (due) { badge.textContent = due; badge.style.display = "inline-block"; }
+    else badge.style.display = "none";
+  }
+  const bar = $("duebar");
+  if (bar) {
+    const today = new Date().toDateString();
+    const hidden = localStorage.getItem(DUE_KEY) === today;
+    if (due > 0 && !hidden) {
+      $("duetext").textContent = due === 1
+        ? "عندك نبتة واحدة محتاجة ري النهاردة 💧"
+        : "عندك " + due + " نباتات محتاجين ري النهاردة 💧";
+      bar.style.display = "flex";
+    } else {
+      bar.style.display = "none";
+    }
+  }
+}
+const DUE_KEY = "doctorai_duebar_v1";
+const dueDismiss = $("duedismiss");
+if (dueDismiss) dueDismiss.addEventListener("click", () => {
+  try { localStorage.setItem(DUE_KEY, new Date().toDateString()); } catch (_) {}
+  $("duebar").style.display = "none";
+});
+// تصدير مواعيد الري لملف تقويم (.ics) — يشتغل في جوجل كالندر وآبل كالندر
+function icsDay(ms) {
+  const d = new Date(ms), p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+}
+function buildICS(list) {
+  const esc = (t) => String(t || "").replace(/\\/g, "\\\\").replace(/([;,])/g, "\\$1").replace(/\n/g, "\\n");
+  const stamp = icsDay(Date.now()) + "T000000Z";
+  const out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Doctor AI//nabaty//AR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:ري نباتاتي"];
+  list.forEach((pl, i) => {
+    const days = pl.days || waterDays(pl.water);
+    const due = (pl.last || Date.now()) + days * 86400000;
+    const nm = pl.name_ar || pl.name_en || pl.sci || "نبتة";
+    out.push(
+      "BEGIN:VEVENT",
+      "UID:doctorai-" + (pl.sci || pl.name_ar || i).toString().replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase() + "-" + Math.round(due) + "@doctor-ai",
+      "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + icsDay(due),
+      "RRULE:FREQ=DAILY;INTERVAL=" + days,
+      "SUMMARY:" + esc("ري " + nm),
+      "DESCRIPTION:" + esc("من Doctor AI — كل " + days + " يوم، تقدير من جدول العناية"),
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:" + esc("ري " + nm), "END:VALARM",
+      "END:VEVENT"
+    );
+  });
+  out.push("END:VCALENDAR");
+  return out.join("\r\n") + "\r\n";
+}
+$("icsbtn").addEventListener("click", () => {
+  const btn = $("icsbtn");
+  const list = readPlants();
+  const label = "📅 نزّل مواعيد الري (تقويم)";
+  if (!list.length) {
+    btn.textContent = "ضيف نبتة الأول";
+    setTimeout(() => { btn.textContent = label; }, 2600);
+    return;
+  }
+  const blob = new Blob([buildICS(list)], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "doctor-ai-watering.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  btn.textContent = "✓ نزّل الملف (" + list.length + " نبتة)";
+  setTimeout(() => { btn.textContent = label; }, 3000);
+});
+// ترشيح نباتات حسب ظروف المكان (من الجدول بس — من غير موديل)
+function matchPlants() {
+  const box = $("m-res");
+  if (!box) return;
+  const light = $("m-light").value, care = $("m-care").value;
+  const pets = $("m-pets") ? $("m-pets").value : "no";
+  const kids = $("m-kids") ? $("m-kids").value : "no";
+  const safeOnly = pets === "yes" || kids === "yes";
+  const all = GUIDE || [];
+  if (!all.length) {
+    box.innerHTML = '<p class="fineprint">بنجيب الجدول… جرّب تاني بعد لحظة.</p>';
+    loadGuide().then(() => setTimeout(matchPlants, 400));
+    return;
+  }
+  // الفلتر بيعتمد على تصنيف السُمّية (آمن / سام / مش متأكد) اللي جاي من السيرفر — مش على نص حر.
+  // «مش متأكد» مبيتعرضش أبدًا كترشيح لما يكون فيه حيوانات أو أطفال.
+  const pass = (x) => {
+    const L = x.light || "", D = x.diff || "";
+    if (pets === "yes" && x.pet !== "safe") return false;
+    if (kids === "yes" && x.kid !== "ok") return false;
+    if (care === "easy" && D !== "سهل") return false;
+    const lv = Array.isArray(x.light_levels) ? x.light_levels : null;
+    if (light === "low") {
+      if (lv ? !lv.includes("low") : !/(ضعيف|يتحمل الإضاءة|متحمل)/.test(L)) return false;
+    }
+    if (light === "sun") {
+      if (lv ? !lv.includes("sun") : !/شمس/.test(L)) return false;
+    }
+    if (light === "mid") {
+      if (lv ? !lv.includes("mid") : !/(غير مباشر|متوسط|ساطع|يتحمل)/.test(L)) return false;
+    }
+    return true;
+  };
+  let ok = all.filter(pass);
+  box.innerHTML = "";
+  if (!ok.length) {
+    const who = pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال");
+    const msg = document.createElement("p");
+    msg.className = "fineprint";
+    msg.style.textAlign = "start";
+    msg.textContent = safeOnly
+      ? "مفيش نوع في الجدول حالته متأكدة إنه آمن مع " + who + " بالمواصفات دي — ومش هعرضلك بدائل غير آمنة كأنها قريبة. جرّب تغيّر شرط الإضاءة أو الصعوبة، أو شوف النباتات الآمنة كلها من غير باقي الشروط."
+      : "مفيش نوع مطابق للظروف دي في الجدول — جرّب تسمح بإضاءة أقوى أو بنوع مش سهل.";
+    box.appendChild(msg);
+    if (safeOnly) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn";
+      b.style.cssText = "width:auto; margin-top:10px; padding:10px 18px; font-size:14px";
+      b.textContent = "شوف النباتات الآمنة كلها";
+      b.addEventListener("click", () => {
+        $("m-light").value = "any";
+        $("m-care").value = "any";
+        matchPlants();
+      });
+      box.appendChild(b);
+    }
+    return;
+  }
+  const head = document.createElement("p");
+  head.className = "fineprint";
+  head.style.textAlign = "start";
+  head.style.margin = "0";
+  head.textContent = "لقيت " + ok.length + " نوع مناسب" + (safeOnly ? " (كلهم حالتهم متأكدة إنهم آمنين مع " + (pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال")) + ")" : "") + (ok.length > 6 ? " — أول 6:" : ":");
+  box.appendChild(head);
+  const drawCards = (list) => {
+  list.forEach((x) => {
+    const c = document.createElement("div");
+    c.className = "mcard";
+    const b = document.createElement("b"); b.textContent = x.name_ar || x.scientific;
+    const sc = document.createElement("div"); sc.className = "sc"; sc.textContent = x.scientific || "";
+    const why = document.createElement("div"); why.className = "why";
+    const wd = waterDays(x.water);
+    const l1 = document.createElement("span"); l1.textContent = "💧 " + (wd === 1 ? "كل يوم" : (wd === 7 ? "كل أسبوع" : "كل " + wd + " يوم"));
+    const l2 = document.createElement("span"); l2.textContent = "☀️ " + (x.light || "—");
+    const l3 = document.createElement("span");
+    const petTxt = x.pet === "safe" ? "🐾 آمنة للحيوانات" : (x.pet === "toxic" ? "🐾 سامة للحيوانات" : "🐾 مش متأكد للحيوانات");
+    l3.textContent = (x.pet === "safe" ? "✅ " : (x.pet === "toxic" ? "⚠️ " : "❔ ")) + petTxt;
+    const l4 = document.createElement("span");
+    const kidTxt = x.kid === "ok" ? "👶 آمنة مع الأطفال" : (x.kid === "watch" ? "👶 فيها أشواك/حواف — بعيد عن إيد الأطفال" : (x.kid === "toxic" ? "👶 مش آمنة للأطفال" : "👶 مش متأكد"));
+    l4.textContent = (x.kid === "ok" ? "✅ " : (x.kid === "toxic" ? "⚠️ " : (x.kid === "watch" ? "⚠️ " : "❔ "))) + kidTxt;
+    why.append(l1, l2, l3, l4);
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = "اعرض العناية";
+    btn.addEventListener("click", () => showFromTable(x));
+    c.append(b, sc, why, btn);
+    box.appendChild(c);
+  });
+  };
+  drawCards(ok.slice(0, 6));
+  if (ok.length > 6) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "btn ghost";
+    more.style.cssText = "width:auto; margin-top:10px; padding:10px 18px; font-size:14px";
+    more.textContent = "اعرض الـ" + (ok.length - 6) + " الباقيين";
+    more.addEventListener("click", () => {
+      more.remove();
+      drawCards(ok.slice(6));
+      head.textContent = "كل النتايج: " + ok.length + " نوع" + (safeOnly ? " (كلهم حالتهم متأكدة إنهم آمنين مع " + (pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال")) + ")" : "") + ":";
+    });
+    box.appendChild(more);
+  }
+}
+const mgo = $("m-go");
+if (mgo) mgo.addEventListener("click", matchPlants);
+
+$("addbtn").addEventListener("click", addCurrentPlant);
+renderPlants();
+
+// دليل النباتات: بنجيب كل الأنواع مرة واحدة من /species (من غير موديل) ونفلتر محليًا.
+// بنحفظ نسخة في المتصفح، فالدليل والماتشر بيفتحوا فورًا حتى لو السيرفر مشغول أو الشبكة وقعت.
+var GUIDE = null;
+var guideFilter = "all";
+const GUIDE_CACHE_KEY = "docai_guide_v3";
+const GUIDE_CACHE_DAYS = 7;
+function guideFromCache() {
+  try {
+    const raw = localStorage.getItem(GUIDE_CACHE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || !Array.isArray(o.rows) || !o.rows.length) return null;
+    if (Date.now() - (o.ts || 0) > GUIDE_CACHE_DAYS * 86400000) return null;
+    return o.rows;
+  } catch (_) { return null; }
+}
+function guideRetryButton(msg) {
+  const grid = $("ggrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  const p = document.createElement("p");
+  p.className = "fineprint";
+  p.style.textAlign = "start";
+  p.textContent = msg;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn";
+  b.style.cssText = "width:auto; margin-top:10px; padding:10px 18px; font-size:14px";
+  b.textContent = "جرّب تاني";
+  b.addEventListener("click", () => { GUIDE = null; loadGuide(); });
+  grid.append(p, b);
+}
+async function loadGuide() {
+  const grid = $("ggrid");
+  if (!grid || GUIDE) return;
+  const cached = guideFromCache();
+  if (cached) { GUIDE = cached; syncTotals(); renderGuide(($("gq") || {}).value || ""); }
+  else grid.innerHTML = '<p class="fineprint">بنجيب الدليل…</p>';
+  try {
+    const r = await fetch(API_BASE + "/species");
+    if (!r.ok) throw new Error("status " + r.status);
+    const d = await r.json();
+    const rows = Array.isArray(d.results) ? d.results : [];
+    if (!rows.length) throw new Error("empty");
+    GUIDE = rows;
+    try { localStorage.setItem(GUIDE_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows })); } catch (_) {}
+    syncTotals();
+    renderGuide(($("gq") || {}).value || "");
+  } catch (e) {
+    if (cached) return; // عندنا نسخة محفوظة — الدليل شغال، مش محتاجين نزعّق
+    const busy = /status 429|status 5\d\d/.test(String(e && e.message || e));
+    guideRetryButton(busy
+      ? "السيرفر مشغول دلوقتي — جرّب بعد شوية."
+      : "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني.");
+  }
+}
+function syncTotals() {
+  const n = Array.isArray(GUIDE) ? GUIDE.length : 0;
+  if (!n) return;
+  const a = $("m-total");
+  if (a) a.textContent = n;
+  document.querySelectorAll(".js-total").forEach((el) => { el.textContent = n; });
+  // أعداد الأمان في صفحة البحث بتتحسب من الجدول نفسه، مش مكتوبة بالنص
+  const cnt = (f) => GUIDE.filter(f).length;
+  const set = (cls, v) => { const el = document.querySelector("." + cls); if (el) el.textContent = v; };
+  set("js-pet-safe", cnt((x) => x.pet === "safe"));
+  set("js-pet-toxic", cnt((x) => x.pet === "toxic"));
+  set("js-pet-unknown", cnt((x) => x.pet === "unknown"));
+  set("js-kid-ok", cnt((x) => x.kid === "ok"));
+  set("js-kid-watch", cnt((x) => x.kid === "watch"));
+  set("js-kid-toxic", cnt((x) => x.kid === "toxic"));
+  set("js-kid-unknown", cnt((x) => x.kid === "unknown"));
+  // عدّاد على كل زرار فلتر في الدليل، عشان المستخدم يعرف نتيجة الفلتر قبل ما يضغطه
+  const low = (x) => Array.isArray(x.light_levels) ? x.light_levels.includes("low") : /(ضعيف|يتحمل|متحمل)/.test(x.light || "");
+  const chipCount = { all: n, petsafe: cnt((x) => x.pet === "safe"), kidsafe: cnt((x) => x.kid === "ok"), easy: cnt((x) => x.diff === "سهل"), lowlight: cnt(low) };
+  const chipLabel = { all: "الكل", petsafe: "🐾 آمن للحيوانات", kidsafe: "👶 آمن للأطفال", easy: "سهل العناية", lowlight: "يتحمل الضوء الضعيف" };
+  Object.keys(chipLabel).forEach((f) => {
+    const b = document.querySelector('#gfilters .symchip[data-f="' + f + '"]');
+    if (b) b.textContent = chipLabel[f] + " (" + chipCount[f] + ")";
+  });
+}
+function safeChips(x) {
+  const p = x.pet === "safe" ? "🐾 آمنة" : (x.pet === "toxic" ? "🐾 سامة" : "🐾 مش متأكد");
+  const k = x.kid === "ok" ? "👶 آمنة" : (x.kid === "watch" ? "👶 أشواك" : (x.kid === "toxic" ? "👶 مش للأطفال" : "👶 مش متأكد"));
+  const full = "الحيوانات: " + (x.pet === "safe" ? "آمنة" : (x.pet === "toxic" ? "سامة" : "مش متأكد")) +
+    " · الأطفال: " + (x.kid === "ok" ? "آمنة (غير سامة + مفيش أشواك)" : (x.kid === "watch" ? "غير سامة بس فيها أشواك/حواف — بعيد عن إيد الأطفال" : (x.kid === "toxic" ? "مش آمنة — سامة عند البلع" : "مش متأكد")));
+  return { text: p + " · " + k, full: full, warn: x.pet === "toxic" || x.kid === "toxic", ok: x.pet === "safe" && x.kid === "ok" };
+}
+function arSearchNorm(t) {
+  return String(t || "").toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/[ىي]/g, "ي")
+    .replace(/[ةه]/g, "ه")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function renderGuide(q) {
+  const grid = $("ggrid");
+  if (!grid || !GUIDE) return;
+  const t = String(q || "").trim().toLowerCase();
+  const nq = arSearchNorm(t);
+  const guideFields = (x) => [x.name_ar, x.scientific, x.name_en].concat(Array.isArray(x.aliases) ? x.aliases : []);
+  const nqNoAl = nq.replace(/^ال/, "");
+  let rows = nq
+    ? GUIDE.filter((x) => guideFields(x).some((f) => {
+        const nf = arSearchNorm(f);
+        return nf.includes(nq) || (nqNoAl.length >= 2 && nf.includes(nqNoAl));
+      }))
+    : GUIDE;
+  // لو مفيش نتيجة، جرّب مطابقة أوسع: نشيل الحروف الضعيفة (ا/ه/ة/ي/و) من الطرفين
+  // عشان «مونسترة» تلاقي «مونستيرا» من غير ما نوسّع البحث أكتر من اللازم
+  if (nq && !rows.length) {
+    const sk = (t) => arSearchNorm(t).replace(/^ال/, "").replace(/[اهةيو\s]/g, "");
+    const nsk = sk(t);
+    if (nsk.length >= 3) rows = GUIDE.filter((x) => guideFields(x).some((f) => sk(f).includes(nsk)));
+  }
+  if (guideFilter === "petsafe") rows = rows.filter((x) => x.pet === "safe");
+  else if (guideFilter === "kidsafe") rows = rows.filter((x) => x.kid === "ok");
+  else if (guideFilter === "easy") rows = rows.filter((x) => x.diff === "سهل");
+  else if (guideFilter === "lowlight") rows = rows.filter((x) => Array.isArray(x.light_levels) ? x.light_levels.includes("low") : /(ضعيف|يتحمل|متحمل)/.test(x.light || ""));
+  grid.innerHTML = "";
+  rows.slice(0, 200).forEach((x) => {
+    const wrap = document.createElement("div");
+    wrap.className = "gwrap";
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "gcard";
+    const n = document.createElement("b");
+    n.textContent = x.name_ar || x.scientific;
+    const sc = document.createElement("span");
+    sc.textContent = (x.name_en ? x.name_en + " · " : "") + (x.scientific || "");
+    b.append(n, sc);
+    const chips = safeChips(x);
+    const sf = document.createElement("span");
+    sf.className = "gsafe" + (chips.warn ? " warn" : (chips.ok ? " ok" : ""));
+    sf.textContent = chips.text;
+    sf.title = chips.full;
+    b.append(sf);
+    b.addEventListener("click", () => showFromTable(x));
+    const foot = document.createElement("div");
+    foot.className = "gfoot";
+    const w = document.createElement("span");
+    w.className = "gw";
+    const wd = waterDays(x.water);
+    w.textContent = wd === 1 ? "💧 كل يوم" : (wd === 7 ? "💧 كل أسبوع" : "💧 كل " + wd + " يوم");
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "gadd" + (readPlants().some((pl) => pl.sci === x.scientific) ? " on" : "");
+    add.textContent = add.classList.contains("on") ? "✓ في نباتاتي" : "+ نباتاتي";
+    add.addEventListener("click", () => {
+      const sci = x.scientific || "";
+      if (!sci) return;
+      const list = readPlants().filter((pl) => pl.sci !== sci);
+      list.unshift({ sci, name_ar: x.name_ar || "", name_en: x.name_en || "", water: x.water || "", days: waterDays(x.water), last: Date.now(), thumb: "" });
+      writePlants(list);
+      add.classList.add("on");
+      add.textContent = "✓ في نباتاتي";
+    });
+    foot.append(w, add);
+    wrap.append(b, foot);
+    grid.appendChild(wrap);
+  });
+  const c = $("gcount");
+  if (c) {
+    c.textContent = rows.length ? "الظاهر: " + rows.length + " نوع من " + GUIDE.length
+      : (t ? "مفيش نوع بالاسم ده في الجدول." : (guideFilter !== "all" ? "مفيش نوع مطابق للفلتر ده." : "مفيش نوع."));
+    if (!rows.length) {
+      // لو البحث مش لاقي نوع، نودّيه على قسم المشاكل الشائعة بدل ما يقفل الصفحة
+      const hint = document.createElement("a");
+      hint.href = "#problems";
+      hint.className = "gohint";
+      hint.textContent = "لو بتدوّر على حل مشكلة (اصفرار، تساقط ورق، حشرات) → مشاكل شائعة";
+      c.appendChild(document.createElement("br"));
+      c.appendChild(hint);
+    }
+  }
+}
+
+function currentSpeciesLink(sci) {
+  return location.origin + location.pathname + "?p=" + encodeURIComponent(sci) + "#guide";
+}
+function setSpeciesUrl(sci) {
+  try { history.replaceState(null, "", "?p=" + encodeURIComponent(sci) + "#guide"); } catch (_) {}
+}
+
+function showFromTable(r0, opts) {
+  if (!opts || !opts.noUrl) setSpeciesUrl(r0.scientific || "");
+  const life = Array.isArray(r0.life) ? r0.life[0] + "–" + r0.life[1] + " سنة" : "";
+  lastShot = null;
+  render({
+    name_ar: r0.name_ar,
+    scientific: r0.scientific,
+    confidence: 0,
+    lifespan: life,
+    life_source: "species",
+    health: "من الجدول، مش من تحليل صورة",
+    water: r0.water, light: r0.light, soil: r0.soil, temp: r0.temp,
+    toxicity: r0.tox, difficulty: r0.diff, pet: r0.pet, kid: r0.kid,
+    diseases: [], alternatives: [], uncertain: false,
+  }, "ar", { fromTable: true, provider_ar: "جدول العناية (من غير صورة)" });
+  $("result").classList.add("on");
+  scrollToResult();
+}
+
+// لو رد التحليل مش جايبه تصنيف الأطفال، بنجيب الدليل وناخده منه بنفس الاسم العلمي
+async function fillKidFromGuide(p) {
+  try {
+    if (!Array.isArray(GUIDE) && typeof loadGuide === "function") await loadGuide();
+    if (!Array.isArray(GUIDE) || !p || !p.scientific) return;
+    const g = GUIDE.find((x) => String(x.scientific || "").toLowerCase() === String(p.scientific || "").toLowerCase());
+    if (!g || !g.kid) return;
+    p.kid = g.kid;
+    if (!p.pet && g.pet) p.pet = g.pet;
+    const kw = $("r-kidwrap"), kv = $("r-kid");
+    if (!kw || !kv) return;
+    kv.textContent = g.kid === "ok" ? "آمنة مع الأطفال (غير سامة عند البلع + مفيش أشواك/حواف حادة)"
+      : g.kid === "watch" ? "غير سامة، بس فيها أشواك/حواف — خليها بعيد عن إيد الأطفال"
+      : g.kid === "toxic" ? "مش آمنة للأطفال — سامة عند البلع" : "مش متأكد";
+    kw.style.display = "";
+  } catch (_) {}
+}
+
+function render(p, lang, meta) {
+  meta = meta || {};
+  lastPlant = p;
+  if (!meta.fromHistory) pushHist(p);
+  $("chatLog").innerHTML = "";
+  const shot = $("r-photo");
+  if (lastShot) { shot.src = lastShot; shot.classList.add("on"); } else { shot.classList.remove("on"); }
+  const src = $("r-src");
+  src.innerHTML = "";
+  const who = document.createElement("span");
+  who.className = "tag2";
+  who.textContent = "اللي رد: " + (meta.provider_ar || "Cloudflare Workers AI");
+  src.appendChild(who);
+  if (meta.provider === "plantnet") {
+    const a = document.createElement("a");
+    a.href = "https://plantnet.org/"; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Powered by Pl@ntNet ↗";
+    src.appendChild(a);
+  }
+  if (meta.agreement === "genus") {
+    const ok = document.createElement("span");
+    ok.className = "tag2";
+    ok.style.background = "#eaf7ee";
+    ok.textContent = "✓ متوافق مع Pl@ntNet";
+    src.appendChild(ok);
+  }
+  if (meta.t && meta.t.total) {
+    const tm = document.createElement("span");
+    tm.textContent = "التحليل خد " + Math.round(meta.t.total / 1000) + " ثانية";
+    src.appendChild(tm);
+  }
+  const part = $("r-partial");
+  if (meta.partial) {
+    part.textContent = "التحليل ده اتعمل من غير الموديل الكامل (المزوّد اللي رد بيعرف النوع بس)، فحالة النبتة في الصورة والأمراض مش متاحة دلوقتي. جرّب تاني بعد شوية لو محتاجها.";
+    part.classList.add("on");
+  } else {
+    part.classList.remove("on");
+  }
+  $("r-name").textContent = p.name_ar || "—";
+  const nm = p.name_ar || p.scientific || "نبتة";
+  $("live").textContent = "تم التحليل: " + nm + (meta.fromTable || meta.fromHistory ? "" : (p.confidence ? " · الثقة " + Math.max(0, Math.min(100, p.confidence)) + "٪" : "")) + ". النتيجة والعناية ظاهرين تحت.";
+  if (!meta.fromTable && !meta.fromHistory) {
+    setTimeout(() => { try { $("r-name").focus({ preventScroll: true }); } catch (_) {} }, 80);
+  }
+  const unc = $("r-unc");
+  if (unc) unc.style.display = p.uncertain ? "inline-flex" : "none";
+  const alts = $("r-alts");
+  const altList = Array.isArray(p.alternatives) ? p.alternatives.filter(a => a && (a.sci || a.name_en)) : [];
+  if (p.uncertain && altList.length) {
+    alts.innerHTML = "";
+    const h = document.createElement("b");
+    h.textContent = "الصورة دي ممكن تكون كمان:";
+    const ul = document.createElement("ul");
+    altList.slice(0, 3).forEach(a => {
+      const li = document.createElement("li");
+      const ar = a.name_ar && a.name_ar !== a.sci ? a.name_ar + " — " : "";
+      li.textContent = ar + (a.sci || a.name_en);
+      ul.appendChild(li);
+    });
+    alts.append(h, ul);
+    alts.classList.add("on");
+  } else {
+    alts.classList.remove("on");
+  }
+  const sci = [p.name_en, p.scientific].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" · ");
+  $("r-sci").textContent = sci || "—";
+  const conf = Math.max(0, Math.min(100, p.confidence || 0));
+  $("r-ring").style.setProperty("--p", conf);
+  $("r-conf").textContent = meta.fromTable ? "—" : conf + "%";
+  $("r-life").textContent = p.lifespan || "—";
+  $("r-lifecap").textContent = p.life_source === "species"
+    ? "تقدير ثابت للنوع ده في البيت"
+    : "تقدير الموديل للنوع ده";
+  $("r-health").textContent = p.health || "—";
+  const stEl = $("r-stage");
+  if (p.stage) {
+    stEl.innerHTML = "<b>المرحلة التقديرية:</b> " + p.stage + " · تقدير من الصورة، مش عمر بالسنين";
+  } else if (meta.partial) {
+    stEl.textContent = "المرحلة التقديرية: مش متاحة في المسار ده";
+  } else {
+    stEl.textContent = "المرحلة التقديرية: مش واضحة من الصورة";
+  }
+  $("r-water").textContent = p.water || "—";
+  $("r-light").textContent = p.light || "—";
+  $("r-soil").textContent = p.soil || "—";
+  $("r-temp").textContent = p.temp || "—";
+  $("r-tox").textContent = p.toxicity || "—";
+  const kw = $("r-kidwrap"), kv = $("r-kid");
+  if (kw && kv) {
+    // لو الرد نفسه مش جايبه، ناخد التصنيف من جدول العناية بنفس الاسم العلمي
+    let kidVal = p.kid;
+    if (!kidVal && Array.isArray(GUIDE) && p.scientific) {
+      const g = GUIDE.find((x) => String(x.scientific || "").toLowerCase() === String(p.scientific).toLowerCase());
+      if (g) kidVal = g.kid;
+    }
+    if (kidVal) {
+      kv.textContent = kidVal === "ok" ? "آمنة مع الأطفال (غير سامة عند البلع + مفيش أشواك/حواف حادة)"
+        : kidVal === "watch" ? "غير سامة، بس فيها أشواك/حواف — خليها بعيد عن إيد الأطفال"
+        : kidVal === "toxic" ? "مش آمنة للأطفال — سامة عند البلع"
+        : "مش متأكد";
+      kw.style.display = "";
+    } else {
+      kw.style.display = "none";
+    }
+  }
+  $("r-diff").textContent = p.difficulty || "—";
+
+  const dis = $("r-dis");
+  dis.innerHTML = "";
+  const list = Array.isArray(p.diseases) ? p.diseases : [];
+  if (!list.length) {
+    dis.innerHTML = meta.fromTable
+      ? '<div class="dis"><h5>الأمراض محتاجة صورة</h5><p>الجدول بيقول العناية والعمر بس. لو عايز نعرف حالة النبتة والأمراض، ارفع صورة.</p></div>'
+      : '<div class="dis"><h5>مفيش مشاكل واضحة</h5><p>الموديل ملقاش أمراض شائعة مسجّلة للنوع ده من الصورة.</p></div>';
+  } else {
+    list.forEach(d => {
+      const el = document.createElement("div");
+      el.className = "dis";
+      const h = document.createElement("h5"); h.textContent = d.name || "مشكلة";
+      const lab = document.createElement("span"); lab.className = "lab"; lab.textContent = "الأعراض";
+      const s = document.createElement("p"); s.className = "signs"; s.textContent = d.signs || "—";
+      const f = document.createElement("div"); f.className = "fix";
+      const fl = document.createElement("b"); fl.textContent = "خطوات العلاج";
+      f.appendChild(fl);
+      const steps = splitSteps(d.fix);
+      if (steps.length > 1) {
+        const ol = document.createElement("ol");
+        steps.forEach(st => { const li = document.createElement("li"); li.textContent = st; ol.appendChild(li); });
+        f.appendChild(ol);
+      } else {
+        const p2 = document.createElement("p"); p2.textContent = d.fix || "—"; f.appendChild(p2);
+      }
+      el.append(h, lab, s, f);
+      dis.appendChild(el);
+    });
+  }
+  const poss = Array.isArray(p.possibilities) ? p.possibilities : [];
+  const possBox = $("r-poss");
+  if (poss.length) {
+    possBox.innerHTML = "";
+    const b = document.createElement("b");
+    b.textContent = "احتمالات مش تشخيص (الثقة أقل من 60%):";
+    const ul = document.createElement("ul");
+    poss.forEach(d => {
+      const li = document.createElement("li");
+      li.textContent = (d.name || "") + (d.signs ? " — " + d.signs : "");
+      ul.appendChild(li);
+    });
+    possBox.append(b, ul);
+    possBox.classList.add("on");
+  } else {
+    possBox.classList.remove("on");
+  }
+  $("r-prev").textContent = p.prevention ? "الوقاية: " + p.prevention : "";
+  if (p.note) $("r-prev").textContent += ($("r-prev").textContent ? " · " : "") + "ملحوظة: " + p.note;
+
+  $("result").classList.add("on");
+}
+
+$("spgo").addEventListener("click", searchSpecies);
+$("spq").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); searchSpecies(); } });
+
+// شخّص المشكلة: المستخدم بيختار الأعراض اللي شايفها، والكروت بتتفلتر
+(function initSymChips() {
+  const box = $("symchips"), cntEl = $("symcount"), grid = document.querySelector("#problems .probs");
+  if (!box || !grid) return;
+  const SYMS = [
+    { k: "yellow", t: "ورق أصفر", p: [1, 5] },
+    { k: "brown", t: "أطراف بنّية ناشفة", p: [2] },
+    { k: "wilt", t: "ورق بيدبل أو بيقع", p: [3, 5] },
+    { k: "slow", t: "مش بتكبر من شهور", p: [4] },
+    { k: "rot", t: "ساق طرية وريحة وحشة", p: [5] },
+    { k: "mites", t: "نقط بيضاء وخيوط رفيعة", p: [6] },
+    { k: "cotton", t: "كتل قطنية بيضاء", p: [7] },
+    { k: "flies", t: "ذباب صغير من التربة", p: [8] },
+    { k: "sun", t: "بقع جافة في نص الورقة", p: [9] },
+    { k: "buds", t: "البراعم بتقع قبل ما تفتح", p: [10] },
+  ];
+  const picked = new Set();
+  const cards = [...grid.querySelectorAll(".prob")];
+  function apply() {
+    if (!picked.size) {
+      cards.forEach((c) => { c.hidden = false; });
+      if (cntEl) cntEl.textContent = "";
+      return;
+    }
+    const want = new Set();
+    SYMS.forEach((sy) => { if (picked.has(sy.k)) sy.p.forEach((n) => want.add(n)); });
+    let shown = 0;
+    cards.forEach((c) => {
+      const on = want.has(Number(c.dataset.p));
+      c.hidden = !on;
+      if (on) shown++;
+    });
+    if (cntEl) cntEl.textContent = shown
+      ? "ظاهر " + shown + " احتمال من 10 — ابدأ بالخطوات اللي تحت كل واحد."
+      : "مفيش مشكلة مطابقة للأعراض دي في القايمة.";
+  }
+  SYMS.forEach((sy) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "symchip";
+    b.textContent = sy.t;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => {
+      if (picked.has(sy.k)) { picked.delete(sy.k); b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }
+      else { picked.add(sy.k); b.classList.add("on"); b.setAttribute("aria-pressed", "true"); }
+      apply();
+    });
+    box.appendChild(b);
+  });
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.className = "symchip";
+  clear.textContent = "امسح الاختيار";
+  clear.style.display = "none";
+  clear.addEventListener("click", () => {
+    picked.clear();
+    [...box.querySelectorAll(".symchip")].forEach((b) => { if (b !== clear) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); } });
+    clear.style.display = "none";
+    apply();
+  });
+  box.appendChild(clear);
+  box.addEventListener("click", () => { clear.style.display = picked.size ? "" : "none"; });
+})();
+
+// فلتر سريع في دليل النباتات (آمن للحيوانات / آمن للأطفال / سهل / يتحمل الضوء الضعيف)
+(function initGuideFilters() {
+  const box = $("gfilters");
+  if (!box) return;
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest(".symchip");
+    if (!b) return;
+    guideFilter = b.dataset.f || "all";
+    [...box.querySelectorAll(".symchip")].forEach((x) => x.classList.toggle("on", x === b));
+    renderGuide(($("gq") || {}).value || "");
+  });
+})();
+</script>
+</body>
+</html>

@@ -1284,7 +1284,9 @@ async function analyze() {
   } catch (e) {
     const msg = e.name === "AbortError"
       ? "التحليل خد وقت أطول من المعتاد — جرّب صورة أوضح أو أعد المحاولة."
-      : (e.message || "حصلت مشكلة — جرّب تاني");
+      : (/failed to fetch|networkerror|load failed|aborted/i.test(String(e && e.message || ""))
+          ? "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."
+          : (e.message || "حصلت مشكلة — جرّب تاني"));
     showErr(msg);
   } finally {
     stopLoading();

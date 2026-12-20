@@ -381,6 +381,10 @@
   .mcard .why{margin-top:8px; font-size:12px; line-height:1.8; color:var(--deep)}
   .mcard .why span{display:block}
   .mcard button{margin-top:9px; border:0; background:#eaf7ef; color:#12634a; border-radius:999px; padding:7px 12px; font:inherit; font-size:12px; font-weight:900; cursor:pointer}
+  .symchips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px}
+  .symchip{font-family:inherit; font-size:13px; padding:8px 13px; border-radius:999px; border:1.5px solid var(--line); background:#fff; color:var(--deep); cursor:pointer}
+  .symchip.on{background:var(--green); border-color:var(--green); color:#fff; font-weight:800}
+  .prob[hidden]{display:none}
   .probs{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:12px; margin-top:16px}
   .prob{background:#fff; border:1px solid var(--line); border-radius:18px; padding:14px 15px}
   .prob h4{margin:0 0 6px; font-size:15px; color:var(--deep); font-weight:900}
@@ -615,62 +619,65 @@
   <section id="problems" class="wrap" style="padding-top:34px">
     <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">مشاكل شائعة <span class="tag">وإزاي تتعالج</span></h2>
     <p style="color:var(--muted); margin:0; font-size:14.5px">أكتر 10 حاجات بتحصل لنباتات البيت — الأعراض، السبب، والخطوات. من غير صورة ومن غير حصة. ولو مش عارف السبب، ارفع صورة فوق والموقع يقولك.</p>
+    <p style="color:var(--deep); margin:14px 0 0; font-size:14px; font-weight:800">شوف إيه اللي بيحصل في نبتتك (تقدر تختار أكتر من حاجة):</p>
+    <div class="symchips" id="symchips"></div>
+    <p class="fineprint" id="symcount" style="text-align:start; margin:8px 0 0"></p>
     <div class="probs">
-      <div class="prob">
+      <div class="prob" data-p="1">
         <h4>1) الورق بقى أصفر</h4>
         <p class="sym">أعراض: اصفرار من تحت لفوق، والورق طري أو بيدبل.</p>
         <p class="caus"><b>السبب الغالب:</b> ري زيادة (الجذور مش بتتنفس). لو الأصفر من فوق والنمو ضعيف، فغالبًا نقص ضوء أو تغذية.</p>
         <ol><li>قف الري لحد ما أول 3-5 سم تنشف.</li><li>اتأكد إن الأصيص فيه خرم تصريف.</li><li>لو التربة ريحتها وحشة، غيّرها.</li><li>حرّك النبتة لمكان أضوء.</li></ol>
       </div>
-      <div class="prob">
+      <div class="prob" data-p="2">
         <h4>2) أطراف الورق بنّية وناشفة</h4>
         <p class="sym">أعراض: الأطراف جافة ومقرمشة، أحيانًا مع هالة صفراء.</p>
         <p class="caus"><b>السبب الغالب:</b> هوا جاف أو مياه فيها أملاح كتير، أو ري مش منتظم.</p>
         <ol><li>بخّ رطوبة حوالين النبتة أو حطها مع نباتات تانية.</li><li>اسيب مية الصنبور ترتاح ليلة قبل الري.</li><li>اقطع الجزء الجاف بمقص نضيف.</li></ol>
       </div>
-      <div class="prob">
+      <div class="prob" data-p="3">
         <h4>3) الورق بيدبل ويقع</h4>
         <p class="sym">أعراض: تدبّل مفاجئ مع ورق طري، أو تساقط من غير اصفرار.</p>
         <p class="caus"><b>السبب الغالب:</b> برد أو تيار هوا، أو تغيير مكان مفاجئ، أو ري زيادة.</p>
         <ol><li>ابعدها عن التكييف والشباك المفتوح.</li><li>سيبها في مكانها أسبوعين.</li><li>اختبر التربة قبل الري.</li></ol>
       </div>
-      <div class="prob">
+      <div class="prob" data-p="4">
         <h4>4) واقفة مش بتكبر</h4>
         <p class="sym">أعراض: مفيش ورق جديد من شهور، والساق رفيعة.</p>
         <p class="caus"><b>السبب الغالب:</b> ضوء ضعيف، أو الأصيص بقى صغير، أو التربة استهلكت.</p>
         <ol><li>قرّبها من الشباك أو ضيف لمبة بيضاء.</li><li>لو الجذور طلعت من تحت، كبّر الأصيص درجة واحدة.</li><li>سمّد مرة في الشهر في موسم النمو.</li></ol>
       </div>
-      <div class="prob">
+      <div class="prob" data-p="5">
         <h4>5) تعفن الجذور (الساق طري وريحته وحشة)</h4>
         <p class="sym">أعراض: بقع بنية طرية، ساق سودا من تحت، ورق بيصفر ويسقط بسرعة.</p>
         <p class="caus"><b>السبب الغالب:</b> ري زيادة + تربة مش بتصرّف.</p>
         <ol><li>طلّع النبتة واقطع الجذور الطرية البنية بمقص معقّم.</li><li>غيّر التربة بتربة خفيفة بتصريف، وأصيص بخرم.</li><li>اسقي بقلّة لحد ما تشوف نمو جديد.</li></ol>
       </div>
-      <div class="prob">
+      <div class="prob" data-p="6">
         <h4>6) خيوط ونقط بيضاء دقيقة (عنكبوت أحمر)</h4>
         <p class="sym">أعراض: نقط باهتة على الورق وخيوط رفيعة تحت الورق، والورق بيهتر.</p>
         <p class="caus"><b>السبب الغالب:</b> هوا جاف وحرارة، وبيتنقل من نبتة لنبتة.</p>
         <ol><li>اعزل النبتة فورًا.</li><li>اغسل الورق بمية وصابون بوتاسيوم أو زيت نيم.</li><li>كرّر كل 5-7 أيام 3 مرات.</li><li>زوّد الرطوبة حوالين النبتة.</li></ol>
       </div>
-      <div class="prob">
+      <div class="prob" data-p="7">
         <h4>7) حشرات قطنية بيضاء في الزوايا</h4>
         <p class="sym">أعراض: كتل قطنية في إبط الورق، ورق لزج أو مسوّد.</p>
         <p class="caus"><b>السبب الغالب:</b> بق دقيقي، بيختبي في الزوايا وبيتنقل باللمس.</p>
         <ol><li>امسحهم بقطنة فيها كحول.</li><li>رش صابون بوتاسيوم أو زيت نيم.</li><li>افحص النباتات اللي جانبها.</li></ol>
       </div>
-      <div class="prob">
+      <div class="prob" data-p="8">
         <h4>8) ذباب صغير بيطير من التربة</h4>
         <p class="sym">أعراض: حشرات سودا صغيرة بتطلع لما تسقي، وبتحوم حوالين الأصيص.</p>
         <p class="caus"><b>السبب الغالب:</b> تربة رطبة دايمًا + مواد عضوية متحللة.</p>
         <ol><li>خلّي سطح التربة ينشف بين الريات.</li><li>حط طبقة رمل أو حصى فوق السطح.</li><li>لو مستمرة، غيّر الطبقة العلوية.</li></ol>
       </div>
-      <div class="prob">
+      <div class="prob" data-p="9">
         <h4>9) بقع بنية في وسط الورق (حرق شمس)</h4>
         <p class="sym">أعراض: بقع جافة فاتحة في النص، والورق اللي كان في الشمس بس.</p>
         <p class="caus"><b>السبب الغالب:</b> نقل مفاجئ لشمس قوية، أو رش مية في الشمس.</p>
         <ol><li>انقلها لضوء غير مباشر.</li><li>عرّضها للشمس تدريجيًا على أسبوعين.</li><li>بلاش رش ورق في وقت الشمس.</li></ol>
       </div>
-      <div class="prob">
+      <div class="prob" data-p="10">
         <h4>10) البراعم بتقع قبل ما تفتح</h4>
         <p class="sym">أعراض: براعم أو أزهار صغيرة بتصفر وتقع.</p>
         <p class="caus"><b>السبب الغالب:</b> تغيير مفاجئ في الحرارة أو الضوء، أو ري غير منتظم.</p>
@@ -1928,6 +1935,70 @@ function render(p, lang, meta) {
 
 $("spgo").addEventListener("click", searchSpecies);
 $("spq").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); searchSpecies(); } });
+
+// شخّص المشكلة: المستخدم بيختار الأعراض اللي شايفها، والكروت بتتفلتر
+(function initSymChips() {
+  const box = $("symchips"), cntEl = $("symcount"), grid = document.querySelector("#problems .probs");
+  if (!box || !grid) return;
+  const SYMS = [
+    { k: "yellow", t: "ورق أصفر", p: [1, 5] },
+    { k: "brown", t: "أطراف بنّية ناشفة", p: [2] },
+    { k: "wilt", t: "ورق بيدبل أو بيقع", p: [3, 5] },
+    { k: "slow", t: "مش بتكبر من شهور", p: [4] },
+    { k: "rot", t: "ساق طرية وريحة وحشة", p: [5] },
+    { k: "mites", t: "نقط بيضاء وخيوط رفيعة", p: [6] },
+    { k: "cotton", t: "كتل قطنية بيضاء", p: [7] },
+    { k: "flies", t: "ذباب صغير من التربة", p: [8] },
+    { k: "sun", t: "بقع جافة في نص الورقة", p: [9] },
+    { k: "buds", t: "البراعم بتقع قبل ما تفتح", p: [10] },
+  ];
+  const picked = new Set();
+  const cards = [...grid.querySelectorAll(".prob")];
+  function apply() {
+    if (!picked.size) {
+      cards.forEach((c) => { c.hidden = false; });
+      if (cntEl) cntEl.textContent = "";
+      return;
+    }
+    const want = new Set();
+    SYMS.forEach((sy) => { if (picked.has(sy.k)) sy.p.forEach((n) => want.add(n)); });
+    let shown = 0;
+    cards.forEach((c) => {
+      const on = want.has(Number(c.dataset.p));
+      c.hidden = !on;
+      if (on) shown++;
+    });
+    if (cntEl) cntEl.textContent = shown
+      ? "ظاهر " + shown + " احتمال من 10 — ابدأ بالخطوات اللي تحت كل واحد."
+      : "مفيش مشكلة مطابقة للأعراض دي في القايمة.";
+  }
+  SYMS.forEach((sy) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "symchip";
+    b.textContent = sy.t;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => {
+      if (picked.has(sy.k)) { picked.delete(sy.k); b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }
+      else { picked.add(sy.k); b.classList.add("on"); b.setAttribute("aria-pressed", "true"); }
+      apply();
+    });
+    box.appendChild(b);
+  });
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.className = "symchip";
+  clear.textContent = "امسح الاختيار";
+  clear.style.display = "none";
+  clear.addEventListener("click", () => {
+    picked.clear();
+    [...box.querySelectorAll(".symchip")].forEach((b) => { if (b !== clear) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); } });
+    clear.style.display = "none";
+    apply();
+  });
+  box.appendChild(clear);
+  box.addEventListener("click", () => { clear.style.display = picked.size ? "" : "none"; });
+})();
 </script>
 </body>
 </html>

@@ -464,6 +464,7 @@
       <input type="file" id="file" accept="image/*" multiple hidden>
       <input type="file" id="cam" accept="image/*" capture="environment" hidden>
       <div class="thumbs" id="thumbs"></div>
+      <p class="fineprint" style="text-align:start; margin-top:10px">صورتك بتروح للتحليل وبس — مش بنحفظها على أي سيرفر بعد ما الرد يرجع. التفاصيل في <a href="#research">«عن المشروع»</a>.</p>
       <button type="button" class="btn" id="go" disabled>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="7"/></svg>
         حلّل الصور
@@ -822,7 +823,14 @@
         <li>الأمراض اللي بتبان بثقة أقل من 60% بتتعرض كـ«احتمالات» مش كتشخيص.</li>
       </ul>
 
-      <h3>8) المصادر والتراخيص</h3>
+      <h3>8) الخصوصية والصورة</h3>
+        <ul class="srcs">
+          <li><b>الصورة:</b> بتتبعت من متصفحك لسيرفر الموقع، وبعدها لمزوّد التحليل (Cloudflare Workers AI) ومحرك Pl@ntNet للمقارنة. السيرفر مابيحفظش الصورة — مفيش عندنا تخزين صور، واللي بيتحفظ في الكاش هو نص العناية للنوع (7 أيام) عشان الرد يبقى أسرع، من غير أي صورة.</li>
+          <li><b>على جهازك بس:</b> «نباتاتي» (وفيها صورة مصغّرة لو ضفتها بنفسك) وكاش دليل النباتات بيتحفظوا في متصفحك (localStorage) ومش بيتبعتوا لأي حد. لو مسحت بيانات المتصفح بيروحوا.</li>
+          <li><b>مفيش حساب ولا تتبع:</b> مفيش تسجيل، مفيش إعلانات، ومفيش أدوات تحليل زوار. ولو مش عايز ترفع صورة خالص، دليل النباتات و«اختار نبتتك» بيشتغلوا من غير صورة ومن غير أي رفع.</li>
+        </ul>
+
+        <h3>9) المصادر والتراخيص</h3>
       <ul class="srcs">
         <li>Cloudflare Workers AI — حدود الحصة المجانية والأسعار: <a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">developers.cloudflare.com/workers-ai/platform/pricing</a> و<a href="https://developers.cloudflare.com/workers/platform/limits/">/workers/platform/limits</a> (اتفتحت وتتحقق منها في 19 ديسمبر 2026).</li>
         <li>Pl@ntNet API — التعرّف على الأنواع والحصة المجانية (500 تحليل/يوم): <a href="https://my.plantnet.org/">my.plantnet.org</a>. الاستخدام بيحتاج ذكر المصدر، وده مكتوب في نتيجة التحليل.</li>

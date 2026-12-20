@@ -1633,19 +1633,58 @@ if (mgo) mgo.addEventListener("click", matchPlants);
 $("addbtn").addEventListener("click", addCurrentPlant);
 renderPlants();
 
-// دليل النباتات: بنجيب كل الأنواع مرة واحدة من /species (من غير موديل) ونفلتر محليًا
+// دليل النباتات: بنجيب كل الأنواع مرة واحدة من /species (من غير موديل) ونفلتر محليًا.
+// بنحفظ نسخة في المتصفح، فالدليل والماتشر بيفتحوا فورًا حتى لو السيرفر مشغول أو الشبكة وقعت.
 var GUIDE = null;
+const GUIDE_CACHE_KEY = "docai_guide_v1";
+const GUIDE_CACHE_DAYS = 7;
+function guideFromCache() {
+  try {
+    const raw = localStorage.getItem(GUIDE_CACHE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || !Array.isArray(o.rows) || !o.rows.length) return null;
+    if (Date.now() - (o.ts || 0) > GUIDE_CACHE_DAYS * 86400000) return null;
+    return o.rows;
+  } catch (_) { return null; }
+}
+function guideRetryButton(msg) {
+  const grid = $("ggrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  const p = document.createElement("p");
+  p.className = "fineprint";
+  p.style.textAlign = "start";
+  p.textContent = msg;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn";
+  b.style.cssText = "width:auto; margin-top:10px; padding:10px 18px; font-size:14px";
+  b.textContent = "جرّب تاني";
+  b.addEventListener("click", () => { GUIDE = null; loadGuide(); });
+  grid.append(p, b);
+}
 async function loadGuide() {
   const grid = $("ggrid");
   if (!grid || GUIDE) return;
-  grid.innerHTML = '<p class="fineprint">بنجيب الدليل…</p>';
+  const cached = guideFromCache();
+  if (cached) { GUIDE = cached; renderGuide(($("gq") || {}).value || ""); }
+  else grid.innerHTML = '<p class="fineprint">بنجيب الدليل…</p>';
   try {
     const r = await fetch(API_BASE + "/species");
+    if (!r.ok) throw new Error("status " + r.status);
     const d = await r.json();
-    GUIDE = Array.isArray(d.results) ? d.results : [];
-    renderGuide("");
-  } catch (_) {
-    grid.innerHTML = '<p class="fineprint">مش قادر أجيب الدليل دلوقتي — جرّب تحديث الصفحة.</p>';
+    const rows = Array.isArray(d.results) ? d.results : [];
+    if (!rows.length) throw new Error("empty");
+    GUIDE = rows;
+    try { localStorage.setItem(GUIDE_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows })); } catch (_) {}
+    renderGuide(($("gq") || {}).value || "");
+  } catch (e) {
+    if (cached) return; // عندنا نسخة محفوظة — الدليل شغال، مش محتاجين نزعّق
+    const busy = /status 429|status 5\d\d|Failed to fetch|NetworkError/.test(String(e && e.message || e));
+    guideRetryButton(busy
+      ? "السيرفر مشغول دلوقتي — جرّب بعد شوية."
+      : "مش قادر أجيب الدليل دلوقتي — اتأكد من النت وجرّب تاني.");
   }
 }
 function safeChips(x) {

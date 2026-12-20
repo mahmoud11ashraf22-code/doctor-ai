@@ -329,6 +329,26 @@
   .gcard span{display:block; font-size:11.5px; color:var(--muted); line-height:1.4}
   .wrongbtn{display:block; width:100%; margin-top:14px; font-family:inherit; font-size:13.5px; font-weight:800; color:var(--deep); background:#fff; border:1.5px dashed var(--line); border-radius:14px; padding:11px; cursor:pointer}
   .wrongbtn:hover{border-color:var(--green); background:#f7fdf9}
+
+  /* نباتاتي + ميعاد الري */
+  .mp-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:12px; margin-top:14px}
+  .mp{background:#fff; border:1px solid var(--line); border-radius:18px; padding:12px; display:flex; gap:12px; align-items:flex-start}
+  .mp img,.mp .ph{width:64px; height:64px; border-radius:14px; flex:0 0 auto}
+  .mp img{object-fit:cover; background:#eef7f0}
+  .mp .ph{display:grid; place-items:center; font-size:26px; background:#eef7f0}
+  .mp .nm{font-weight:900; color:var(--deep); font-size:15px; line-height:1.4}
+  .mp .sc{font-size:11.5px; color:var(--muted); font-weight:700; direction:ltr; text-align:start}
+  .mp .due{margin-top:7px; font-size:12.5px; font-weight:800; padding:4px 10px; border-radius:999px; display:inline-block}
+  .mp .due.ok{background:#eaf7ef; color:#12634a}
+  .mp .due.now{background:#fff1e6; color:#a34a00}
+  .mp .due.late{background:#ffe9e9; color:#a11}
+  .mp .acts{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap}
+  .mp button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 11px; font:inherit; font-size:12px; font-weight:800; color:var(--deep); cursor:pointer}
+  .mp button:hover{border-color:var(--green); background:#f7fdf9}
+  .mpnone{background:#fff; border:1px dashed var(--line); border-radius:16px; padding:16px; color:var(--muted); font-weight:700; font-size:13.5px; grid-column:1/-1}
+  .addbtn{border:0; background:#eaf7ef; color:#12634a; border-radius:999px; padding:10px 16px; font:inherit; font-weight:900; font-size:13.5px; cursor:pointer; margin-top:10px}
+  .addbtn:hover{background:#d9f0e2}
+  .mpcount{display:inline-block; min-width:18px; height:18px; line-height:18px; text-align:center; border-radius:999px; background:#ff6b3d; color:#fff; font-size:11px; font-weight:900; padding:0 5px; margin-inline-start:4px}
 </style>
 </head>
 <body>
@@ -344,6 +364,7 @@
       <a href="#about">عن المشروع</a>
       <a href="#guide">دليل النباتات</a>
       <a href="#research">البحث</a>
+      <a href="#myplants">نباتاتي<span class="mpcount" id="navcount" style="display:none">0</span></a>
     </nav>
   </div>
 </header>
@@ -466,6 +487,7 @@
         <p class="fineprint" id="r-prev" style="text-align:start; margin-top:12px"></p>
         <button class="wrongbtn" id="wrongbtn" type="button">مش دي النبتة؟ دوّر بالاسم</button>
         <button class="wrongbtn" id="sharebtn" type="button">🔗 انسخ لينك النبتة دي</button>
+        <button class="addbtn" id="addbtn" type="button">🌱 ضيفها لنباتاتي</button>
 
         <h3 class="sec">اسأل عن النبتة <span class="tag">مساعد مجاني</span></h3>
         <div class="chat">
@@ -522,6 +544,13 @@
     <input id="gq" type="search" placeholder="فلتر بالاسم… (عربي أو إنجليزي)" autocomplete="off" style="width:100%; max-width:420px; font-family:inherit; font-size:15px; padding:11px 14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; color:var(--deep); margin-bottom:14px">
     <div class="guidegrid" id="ggrid"></div>
     <p class="fineprint" id="gcount" style="text-align:start; margin-top:10px"></p>
+  </section>
+
+  <section id="myplants" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">نباتاتي <span class="tag">وميعاد الري</span></h2>
+    <p class="lead" style="margin:0 0 6px">لما تحلّل نبتة اضغط «ضيفها لنباتاتي»، والموقع يحسبلك ميعاد الري من جدول العناية ويقولك النهاردة محتاجة مية ولا لسه.</p>
+    <div class="mp-grid" id="mpgrid"></div>
+    <p class="fineprint" style="text-align:start; margin-top:12px">المواعيد تقديرية من جدول العناية وبتتحسب في متصفحك بس — مفيش حاجة بتتبعت لأي سيرفر، ولو مسحت بيانات المتصفح القايمة بتمسح. في الحر أو الشمس القوية قلّل المدة.</p>
   </section>
 
   <section id="research" class="wrap" style="padding-top:44px">
@@ -652,6 +681,7 @@
       <a href="#guide">دليل النباتات</a>
       <a href="#research">البحث</a>
       <a href="#gallery">صور النباتات</a>
+      <a href="#myplants">نباتاتي</a>
     </div>
     <div>من تطوير <b style="color:#fff">M ashraf &amp; A emad</b> · مفتوح المصدر برخصة MIT</div>
     <div style="max-width:520px; font-size:12px; opacity:.85">صور النباتات من Wikimedia Commons: AmiGueko, Hellacious2, 999real, Djibo Zanzot, Tangopaso — رخصة CC BY-SA 4.0 أو CC0 أو ملكية عامة.</div>
@@ -1146,6 +1176,119 @@ function renderHist() {
     box.appendChild(b);
   });
 }
+
+// نباتاتي + ميعاد الري (كله في المتصفح — مفيش أي بيانات بتتبعت للسيرفر)
+const PLANT_KEY = "doctorai_plants_v1";
+function readPlants() {
+  try { return JSON.parse(localStorage.getItem(PLANT_KEY) || "[]"); } catch (_) { return []; }
+}
+function writePlants(list) {
+  try { localStorage.setItem(PLANT_KEY, JSON.stringify(list.slice(0, 40))); } catch (_) {}
+  renderPlants();
+}
+// بنحوّل نص الري من الجدول لعدد أيام تقديري (بناخد أقل رقم في المدى)
+function waterDays(txt) {
+  const t = String(txt || "").replace(/[\u0660-\u0669]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  if (!t) return 7;
+  let unit = 0;
+  if (/أسبوع|اسبوع|أسابيع|اسابيع/.test(t)) unit = 7;
+  else if (/شهر|شهور/.test(t)) unit = 30;
+  else if (/يوم|أيام|ايام/.test(t)) unit = 1;
+  else return 7;
+  const m = t.match(/(\d+)\s*(?:-\s*(\d+))?/);
+  let n = 1;
+  if (m) n = parseInt(m[1], 10) || 1;
+  else if (/أسبوعين|اسبوعين|شهرين/.test(t)) n = 2;
+  return Math.max(1, Math.min(120, Math.round(n * unit)));
+}
+function makeThumb(src) {
+  return new Promise((res) => {
+    if (!src) return res("");
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const S = 96, c = document.createElement("canvas");
+        c.width = S; c.height = S;
+        const x = c.getContext("2d");
+        const k = Math.max(S / im.width, S / im.height);
+        const w = im.width * k, h = im.height * k;
+        x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h);
+        res(c.toDataURL("image/jpeg", 0.6));
+      } catch (_) { res(""); }
+    };
+    im.onerror = () => res("");
+    im.src = src;
+  });
+}
+async function addCurrentPlant() {
+  const p = lastPlant || {};
+  const sci = p.scientific || p.name_en || p.name_ar || "";
+  if (!sci) return;
+  const btn = $("addbtn");
+  const days = waterDays(p.water);
+  const thumb = await makeThumb(lastShot);
+  const list = readPlants().filter((x) => (x.sci || "") !== sci);
+  list.unshift({ sci, name_ar: p.name_ar || "", name_en: p.name_en || "", water: p.water || "", days, last: Date.now(), thumb });
+  writePlants(list);
+  if (btn) {
+    btn.textContent = "✓ اتضافت — الري كل " + days + " يوم";
+    setTimeout(() => { btn.textContent = "🌱 ضيفها لنباتاتي"; }, 2800);
+  }
+}
+function renderPlants() {
+  const grid = $("mpgrid");
+  if (!grid) return;
+  const list = readPlants();
+  grid.innerHTML = "";
+  let due = 0;
+  if (!list.length) {
+    const d = document.createElement("div");
+    d.className = "mpnone";
+    d.textContent = "لسه مفيش نباتات محفوظة. حلّل صورة نبتة واضغط «ضيفها لنباتاتي» وهيظهر هنا ميعاد ريها.";
+    grid.appendChild(d);
+  }
+  list.forEach((pl, i) => {
+    const days = pl.days || waterDays(pl.water);
+    const dueAt = (pl.last || Date.now()) + days * 86400000;
+    const left = Math.ceil((dueAt - Date.now()) / 86400000);
+    if (left <= 0) due++;
+    const card = document.createElement("div");
+    card.className = "mp";
+    if (pl.thumb) {
+      const im = document.createElement("img");
+      im.src = pl.thumb; im.alt = pl.name_ar || pl.sci || "نبتة";
+      card.appendChild(im);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "ph"; ph.textContent = "🪴";
+      card.appendChild(ph);
+    }
+    const body = document.createElement("div");
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = pl.name_ar || pl.name_en || pl.sci;
+    const sc = document.createElement("div"); sc.className = "sc"; sc.textContent = pl.sci || "";
+    const dd = document.createElement("span");
+    dd.className = "due " + (left > 0 ? "ok" : (left === 0 ? "now" : "late"));
+    dd.textContent = left > 0
+      ? "الري بعد " + left + " يوم"
+      : (left === 0 ? "محتاجة ري النهاردة" : "فات معاد الري بـ " + Math.abs(left) + " يوم");
+    const acts = document.createElement("div"); acts.className = "acts";
+    const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = "💧 سقيتها النهاردة";
+    b1.addEventListener("click", () => { const l = readPlants(); if (l[i]) { l[i].last = Date.now(); writePlants(l); } });
+    const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "مسح";
+    b2.addEventListener("click", () => { const l = readPlants(); l.splice(i, 1); writePlants(l); });
+    acts.append(b1, b2);
+    body.append(nm, sc, dd, acts);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+  const badge = $("navcount");
+  if (badge) {
+    if (due) { badge.textContent = due; badge.style.display = "inline-block"; }
+    else badge.style.display = "none";
+  }
+}
+$("addbtn").addEventListener("click", addCurrentPlant);
+renderPlants();
 
 // دليل النباتات: بنجيب كل الأنواع مرة واحدة من /species (من غير موديل) ونفلتر محليًا
 let GUIDE = null;

@@ -528,7 +528,8 @@
           <div><b>☀️ الشمس</b><span id="r-light">—</span></div>
           <div><b>🪴 التربة</b><span id="r-soil">—</span></div>
           <div><b>🌡️ الحرارة</b><span id="r-temp">—</span></div>
-          <div><b>⚠️ السُمّية</b><span id="r-tox">—</span></div>
+          <div><b>⚠️ السُمّية للحيوانات</b><span id="r-tox">—</span></div>
+          <div id="r-kidwrap" style="display:none"><b>👶 أمان الأطفال</b><span id="r-kid">—</span></div>
           <div><b>📈 الصعوبة</b><span id="r-diff">—</span></div>
         </div>
 
@@ -1694,7 +1695,7 @@ function showFromTable(r0, opts) {
     life_source: "species",
     health: "من الجدول، مش من تحليل صورة",
     water: r0.water, light: r0.light, soil: r0.soil, temp: r0.temp,
-    toxicity: r0.tox, difficulty: r0.diff,
+    toxicity: r0.tox, difficulty: r0.diff, pet: r0.pet, kid: r0.kid,
     diseases: [], alternatives: [], uncertain: false,
   }, "ar", { fromTable: true, provider_ar: "جدول العناية (من غير صورة)" });
   $("result").classList.add("on");
@@ -1788,6 +1789,18 @@ function render(p, lang, meta) {
   $("r-soil").textContent = p.soil || "—";
   $("r-temp").textContent = p.temp || "—";
   $("r-tox").textContent = p.toxicity || "—";
+  const kw = $("r-kidwrap"), kv = $("r-kid");
+  if (kw && kv) {
+    if (p.kid) {
+      kv.textContent = p.kid === "ok" ? "آمنة مع الأطفال (غير سامة عند البلع + مفيش أشواك/حواف حادة)"
+        : p.kid === "watch" ? "غير سامة، بس فيها أشواك/حواف — خليها بعيد عن إيد الأطفال"
+        : p.kid === "toxic" ? "مش آمنة للأطفال — سامة عند البلع"
+        : "مش متأكد";
+      kw.style.display = "";
+    } else {
+      kw.style.display = "none";
+    }
+  }
   $("r-diff").textContent = p.difficulty || "—";
 
   const dis = $("r-dis");

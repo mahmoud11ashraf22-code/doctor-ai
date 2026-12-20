@@ -16,7 +16,7 @@
 const SELFHOST_ZIP_B64 = "";
 // === SELFHOST ZIP END ===
 
-const VERSION = "10.6";
+const VERSION = "10.7";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -251,7 +251,7 @@ const PLANTS = {
     ar: "بوغانفيليا (جهنمية)", life: [15, 20],
     water: "كل 5-7 أيام، وقلل شوية عشان تزهر",
     light: "شمس مباشرة 6 ساعات+", soil: "تربة بتصريف كويس",
-    temp: "18-35°م", tox: "مش متأكد", diff: "متوسط",
+    temp: "18-35°م", tox: "مش متأكد (مش في قايمة ASPCA، وفيها أشواك وساب لبني مهيّج)", diff: "متوسط",
   },
   "hibiscus rosa-sinensis": {
     ar: "هيبيسكوس (خطمي)", life: [10, 15],
@@ -472,7 +472,7 @@ const PLANTS = {
     water: "كل 2-3 أيام",
     light: "شمس مباشرة",
     soil: "تربة بتصريف كويس",
-    temp: "18-30°م", tox: "مش متأكد", diff: "سهل",
+    temp: "18-30°م", tox: "سامة للحيوانات (مهيّجة للمعدة)", diff: "سهل",
   },
   "impatiens walleriana": {
     ar: "إمباتينس", life: [1, 1],
@@ -1143,9 +1143,10 @@ function arNorm(t) {
 
 // تصنيف السُمّية للحيوانات: آمن / سام / مش متأكد. الحاجات اللي مش في القايمتين بتتحسب «مش متأكد»
 // ومبتظهرش أبدًا كترشيح للي عنده حيوانات. (المصدر: قوايم ASPCA للنباتات السامة وغير السامة للقطط والكلاب)
+// tagetes: Pet Poison Helpline (سامة للكلاب، تهيّج معدي).
 // اتحلّت من ASPCA مباشرة (صفحة كل نوع): yucca وpetroselinum crispum سامة؛ jasminum وimpatiens walleriana وcoriandrum sativum وsedum morganianum غير سامة.
 const PET_SAFE = new Set(["jasminum", "impatiens walleriana", "coriandrum sativum", "sedum morganianum", "chlorophytum comosum", "echeveria", "opuntia", "saintpaulia ionantha", "calathea", "maranta leuconeura", "nephrolepis exaltata", "phalaenopsis", "chamaedorea elegans", "dypsis lutescens", "ocimum basilicum", "mentha", "rosmarinus officinalis", "rosa", "hibiscus rosa-sinensis", "gardenia", "pachira aquatica", "aspidistra elatior", "peperomia obtusifolia", "pilea peperomioides", "hoya carnosa", "schlumbergera", "gasteria", "phoenix roebelenii", "guzmania", "dionaea muscipula", "zinnia", "portulaca grandiflora", "fittonia albivenis", "hypoestes phyllostachya", "beaucarnea recurvata", "petunia", "thymus vulgaris", "tillandsia", "haworthiopsis attenuata", "sempervivum tectorum", "araucaria heterophylla", "olea europaea", "capsicum annuum"]);
-const PET_TOXIC = new Set(["yucca", "petroselinum crispum", "monstera deliciosa", "epipremnum aureum", "sansevieria trifasciata", "zamioculcas zamiifolia", "spathiphyllum wallisii", "ficus lyrata", "ficus elastica", "dracaena marginata", "aloe vera", "crassula ovata", "anthurium andraeanum", "aglaonema", "dieffenbachia", "hedera helix", "codiaeum variegatum", "pelargonium", "solanum lycopersicum", "hydrangea", "begonia", "syngonium podophyllum", "schefflera arboricola", "tradescantia zebrina", "euphorbia milii", "kalanchoe blossfeldiana", "agave", "asparagus setaceus", "cycas revoluta", "ficus benjamina", "colocasia esculenta", "alocasia", "dracaena trifasciata", "dracaena angolensis", "dracaena fragrans", "philodendron hederaceum", "monstera adansonii", "epipremnum pinnatum", "caladium bicolor", "catharanthus roseus", "lavandula", "dracaena sanderiana", "cestrum nocturnum", "duranta erecta", "chrysanthemum", "cyclamen", "zantedeschia", "strelitzia", "plectranthus scutellarioides", "nerium oleander", "jatropha integerrima", "euphorbia pulcherrima", "citrus limon", "lantana camara", "cordyline fruticosa", "scindapsus pictus", "oxalis triangularis", "clivia miniata", "hippeastrum", "plumeria", "allium schoenoprasum"]);
+const PET_TOXIC = new Set(["tagetes", "yucca", "petroselinum crispum", "monstera deliciosa", "epipremnum aureum", "sansevieria trifasciata", "zamioculcas zamiifolia", "spathiphyllum wallisii", "ficus lyrata", "ficus elastica", "dracaena marginata", "aloe vera", "crassula ovata", "anthurium andraeanum", "aglaonema", "dieffenbachia", "hedera helix", "codiaeum variegatum", "pelargonium", "solanum lycopersicum", "hydrangea", "begonia", "syngonium podophyllum", "schefflera arboricola", "tradescantia zebrina", "euphorbia milii", "kalanchoe blossfeldiana", "agave", "asparagus setaceus", "cycas revoluta", "ficus benjamina", "colocasia esculenta", "alocasia", "dracaena trifasciata", "dracaena angolensis", "dracaena fragrans", "philodendron hederaceum", "monstera adansonii", "epipremnum pinnatum", "caladium bicolor", "catharanthus roseus", "lavandula", "dracaena sanderiana", "cestrum nocturnum", "duranta erecta", "chrysanthemum", "cyclamen", "zantedeschia", "strelitzia", "plectranthus scutellarioides", "nerium oleander", "jatropha integerrima", "euphorbia pulcherrima", "citrus limon", "lantana camara", "cordyline fruticosa", "scindapsus pictus", "oxalis triangularis", "clivia miniata", "hippeastrum", "plumeria", "allium schoenoprasum"]);
 // أمان الأطفال: حقل مستقل عن الحيوانات. المعيار المعلن في الموقع:
 // (1) النوع مش سام عند البلع (نفس تصنيف ASPCA اللي بنستخدمه للحيوانات)، و(2) مفيش أشواك/حواف حادة أو ثمار حارقة تلمس إيد طفل.
 // اللي بيعدّي الشرطين = ok، واللي مش سام بس فيه أشواك = watch، والسام = toxic، والباقي = unknown.

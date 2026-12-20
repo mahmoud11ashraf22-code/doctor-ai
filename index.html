@@ -1790,8 +1790,12 @@ function renderGuide(q) {
   const t = String(q || "").trim().toLowerCase();
   const nq = arSearchNorm(t);
   const guideFields = (x) => [x.name_ar, x.scientific, x.name_en].concat(Array.isArray(x.aliases) ? x.aliases : []);
+  const nqNoAl = nq.replace(/^ال/, "");
   let rows = nq
-    ? GUIDE.filter((x) => guideFields(x).some((f) => arSearchNorm(f).includes(nq)))
+    ? GUIDE.filter((x) => guideFields(x).some((f) => {
+        const nf = arSearchNorm(f);
+        return nf.includes(nq) || (nqNoAl.length >= 2 && nf.includes(nqNoAl));
+      }))
     : GUIDE;
   // لو مفيش نتيجة، جرّب مطابقة أوسع: نشيل الحروف الضعيفة (ا/ه/ة/ي/و) من الطرفين
   // عشان «مونسترة» تلاقي «مونستيرا» من غير ما نوسّع البحث أكتر من اللازم

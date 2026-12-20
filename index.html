@@ -549,6 +549,7 @@
         <p class="fineprint" id="r-prev" style="text-align:start; margin-top:12px"></p>
         <button class="wrongbtn" id="wrongbtn" type="button">مش دي النبتة؟ دوّر بالاسم</button>
         <button class="wrongbtn" id="sharebtn" type="button">🔗 انسخ لينك النبتة دي</button>
+        <button class="wrongbtn" id="copybtn" type="button">📋 انسخ ملخص العناية</button>
         <button class="addbtn" id="addbtn" type="button">🌱 ضيفها لنباتاتي</button>
 
         <h3 class="sec">اسأل عن النبتة <span class="tag">مساعد مجاني</span></h3>
@@ -1126,6 +1127,34 @@ if ("IntersectionObserver" in window && $("guide")) {
   }, { rootMargin: "300px" }).observe($("guide"));
 }
 $("gq").addEventListener("input", (e) => renderGuide(e.target.value));
+
+// ملخص قصير جاهز للواتساب — الاسم + العناية الأساسية
+function careSummary(p) {
+  const lines = [];
+  const nm = [p.name_ar, p.scientific || p.name_en].filter(Boolean).join(" — ");
+  if (nm) lines.push("🌿 " + nm);
+  if (p.water) lines.push("💧 الري: " + p.water);
+  if (p.light) lines.push("☀️ الإضاءة: " + p.light);
+  if (p.temp) lines.push("🌡️ الحرارة: " + p.temp);
+  if (p.toxicity) lines.push("⚠️ السمية: " + p.toxicity);
+  lines.push("— من Doctor AI");
+  return lines.join("\n");
+}
+const copyBtn = $("copybtn");
+if (copyBtn) copyBtn.addEventListener("click", async () => {
+  const p = lastPlant || {};
+  if (!p.name_ar && !p.scientific) return;
+  const text = careSummary(p);
+  const done = (ok) => { copyBtn.textContent = ok ? "✓ اتنسخ الملخص" : "مش قادر أنسخ — حدّد النص يدوي"; setTimeout(() => { copyBtn.textContent = "📋 انسخ ملخص العناية"; }, 2600); };
+  try { await navigator.clipboard.writeText(text); done(true); }
+  catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove(); done(ok);
+  }
+});
 
 $("sharebtn").addEventListener("click", async () => {
   const p = lastPlant || {};

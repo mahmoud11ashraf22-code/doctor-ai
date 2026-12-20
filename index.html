@@ -1564,7 +1564,7 @@ function buildICS(list) {
     const nm = pl.name_ar || pl.name_en || pl.sci || "نبتة";
     out.push(
       "BEGIN:VEVENT",
-      "UID:doctorai-" + i + "-" + Math.round(due) + "@doctor-ai",
+      "UID:doctorai-" + (pl.sci || pl.name_ar || i).toString().replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase() + "-" + Math.round(due) + "@doctor-ai",
       "DTSTAMP:" + stamp,
       "DTSTART;VALUE=DATE:" + icsDay(due),
       "RRULE:FREQ=DAILY;INTERVAL=" + days,
@@ -1775,12 +1775,25 @@ function safeChips(x) {
     " · الأطفال: " + (x.kid === "ok" ? "آمنة (غير سامة + مفيش أشواك)" : (x.kid === "watch" ? "غير سامة بس فيها أشواك/حواف — بعيد عن إيد الأطفال" : (x.kid === "toxic" ? "مش آمنة — سامة عند البلع" : "مش متأكد")));
   return { text: p + " · " + k, full: full, warn: x.pet === "toxic" || x.kid === "toxic", ok: x.pet === "safe" && x.kid === "ok" };
 }
+function arSearchNorm(t) {
+  return String(t || "").toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/[ىي]/g, "ي")
+    .replace(/[ةه]/g, "ه")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 function renderGuide(q) {
   const grid = $("ggrid");
   if (!grid || !GUIDE) return;
   const t = String(q || "").trim().toLowerCase();
-  let rows = t
-    ? GUIDE.filter((x) => (x.name_ar || "").toLowerCase().includes(t) || (x.scientific || "").includes(t) || (x.name_en || "").includes(t) || (Array.isArray(x.aliases) && x.aliases.some((a) => String(a).toLowerCase().includes(t))))
+  const nq = arSearchNorm(t);
+  let rows = nq
+    ? GUIDE.filter((x) => {
+        const fields = [x.name_ar, x.scientific, x.name_en].concat(Array.isArray(x.aliases) ? x.aliases : []);
+        return fields.some((f) => arSearchNorm(f).includes(nq));
+      })
     : GUIDE;
   if (guideFilter === "petsafe") rows = rows.filter((x) => x.pet === "safe");
   else if (guideFilter === "kidsafe") rows = rows.filter((x) => x.kid === "ok");

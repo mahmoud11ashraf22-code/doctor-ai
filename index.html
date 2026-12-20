@@ -322,6 +322,7 @@
   .hchip:hover{border-color:var(--green)}
   .guidegrid{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px}
   @media (max-width:520px){ .guidegrid{grid-template-columns:1fr 1fr; gap:8px} }
+  @media (max-width:359px){ .guidegrid{grid-template-columns:1fr} }
   .gcard{display:block; width:100%; text-align:start; background:#fff; border:1px solid var(--line); border-radius:16px; padding:11px 13px; font-family:inherit; cursor:pointer}
   .gcard:hover{border-color:var(--green); background:#f7fdf9}
   .gcard b{display:block; font-size:14px; color:var(--deep); font-weight:900; margin-bottom:2px}
@@ -417,7 +418,7 @@
       <div class="card">
         <div class="head">
           <div class="headline">
-            <img class="shot" id="r-photo" alt="الصورة اللي اتحللت">
+            <img class="shot" id="r-photo" alt="صورة النبتة اللي حللتها" alt="الصورة اللي اتحللت">
             <div>
               <div class="kicker">نتيجة التحليل</div>
               <h2 class="pname" id="r-name">—</h2><span class="unc" id="r-unc" style="display:none">مش متأكد</span>

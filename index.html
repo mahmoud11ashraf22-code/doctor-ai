@@ -325,7 +325,13 @@
   @media (max-width:359px){ .guidegrid{grid-template-columns:1fr} }
   .gcard{display:block; width:100%; text-align:start; background:#fff; border:1px solid var(--line); border-radius:16px; padding:11px 13px; font-family:inherit; cursor:pointer}
   .gcard:hover{border-color:var(--green); background:#f7fdf9}
+  .gwrap{display:flex; flex-direction:column; gap:6px}
   .gcard b{display:block; font-size:14px; color:var(--deep); font-weight:900; margin-bottom:2px}
+  .gfoot{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 3px}
+  .gw{font-size:11px; font-weight:800; color:#12634a; background:#eaf7ef; border-radius:999px; padding:3px 8px; white-space:nowrap}
+  .gadd{border:1px solid var(--line); background:#fff; border-radius:999px; padding:3px 9px; font:inherit; font-size:11px; font-weight:800; color:var(--deep); cursor:pointer; white-space:nowrap}
+  .gadd:hover{border-color:var(--green); background:#f7fdf9}
+  .gadd.on{background:#eaf7ef; border-color:#bfe6cf; color:#12634a}
   .gcard span{display:block; font-size:11.5px; color:var(--muted); line-height:1.4}
   .wrongbtn{display:block; width:100%; margin-top:14px; font-family:inherit; font-size:13.5px; font-weight:800; color:var(--deep); background:#fff; border:1.5px dashed var(--line); border-radius:14px; padding:11px; cursor:pointer}
   .wrongbtn:hover{border-color:var(--green); background:#f7fdf9}
@@ -1368,6 +1374,8 @@ function renderGuide(q) {
     : GUIDE;
   grid.innerHTML = "";
   rows.slice(0, 200).forEach((x) => {
+    const wrap = document.createElement("div");
+    wrap.className = "gwrap";
     const b = document.createElement("button");
     b.type = "button";
     b.className = "gcard";
@@ -1377,7 +1385,27 @@ function renderGuide(q) {
     sc.textContent = (x.name_en ? x.name_en + " · " : "") + (x.scientific || "");
     b.append(n, sc);
     b.addEventListener("click", () => showFromTable(x));
-    grid.appendChild(b);
+    const foot = document.createElement("div");
+    foot.className = "gfoot";
+    const w = document.createElement("span");
+    w.className = "gw";
+    w.textContent = "💧 كل " + waterDays(x.water) + " يوم";
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "gadd" + (readPlants().some((pl) => pl.sci === x.scientific) ? " on" : "");
+    add.textContent = add.classList.contains("on") ? "✓ في نباتاتي" : "+ نباتاتي";
+    add.addEventListener("click", () => {
+      const sci = x.scientific || "";
+      if (!sci) return;
+      const list = readPlants().filter((pl) => pl.sci !== sci);
+      list.unshift({ sci, name_ar: x.name_ar || "", name_en: x.name_en || "", water: x.water || "", days: waterDays(x.water), last: Date.now(), thumb: "" });
+      writePlants(list);
+      add.classList.add("on");
+      add.textContent = "✓ في نباتاتي";
+    });
+    foot.append(w, add);
+    wrap.append(b, foot);
+    grid.appendChild(wrap);
   });
   const c = $("gcount");
   if (c) c.textContent = rows.length ? "الظاهر: " + rows.length + " نوع من " + GUIDE.length : "مفيش نوع بالاسم ده.";

@@ -16,7 +16,7 @@
 const SELFHOST_ZIP_B64 = "";
 // === SELFHOST ZIP END ===
 
-const VERSION = "10.14";
+const VERSION = "10.16";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -388,6 +388,20 @@ const PLANTS = {
     light: "شمس مباشرة",
     soil: "تربة رملية بتصريف ممتاز",
     temp: "10-28°م", tox: "آمنة", diff: "سهل",
+  },
+  "dianthus caryophyllus": {
+    ar: "قرنفل", life: [2, 3],
+    water: "كل 3 أيام لما سطح التربة ينشف",
+    light: "شمس 4-6 ساعات أو ضوء ساطع",
+    soil: "تربة خفيفة بتصريف كويس",
+    temp: "10-20°م", tox: "سامة للحيوانات (مهيّجة للمعدة)", diff: "متوسط",
+  },
+  "gerbera jamesonii": {
+    ar: "جيربيرا", life: [2, 3],
+    water: "كل 3 أيام، والتربة رطبة من غير غرق",
+    light: "شمس صباحية أو ضوء ساطع",
+    soil: "تربة خفيفة غنية بتصريف",
+    temp: "15-25°م", tox: "مش سامة", diff: "متوسط",
   },
   "petunia": {
     ar: "بتونيا", life: [1, 1],
@@ -1145,8 +1159,8 @@ function arNorm(t) {
 // ومبتظهرش أبدًا كترشيح للي عنده حيوانات. (المصدر: قوايم ASPCA للنباتات السامة وغير السامة للقطط والكلاب)
 // tagetes: Pet Poison Helpline (سامة للكلاب، تهيّج معدي).
 // اتحلّت من ASPCA مباشرة (صفحة كل نوع): yucca وpetroselinum crispum سامة؛ jasminum وimpatiens walleriana وcoriandrum sativum وsedum morganianum غير سامة.
-const PET_SAFE = new Set(["jasminum", "impatiens walleriana", "coriandrum sativum", "sedum morganianum", "chlorophytum comosum", "echeveria", "opuntia", "saintpaulia ionantha", "calathea", "maranta leuconeura", "nephrolepis exaltata", "phalaenopsis", "chamaedorea elegans", "dypsis lutescens", "ocimum basilicum", "mentha", "rosmarinus officinalis", "rosa", "hibiscus rosa-sinensis", "gardenia", "pachira aquatica", "aspidistra elatior", "peperomia obtusifolia", "pilea peperomioides", "hoya carnosa", "schlumbergera", "gasteria", "phoenix roebelenii", "guzmania", "dionaea muscipula", "zinnia", "portulaca grandiflora", "fittonia albivenis", "hypoestes phyllostachya", "beaucarnea recurvata", "petunia", "thymus vulgaris", "tillandsia", "haworthiopsis attenuata", "sempervivum tectorum", "araucaria heterophylla", "olea europaea", "capsicum annuum"]);
-const PET_TOXIC = new Set(["tagetes", "yucca", "petroselinum crispum", "monstera deliciosa", "epipremnum aureum", "sansevieria trifasciata", "zamioculcas zamiifolia", "spathiphyllum wallisii", "ficus lyrata", "ficus elastica", "dracaena marginata", "aloe vera", "crassula ovata", "anthurium andraeanum", "aglaonema", "dieffenbachia", "hedera helix", "codiaeum variegatum", "pelargonium", "solanum lycopersicum", "hydrangea", "begonia", "syngonium podophyllum", "schefflera arboricola", "tradescantia zebrina", "euphorbia milii", "kalanchoe blossfeldiana", "agave", "asparagus setaceus", "cycas revoluta", "ficus benjamina", "colocasia esculenta", "alocasia", "dracaena trifasciata", "dracaena angolensis", "dracaena fragrans", "philodendron hederaceum", "monstera adansonii", "epipremnum pinnatum", "caladium bicolor", "catharanthus roseus", "lavandula", "dracaena sanderiana", "cestrum nocturnum", "duranta erecta", "chrysanthemum", "cyclamen", "zantedeschia", "strelitzia", "plectranthus scutellarioides", "nerium oleander", "jatropha integerrima", "euphorbia pulcherrima", "citrus limon", "lantana camara", "cordyline fruticosa", "scindapsus pictus", "oxalis triangularis", "clivia miniata", "hippeastrum", "plumeria", "allium schoenoprasum"]);
+const PET_SAFE = new Set(["gerbera jamesonii", "jasminum", "impatiens walleriana", "coriandrum sativum", "sedum morganianum", "chlorophytum comosum", "echeveria", "opuntia", "saintpaulia ionantha", "calathea", "maranta leuconeura", "nephrolepis exaltata", "phalaenopsis", "chamaedorea elegans", "dypsis lutescens", "ocimum basilicum", "mentha", "rosmarinus officinalis", "rosa", "hibiscus rosa-sinensis", "gardenia", "pachira aquatica", "aspidistra elatior", "peperomia obtusifolia", "pilea peperomioides", "hoya carnosa", "schlumbergera", "gasteria", "phoenix roebelenii", "guzmania", "dionaea muscipula", "zinnia", "portulaca grandiflora", "fittonia albivenis", "hypoestes phyllostachya", "beaucarnea recurvata", "petunia", "thymus vulgaris", "tillandsia", "haworthiopsis attenuata", "sempervivum tectorum", "araucaria heterophylla", "olea europaea", "capsicum annuum"]);
+const PET_TOXIC = new Set(["dianthus caryophyllus", "tagetes", "yucca", "petroselinum crispum", "monstera deliciosa", "epipremnum aureum", "sansevieria trifasciata", "zamioculcas zamiifolia", "spathiphyllum wallisii", "ficus lyrata", "ficus elastica", "dracaena marginata", "aloe vera", "crassula ovata", "anthurium andraeanum", "aglaonema", "dieffenbachia", "hedera helix", "codiaeum variegatum", "pelargonium", "solanum lycopersicum", "hydrangea", "begonia", "syngonium podophyllum", "schefflera arboricola", "tradescantia zebrina", "euphorbia milii", "kalanchoe blossfeldiana", "agave", "asparagus setaceus", "cycas revoluta", "ficus benjamina", "colocasia esculenta", "alocasia", "dracaena trifasciata", "dracaena angolensis", "dracaena fragrans", "philodendron hederaceum", "monstera adansonii", "epipremnum pinnatum", "caladium bicolor", "catharanthus roseus", "lavandula", "dracaena sanderiana", "cestrum nocturnum", "duranta erecta", "chrysanthemum", "cyclamen", "zantedeschia", "strelitzia", "plectranthus scutellarioides", "nerium oleander", "jatropha integerrima", "euphorbia pulcherrima", "citrus limon", "lantana camara", "cordyline fruticosa", "scindapsus pictus", "oxalis triangularis", "clivia miniata", "hippeastrum", "plumeria", "allium schoenoprasum"]);
 // أمان الأطفال: حقل مستقل عن الحيوانات. المعيار المعلن في الموقع:
 // (1) النوع مش سام عند البلع (نفس تصنيف ASPCA اللي بنستخدمه للحيوانات)، و(2) مفيش أشواك/حواف حادة أو ثمار حارقة تلمس إيد طفل.
 // اللي بيعدّي الشرطين = ok، واللي مش سام بس فيه أشواك = watch، والسام = toxic، والباقي = unknown.
@@ -1171,6 +1185,8 @@ function petClass(sci) {
 // مستويات الإضاءة لكل نوع: low (يتحمل الضوء الضعيف) / mid (ضوء غير مباشر) / sun (يتحمل شمس مباشرة).
 // حقل صريح لكل نوع بدل تحليل نص حر، عشان فلتر الإضاءة في الماتشر والدليل يبقى دقيق.
 const LIGHT_LEVELS = {
+  "dianthus caryophyllus": ["mid", "sun"],
+  "gerbera jamesonii": ["mid", "sun"],
   "monstera deliciosa": ["mid"], "epipremnum aureum": ["mid"], "sansevieria trifasciata": ["low","mid","sun"], "zamioculcas zamiifolia": ["low","mid"], "spathiphyllum wallisii": ["mid"], "chlorophytum comosum": ["mid"], "ficus lyrata": ["mid"], "ficus elastica": ["mid"], "dracaena marginata": ["mid"], "aloe vera": ["mid","sun"], "echeveria": ["sun"], "crassula ovata": ["mid","sun"], "opuntia": ["sun"], "saintpaulia ionantha": ["mid"], "calathea": ["mid"], "maranta leuconeura": ["mid"], "anthurium andraeanum": ["mid"], "aglaonema": ["low","mid"], "dieffenbachia": ["mid"], "nephrolepis exaltata": ["mid"], "hedera helix": ["mid"], "phalaenopsis": ["mid"], "chamaedorea elegans": ["mid"], "dypsis lutescens": ["mid"], "yucca": ["mid","sun"], "codiaeum variegatum": ["mid"], "pelargonium": ["sun"], "ocimum basilicum": ["sun"], "mentha": ["mid","sun"], "rosmarinus officinalis": ["sun"], "solanum lycopersicum": ["sun"], "rosa": ["sun"], "jasminum": ["mid","sun"], "bougainvillea": ["sun"], "hibiscus rosa-sinensis": ["sun"], "gardenia": ["mid"], "hydrangea": ["low","mid"], "begonia": ["mid"], "syngonium podophyllum": ["mid"], "schefflera arboricola": ["mid"], "pachira aquatica": ["mid"], "beaucarnea recurvata": ["mid","sun"], "aspidistra elatior": ["low","mid"], "peperomia obtusifolia": ["mid"], "pilea peperomioides": ["mid"], "tradescantia zebrina": ["mid"], "hoya carnosa": ["mid"], "schlumbergera": ["mid"], "euphorbia milii": ["sun"], "kalanchoe blossfeldiana": ["mid","sun"], "gasteria": ["mid"], "agave": ["sun"], "asparagus setaceus": ["mid"], "cycas revoluta": ["mid","sun"], "phoenix roebelenii": ["mid","sun"], "guzmania": ["mid"], "dionaea muscipula": ["sun"], "mimosa pudica": ["mid","sun"], "petroselinum crispum": ["sun"], "coriandrum sativum": ["mid","sun"], "allium schoenoprasum": ["sun"], "capsicum annuum": ["sun"], "ficus benjamina": ["mid"], "colocasia esculenta": ["mid"], "alocasia": ["mid"], "dracaena trifasciata": ["low","mid"], "dracaena angolensis": ["mid"], "dracaena fragrans": ["low","mid"], "philodendron hederaceum": ["mid"], "monstera adansonii": ["mid"], "epipremnum pinnatum": ["mid"], "fittonia albivenis": ["mid"], "hypoestes phyllostachya": ["mid"], "caladium bicolor": ["mid"], "catharanthus roseus": ["mid","sun"], "lavandula": ["sun"], "thymus vulgaris": ["sun"], "petunia": ["sun"], "zinnia": ["sun"], "portulaca grandiflora": ["sun"], "dracaena sanderiana": ["mid"], "cestrum nocturnum": ["mid","sun"], "duranta erecta": ["mid","sun"], "chrysanthemum": ["mid","sun"], "cyclamen": ["mid"], "zantedeschia": ["mid"], "strelitzia": ["sun"], "plectranthus scutellarioides": ["mid"], "tagetes": ["sun"], "impatiens walleriana": ["low","mid"], "nerium oleander": ["sun"], "jatropha integerrima": ["sun"], "haworthiopsis attenuata": ["mid","sun"], "sempervivum tectorum": ["sun"], "tillandsia": ["mid"], "euphorbia pulcherrima": ["mid"], "citrus limon": ["sun"], "olea europaea": ["sun"], "lantana camara": ["sun"], "cordyline fruticosa": ["mid","sun"], "scindapsus pictus": ["mid"], "oxalis triangularis": ["mid"], "araucaria heterophylla": ["mid"], "clivia miniata": ["mid"], "hippeastrum": ["mid"], "sedum morganianum": ["mid","sun"], "murraya paniculata": ["mid","sun"], "plumeria": ["sun"]
 };
 function lightLevelsOf(sci) {
@@ -1179,6 +1195,8 @@ function lightLevelsOf(sci) {
 }
 
 const ALIASES = {
+  "dianthus caryophyllus": ["carnation", "قرنفل"],
+  "gerbera jamesonii": ["gerbera", "gerber daisy", "جيربيرا"],
   "haworthiopsis attenuata": ["haworthia", "zebra plant"],
   "sempervivum tectorum": ["sempervivum", "hens and chicks"],
   "tillandsia": ["air plant", "tillandsia"],

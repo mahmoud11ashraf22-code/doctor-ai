@@ -367,6 +367,17 @@
   .duebar a{color:#8a4b00; text-decoration:underline; text-underline-offset:3px}
   .duebar button{border:0; background:transparent; color:#8a4b00; font:inherit; font-weight:900; font-size:18px; line-height:1; cursor:pointer; padding:0 4px}
   .mp .last{display:block; margin-top:6px; font-size:11.5px; color:var(--muted); font-weight:700}
+  .matcher{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:12px; margin-top:16px; align-items:end}
+  .matcher label{display:block; font-size:12.5px; font-weight:800; color:var(--muted)}
+  .matcher select{width:100%; margin-top:6px; padding:11px 12px; border:1.5px solid var(--line); border-radius:12px; font:inherit; font-size:14px; font-weight:700; color:var(--deep); background:#fff}
+  .matcher .btn{width:100%; margin:0; padding:12px 18px; font-size:15px}
+  .matchres{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px; margin-top:16px}
+  .mcard{background:#fff; border:1px solid var(--line); border-radius:18px; padding:13px 14px}
+  .mcard b{display:block; font-size:15px; color:var(--deep); font-weight:900}
+  .mcard .sc{font-size:11.5px; color:var(--muted); font-weight:700; direction:ltr; text-align:start}
+  .mcard .why{margin-top:8px; font-size:12px; line-height:1.8; color:var(--deep)}
+  .mcard .why span{display:block}
+  .mcard button{margin-top:9px; border:0; background:#eaf7ef; color:#12634a; border-radius:999px; padding:7px 12px; font:inherit; font-size:12px; font-weight:900; cursor:pointer}
   .probs{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:12px; margin-top:16px}
   .prob{background:#fff; border:1px solid var(--line); border-radius:18px; padding:14px 15px}
   .prob h4{margin:0 0 6px; font-size:15px; color:var(--deep); font-weight:900}
@@ -399,6 +410,7 @@
       <a href="#research">البحث</a>
       <a href="#myplants">نباتاتي<span class="mpcount" id="navcount" style="display:none">0</span></a>
       <a href="#problems">مشاكل شائعة</a>
+      <a href="#match">اختار نبتتك</a>
     </nav>
   </div>
 </header>
@@ -664,6 +676,34 @@
     <p class="fineprint" style="text-align:start; margin-top:14px">دي إرشادات عامة لنباتات البيت، مش تشخيص لحالة معيّنة. لو المشكلة في نبتة معيّنة، ارفع صورتها فوق والموقع يحلّلها ويقولك الأعراض والعلاج.</p>
   </section>
 
+  <section id="match" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">اختار نبتتك <span class="tag">حسب ظروفك</span></h2>
+    <p style="color:var(--muted); margin:0; font-size:14.5px">قوللي إضاءة المكان وظروفك، وأنا أرشّحلك من الـ108 نوع اللي في الجدول — بالسبب، ومن غير أي موديل.</p>
+    <div class="matcher">
+      <label>الإضاءة في المكان
+        <select id="m-light">
+          <option value="low">ضعيفة (بعيد عن الشباك)</option>
+          <option value="mid" selected>متوسطة (شباك بضوء غير مباشر)</option>
+          <option value="sun">شمس مباشرة</option>
+        </select>
+      </label>
+      <label>وقت العناية
+        <select id="m-care">
+          <option value="easy" selected>قليل — عايز حاجة سهلة</option>
+          <option value="any">عادي، عندي وقت</option>
+        </select>
+      </label>
+      <label>عندك أطفال أو حيوانات؟
+        <select id="m-pets">
+          <option value="no" selected>لأ</option>
+          <option value="yes">أيوه</option>
+        </select>
+      </label>
+      <button class="btn" id="m-go" type="button">قوللي تناسبني إيه</button>
+    </div>
+    <div class="matchres" id="m-res"></div>
+  </section>
+
   <section id="research" class="wrap" style="padding-top:44px">
     <div class="paper">
       <h2>عن المشروع والبحث</h2>
@@ -802,6 +842,7 @@
       <a href="#research">البحث</a>
       <a href="#gallery">صور النباتات</a>
       <a href="#problems">مشاكل شائعة</a>
+      <a href="#match">اختار نبتتك</a>
       <a href="#myplants">نباتاتي</a>
     </div>
     <div>من تطوير <b style="color:#fff">M ashraf &amp; A emad</b> · مفتوح المصدر برخصة MIT</div>
@@ -1476,6 +1517,58 @@ $("icsbtn").addEventListener("click", () => {
   btn.textContent = "✓ نزّل الملف (" + list.length + " نبتة)";
   setTimeout(() => { btn.textContent = label; }, 3000);
 });
+// ترشيح نباتات حسب ظروف المكان (من الجدول بس — من غير موديل)
+function matchPlants() {
+  const box = $("m-res");
+  if (!box) return;
+  const light = $("m-light").value, care = $("m-care").value, pets = $("m-pets").value;
+  const all = GUIDE || [];
+  if (!all.length) {
+    box.innerHTML = '<p class="fineprint">بنجيب الجدول… جرّب تاني بعد لحظة.</p>';
+    loadGuide().then(() => setTimeout(matchPlants, 400));
+    return;
+  }
+  const ok = all.filter((x) => {
+    const L = x.light || "", D = x.diff || "", T = x.tox || "";
+    if (pets === "yes" && !/مش سامة/.test(T)) return false;
+    if (care === "easy" && D !== "سهل") return false;
+    if (light === "low" && !/(ضعيف|يتحمل الإضاءة)/.test(L)) return false;
+    if (light === "sun" && !/شمس/.test(L)) return false;
+    if (light === "mid" && !/(غير مباشر|متوسط|ساطع|يتحمل)/.test(L)) return false;
+    return true;
+  });
+  box.innerHTML = "";
+  if (!ok.length) {
+    box.innerHTML = '<p class="fineprint">مفيش نوع مطابق للظروف دي في الجدول — جرّب تخفّف شرط (مثلًا تسمح بنوع مش سهل، أو إضاءة أقوى).</p>';
+    return;
+  }
+  const head = document.createElement("p");
+  head.className = "fineprint";
+  head.style.textAlign = "start";
+  head.style.margin = "0";
+  head.textContent = "لقيت " + ok.length + " نوع مناسب — أول 6:";
+  box.appendChild(head);
+  ok.slice(0, 6).forEach((x) => {
+    const c = document.createElement("div");
+    c.className = "mcard";
+    const b = document.createElement("b"); b.textContent = x.name_ar || x.scientific;
+    const sc = document.createElement("div"); sc.className = "sc"; sc.textContent = x.scientific || "";
+    const why = document.createElement("div"); why.className = "why";
+    const wd = waterDays(x.water);
+    const l1 = document.createElement("span"); l1.textContent = "💧 " + (wd === 1 ? "كل يوم" : (wd === 7 ? "كل أسبوع" : "كل " + wd + " يوم"));
+    const l2 = document.createElement("span"); l2.textContent = "☀️ " + (x.light || "—");
+    const l3 = document.createElement("span"); l3.textContent = "⚠️ " + (x.tox || "—");
+    why.append(l1, l2, l3);
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = "اعرض العناية";
+    btn.addEventListener("click", () => showFromTable(x));
+    c.append(b, sc, why, btn);
+    box.appendChild(c);
+  });
+}
+const mgo = $("m-go");
+if (mgo) mgo.addEventListener("click", matchPlants);
+
 $("addbtn").addEventListener("click", addCurrentPlant);
 renderPlants();
 

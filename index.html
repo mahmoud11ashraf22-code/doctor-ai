@@ -354,6 +354,10 @@
   .mp .ph{display:grid; place-items:center; font-size:26px; background:#eef7f0}
   .mp .nm{font-weight:900; color:var(--deep); font-size:15px; line-height:1.4; overflow-wrap:anywhere}
   .mp .sc{font-size:11.5px; color:var(--muted); font-weight:700; direction:ltr; text-align:start}
+  .probhits{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .probhit{display:inline-block; margin-top:8px; padding:7px 13px; border-radius:999px; border:1.5px solid var(--green); background:#fff; color:var(--green); font:inherit; font-weight:800; font-size:13px; cursor:pointer}
+  .probhit:hover{background:#eaf7ef}
+  .prob.flash{outline:3px solid var(--green); outline-offset:6px; border-radius:16px}
   .gohint{display:inline-block; margin-top:6px; color:var(--green); font-weight:800; text-decoration:underline; text-underline-offset:3px}
   .mp button.danger{background:#ffe9e9; color:#a11; border-color:#f3c9c9}
   .mp .due{margin-top:7px; font-size:12.5px; font-weight:800; padding:4px 10px; border-radius:999px; display:inline-block}
@@ -1950,6 +1954,33 @@ function renderGuide(q) {
       hint.textContent = "لو بتدوّر على حل مشكلة (اصفرار، تساقط ورق، حشرات) → مشاكل شائعة";
       c.appendChild(document.createElement("br"));
       c.appendChild(hint);
+      // ونحاول نلاقي المشكلة بنفس الكلمة في قسم المشاكل الشائعة
+      const qq = arSearchNorm(t);
+      const hits = qq ? [...document.querySelectorAll("#problems .prob")]
+        .filter((el) => arSearchNorm(el.textContent).includes(qq)).slice(0, 3) : [];
+      if (hits.length) {
+        const wrap = document.createElement("div");
+        wrap.className = "probhits";
+        const lab = document.createElement("div");
+        lab.className = "fineprint";
+        lab.style.marginTop = "10px";
+        lab.textContent = "لقيت مشاكل شائعة بنفس الكلمة:";
+        wrap.appendChild(lab);
+        hits.forEach((el) => {
+          const bt = document.createElement("button");
+          bt.type = "button";
+          bt.className = "probhit";
+          const h = el.querySelector("h4");
+          bt.textContent = h ? h.textContent : "مشكلة";
+          bt.addEventListener("click", () => {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.classList.add("flash");
+            setTimeout(() => el.classList.remove("flash"), 1800);
+          });
+          wrap.appendChild(bt);
+        });
+        c.appendChild(wrap);
+      }
     }
   }
 }

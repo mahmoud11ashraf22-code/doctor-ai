@@ -464,11 +464,11 @@
       <input type="file" id="file" accept="image/*" multiple hidden>
       <input type="file" id="cam" accept="image/*" capture="environment" hidden>
       <div class="thumbs" id="thumbs"></div>
-      <button class="btn" id="go" disabled>
+      <button type="button" class="btn" id="go" disabled>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="7"/></svg>
         حلّل الصور
       </button>
-      <button class="btn ghost" id="cambtn" style="margin-top:10px">📷 صوّر بالكاميرا</button>
+      <button type="button" class="btn ghost" id="cambtn" style="margin-top:10px">📷 صوّر بالكاميرا</button>
       <p class="fineprint">التحليل بياخد من 5 لـ 20 ثانية غالبًا · مفيش صور بتتخزن عندنا</p>
 
       <div class="searchbox">
@@ -554,7 +554,7 @@
           <div class="chips" id="chatChips"></div>
           <div class="chat-in">
             <input id="chatText" type="text" placeholder="اكتب سؤالك… مثال: أرويها كل قد إيه؟" aria-label="سؤال عن النبتة">
-            <button class="btn" id="chatSend" style="width:auto; margin:0; padding:12px 18px; font-size:15px">اسأل</button>
+            <button type="button" class="btn" id="chatSend" style="width:auto; margin:0; padding:12px 18px; font-size:15px">اسأل</button>
           </div>
           <p class="fineprint" style="text-align:start; margin-top:10px">المساعد بيجاوب من بيانات النبتة اللي فوق + معرفة عامة عن العناية. مش تشخيص طبي أو بيطري — لو في حالة تسمم كلّم متخصص.</p>
         </div>
@@ -567,7 +567,7 @@
         </div>
 
         <div class="actions">
-          <button class="btn ghost" id="again">🔄 صورة تانية</button>
+          <button type="button" class="btn ghost" id="again">🔄 صورة تانية</button>
           <a class="btn ghost" href="#about">إزاي بيشتغل؟</a>
         </div>
       </div>
@@ -811,11 +811,11 @@
         <li>Pl@ntNet API — التعرّف على الأنواع والحصة المجانية (500 تحليل/يوم): <a href="https://my.plantnet.org/">my.plantnet.org</a>. الاستخدام بيحتاج ذكر المصدر، وده مكتوب في نتيجة التحليل.</li>
         <li>صور الاختبار: صور المقالات الرسمية لكل نوع على ويكيبيديا (ويكيميديا كومنز)، برخص حرة (CC BY-SA / CC0 / ملكية عامة).</li>
         <li>صور الصفحة: ويكيميديا كومنز — AmiGueko, Hellacious2, 999real, Djibo Zanzot, Tangopaso (CC BY-SA 4.0 / CC0 / ملكية عامة).</li>
-        <li>جدول العناية (110 نوع): مكتوب يدويًا من معلومات بستنة عامة شائعة (احتياجات الري والضوء والتربة)، ومش منسوخ من مصدر واحد.</li>
-        <li>تصنيف السُمّية للحيوانات (آمن / سام / مش متأكد): مبني على قوايم ASPCA للنباتات السامة وغير السامة للقطط والكلاب — <a href="https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants" target="_blank" rel="noopener">aspca.org</a>. والحالات اللي مش متأكدين منها متعرضة كترشيح للي عنده حيوانات أو أطفال.</li>
+        <li>جدول العناية (<span class="js-total">111</span> نوع): مكتوب يدويًا من معلومات بستنة عامة شائعة (احتياجات الري والضوء والتربة)، ومش منسوخ من مصدر واحد.</li>
+        <li>تصنيف السُمّية للحيوانات (آمن / سام / مش متأكد): مبني على قوايم ASPCA للنباتات السامة وغير السامة للقطط والكلاب — <a href="https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants" target="_blank" rel="noopener">aspca.org</a>. والحالات اللي مش متأكدين منها <b>مش</b> بتتعرض كترشيح للي عنده حيوانات أو أطفال.</li>
       </ul>
 
-      <button class="printbtn" onclick="window.print()">🖨️ اطبع الصفحة</button>
+      <button type="button" class="printbtn" onclick="window.print()">🖨️ اطبع الصفحة</button>
     </div>
   </section>
 
@@ -859,8 +859,8 @@
     <video id="camVideo" playsinline muted autoplay></video>
     <div class="cam-hud" id="camHud">قرّب الكاميرا على النبتة… هصوّر لوحدي لما الصورة تبقى واضحة</div>
     <div class="cam-actions">
-      <button class="btn" id="camShot">التقط دلوقتي</button>
-      <button class="btn ghost" id="camClose">إلغاء</button>
+      <button type="button" class="btn" id="camShot">التقط دلوقتي</button>
+      <button type="button" class="btn ghost" id="camClose">إلغاء</button>
     </div>
   </div>
 </div>

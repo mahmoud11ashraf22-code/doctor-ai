@@ -16,7 +16,7 @@
 const SELFHOST_ZIP_B64 = "";
 // === SELFHOST ZIP END ===
 
-const VERSION = "10.17";
+const VERSION = "10.19";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -55,7 +55,7 @@ const PLANTS = {
     light: "ضوء غير مباشر متوسط لساطع", soil: "تربة عادية بتصريف كويس",
     temp: "18-29°م", tox: "سامة للحيوانات", diff: "سهل",
   },
-  "sansevieria trifasciata": {
+  "dracaena trifasciata": {
     ar: "نبات الأفعى (لسان الحماة)", life: [10, 15],
     water: "كل 2-4 أسابيع، وقلل جدًا في الشتا",
     light: "يتحمل الإضاءة الضعيفة لحد الشمس الساطعة",
@@ -305,13 +305,6 @@ const PLANTS = {
   "colocasia esculenta": { ar: "كولوكاسيا (أذن الفيل)", life: [5, 10], water: "تربة رطبة دايمًا، وممكن تعيش في مية", light: "ضوء ساطع غير مباشر", soil: "تربة غنية رطبة", temp: "18-29°م", tox: "سامة للحيوانات", diff: "متوسط" },
   "alocasia": { ar: "ألوكاسيا", life: [5, 10], water: "كل 5-7 أيام لما أول 3 سم تنشف", light: "ضوء ساطع غير مباشر", soil: "تربة خفيفة غنية بتصريف", temp: "18-28°م", tox: "سامة للحيوانات", diff: "متوسط" },
 
-  "dracaena trifasciata": {
-    ar: "نبات الأفعى (لسان الحماة)", life: [10, 15],
-    water: "كل 2-3 أسابيع لما التربة تنشف تمامًا",
-    light: "ضوء غير مباشر، وبتتحمل الظل",
-    soil: "تربة بتصريف ممتاز (رملية)",
-    temp: "15-30°م", tox: "سامة للحيوانات", diff: "سهل جدًا",
-  },
   "dracaena angolensis": {
     ar: "سانسيفيريا أسطوانية", life: [10, 15],
     water: "كل 2-3 أسابيع لما التربة تنشف تمامًا",
@@ -1195,7 +1188,7 @@ const LIGHT_LEVELS = {
   "tradescantia fluminensis": ["mid"],
   "dianthus caryophyllus": ["mid", "sun"],
   "gerbera jamesonii": ["mid", "sun"],
-  "monstera deliciosa": ["mid"], "epipremnum aureum": ["mid"], "sansevieria trifasciata": ["low","mid","sun"], "zamioculcas zamiifolia": ["low","mid"], "spathiphyllum wallisii": ["mid"], "chlorophytum comosum": ["mid"], "ficus lyrata": ["mid"], "ficus elastica": ["mid"], "dracaena marginata": ["mid"], "aloe vera": ["mid","sun"], "echeveria": ["sun"], "crassula ovata": ["mid","sun"], "opuntia": ["sun"], "saintpaulia ionantha": ["mid"], "calathea": ["mid"], "maranta leuconeura": ["mid"], "anthurium andraeanum": ["mid"], "aglaonema": ["low","mid"], "dieffenbachia": ["mid"], "nephrolepis exaltata": ["mid"], "hedera helix": ["mid"], "phalaenopsis": ["mid"], "chamaedorea elegans": ["mid"], "dypsis lutescens": ["mid"], "yucca": ["mid","sun"], "codiaeum variegatum": ["mid"], "pelargonium": ["sun"], "ocimum basilicum": ["sun"], "mentha": ["mid","sun"], "rosmarinus officinalis": ["sun"], "solanum lycopersicum": ["sun"], "rosa": ["sun"], "jasminum": ["mid","sun"], "bougainvillea": ["sun"], "hibiscus rosa-sinensis": ["sun"], "gardenia": ["mid"], "hydrangea": ["low","mid"], "begonia": ["mid"], "syngonium podophyllum": ["mid"], "schefflera arboricola": ["mid"], "pachira aquatica": ["mid"], "beaucarnea recurvata": ["mid","sun"], "aspidistra elatior": ["low","mid"], "peperomia obtusifolia": ["mid"], "pilea peperomioides": ["mid"], "tradescantia zebrina": ["mid"], "hoya carnosa": ["mid"], "schlumbergera": ["mid"], "euphorbia milii": ["sun"], "kalanchoe blossfeldiana": ["mid","sun"], "gasteria": ["mid"], "agave": ["sun"], "asparagus setaceus": ["mid"], "cycas revoluta": ["mid","sun"], "phoenix roebelenii": ["mid","sun"], "guzmania": ["mid"], "dionaea muscipula": ["sun"], "mimosa pudica": ["mid","sun"], "petroselinum crispum": ["sun"], "coriandrum sativum": ["mid","sun"], "allium schoenoprasum": ["sun"], "capsicum annuum": ["sun"], "ficus benjamina": ["mid"], "colocasia esculenta": ["mid"], "alocasia": ["mid"], "dracaena trifasciata": ["low","mid"], "dracaena angolensis": ["mid"], "dracaena fragrans": ["low","mid"], "philodendron hederaceum": ["mid"], "monstera adansonii": ["mid"], "epipremnum pinnatum": ["mid"], "fittonia albivenis": ["mid"], "hypoestes phyllostachya": ["mid"], "caladium bicolor": ["mid"], "catharanthus roseus": ["mid","sun"], "lavandula": ["sun"], "thymus vulgaris": ["sun"], "petunia": ["sun"], "zinnia": ["sun"], "portulaca grandiflora": ["sun"], "dracaena sanderiana": ["mid"], "cestrum nocturnum": ["mid","sun"], "duranta erecta": ["mid","sun"], "chrysanthemum": ["mid","sun"], "cyclamen": ["mid"], "zantedeschia": ["mid"], "strelitzia": ["sun"], "plectranthus scutellarioides": ["mid"], "tagetes": ["sun"], "impatiens walleriana": ["low","mid"], "nerium oleander": ["sun"], "jatropha integerrima": ["sun"], "haworthiopsis attenuata": ["mid","sun"], "sempervivum tectorum": ["sun"], "tillandsia": ["mid"], "euphorbia pulcherrima": ["mid"], "citrus limon": ["sun"], "olea europaea": ["sun"], "lantana camara": ["sun"], "cordyline fruticosa": ["mid","sun"], "scindapsus pictus": ["mid"], "oxalis triangularis": ["mid"], "araucaria heterophylla": ["mid"], "clivia miniata": ["mid"], "hippeastrum": ["mid"], "sedum morganianum": ["mid","sun"], "murraya paniculata": ["mid","sun"], "plumeria": ["sun"]
+  "monstera deliciosa": ["mid"], "epipremnum aureum": ["mid"], "dracaena trifasciata": ["low","mid","sun"], "zamioculcas zamiifolia": ["low","mid"], "spathiphyllum wallisii": ["mid"], "chlorophytum comosum": ["mid"], "ficus lyrata": ["mid"], "ficus elastica": ["mid"], "dracaena marginata": ["mid"], "aloe vera": ["mid","sun"], "echeveria": ["sun"], "crassula ovata": ["mid","sun"], "opuntia": ["sun"], "saintpaulia ionantha": ["mid"], "calathea": ["mid"], "maranta leuconeura": ["mid"], "anthurium andraeanum": ["mid"], "aglaonema": ["low","mid"], "dieffenbachia": ["mid"], "nephrolepis exaltata": ["mid"], "hedera helix": ["mid"], "phalaenopsis": ["mid"], "chamaedorea elegans": ["mid"], "dypsis lutescens": ["mid"], "yucca": ["mid","sun"], "codiaeum variegatum": ["mid"], "pelargonium": ["sun"], "ocimum basilicum": ["sun"], "mentha": ["mid","sun"], "rosmarinus officinalis": ["sun"], "solanum lycopersicum": ["sun"], "rosa": ["sun"], "jasminum": ["mid","sun"], "bougainvillea": ["sun"], "hibiscus rosa-sinensis": ["sun"], "gardenia": ["mid"], "hydrangea": ["low","mid"], "begonia": ["mid"], "syngonium podophyllum": ["mid"], "schefflera arboricola": ["mid"], "pachira aquatica": ["mid"], "beaucarnea recurvata": ["mid","sun"], "aspidistra elatior": ["low","mid"], "peperomia obtusifolia": ["mid"], "pilea peperomioides": ["mid"], "tradescantia zebrina": ["mid"], "hoya carnosa": ["mid"], "schlumbergera": ["mid"], "euphorbia milii": ["sun"], "kalanchoe blossfeldiana": ["mid","sun"], "gasteria": ["mid"], "agave": ["sun"], "asparagus setaceus": ["mid"], "cycas revoluta": ["mid","sun"], "phoenix roebelenii": ["mid","sun"], "guzmania": ["mid"], "dionaea muscipula": ["sun"], "mimosa pudica": ["mid","sun"], "petroselinum crispum": ["sun"], "coriandrum sativum": ["mid","sun"], "allium schoenoprasum": ["sun"], "capsicum annuum": ["sun"], "ficus benjamina": ["mid"], "colocasia esculenta": ["mid"], "alocasia": ["mid"], "dracaena angolensis": ["mid"], "dracaena fragrans": ["low","mid"], "philodendron hederaceum": ["mid"], "monstera adansonii": ["mid"], "epipremnum pinnatum": ["mid"], "fittonia albivenis": ["mid"], "hypoestes phyllostachya": ["mid"], "caladium bicolor": ["mid"], "catharanthus roseus": ["mid","sun"], "lavandula": ["sun"], "thymus vulgaris": ["sun"], "petunia": ["sun"], "zinnia": ["sun"], "portulaca grandiflora": ["sun"], "dracaena sanderiana": ["mid"], "cestrum nocturnum": ["mid","sun"], "duranta erecta": ["mid","sun"], "chrysanthemum": ["mid","sun"], "cyclamen": ["mid"], "zantedeschia": ["mid"], "strelitzia": ["sun"], "plectranthus scutellarioides": ["mid"], "tagetes": ["sun"], "impatiens walleriana": ["low","mid"], "nerium oleander": ["sun"], "jatropha integerrima": ["sun"], "haworthiopsis attenuata": ["mid","sun"], "sempervivum tectorum": ["sun"], "tillandsia": ["mid"], "euphorbia pulcherrima": ["mid"], "citrus limon": ["sun"], "olea europaea": ["sun"], "lantana camara": ["sun"], "cordyline fruticosa": ["mid","sun"], "scindapsus pictus": ["mid"], "oxalis triangularis": ["mid"], "araucaria heterophylla": ["mid"], "clivia miniata": ["mid"], "hippeastrum": ["mid"], "sedum morganianum": ["mid","sun"], "murraya paniculata": ["mid","sun"], "plumeria": ["sun"]
 };
 function lightLevelsOf(sci) {
   const k = String(sci || "").toLowerCase().trim();
@@ -1224,7 +1217,7 @@ const ALIASES = {
   "plumeria": ["frangipani", "plumeria"],
   "monstera deliciosa": ["monstera", "swiss cheese plant"],
   "epipremnum aureum": ["pothos", "devil's ivy", "money plant"],
-  "sansevieria trifasciata": ["snake plant", "mother in law tongue"],
+  "dracaena trifasciata": ["snake plant", "mother in law tongue", "sansevieria trifasciata", "لسان الحماة", "نبات الأفعى"],
   "zamioculcas zamiifolia": ["zz plant", "zanzibar gem"],
   "spathiphyllum wallisii": ["peace lily"],
   "chlorophytum comosum": ["spider plant"],
@@ -1287,7 +1280,7 @@ const ALIASES = {
   "ficus benjamina": ["weeping fig"],
   "colocasia esculenta": ["taro", "elephant ear"],
   "alocasia": ["alocasia", "elephant ear"],
-  "dracaena trifasciata": ["snake plant", "mother in law tongue"],
+  
   "dracaena angolensis": ["cylindrical snake plant", "sansevieria cylindrica"],
   "dracaena fragrans": ["corn plant", "dracaena fragrans"],
   "philodendron hederaceum": ["heartleaf philodendron", "philodendron"],

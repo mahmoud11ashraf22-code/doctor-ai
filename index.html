@@ -693,8 +693,14 @@
           <option value="any">عادي، عندي وقت</option>
         </select>
       </label>
-      <label>عندك أطفال أو حيوانات؟
+      <label>عندك حيوانات (قطط/كلاب)؟
         <select id="m-pets">
+          <option value="no" selected>لأ</option>
+          <option value="yes">أيوه</option>
+        </select>
+      </label>
+      <label>عندك أطفال صغيرين؟
+        <select id="m-kids">
           <option value="no" selected>لأ</option>
           <option value="yes">أيوه</option>
         </select>
@@ -1521,40 +1527,58 @@ $("icsbtn").addEventListener("click", () => {
 function matchPlants() {
   const box = $("m-res");
   if (!box) return;
-  const light = $("m-light").value, care = $("m-care").value, pets = $("m-pets").value;
+  const light = $("m-light").value, care = $("m-care").value;
+  const pets = $("m-pets") ? $("m-pets").value : "no";
+  const kids = $("m-kids") ? $("m-kids").value : "no";
+  const safeOnly = pets === "yes" || kids === "yes";
   const all = GUIDE || [];
   if (!all.length) {
     box.innerHTML = '<p class="fineprint">بنجيب الجدول… جرّب تاني بعد لحظة.</p>';
     loadGuide().then(() => setTimeout(matchPlants, 400));
     return;
   }
-  const pass = (x, usePets) => {
-    const L = x.light || "", D = x.diff || "", T = x.tox || "";
-    if (usePets && pets === "yes" && !/مش سامة|غير سامة/.test(T)) return false;
+  // الفلتر بيعتمد على تصنيف السُمّية (آمن / سام / مش متأكد) اللي جاي من السيرفر — مش على نص حر.
+  // «مش متأكد» مبيتعرضش أبدًا كترشيح لما يكون فيه حيوانات أو أطفال.
+  const pass = (x) => {
+    const L = x.light || "", D = x.diff || "";
+    if (safeOnly && x.pet !== "safe") return false;
     if (care === "easy" && D !== "سهل") return false;
     if (light === "low" && !/(ضعيف|يتحمل الإضاءة|متحمل)/.test(L)) return false;
     if (light === "sun" && !/شمس/.test(L)) return false;
     if (light === "mid" && !/(غير مباشر|متوسط|ساطع|يتحمل)/.test(L)) return false;
     return true;
   };
-  let ok = all.filter((x) => pass(x, true));
-  let relaxedPets = false;
-  if (!ok.length && pets === "yes") {
-    ok = all.filter((x) => pass(x, false));
-    relaxedPets = true;
-  }
+  let ok = all.filter(pass);
   box.innerHTML = "";
   if (!ok.length) {
-    box.innerHTML = '<p class="fineprint">مفيش نوع مطابق للظروف دي في الجدول — جرّب تسمح بإضاءة أقوى أو بنوع مش سهل.</p>';
+    const who = pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال");
+    const msg = document.createElement("p");
+    msg.className = "fineprint";
+    msg.style.textAlign = "start";
+    msg.textContent = safeOnly
+      ? "مفيش نوع في الجدول حالته متأكدة إنه آمن مع " + who + " بالمواصفات دي. جرّب تخفّف شرط الإضاءة أو الصعوبة، أو شوف النباتات الآمنة كلها من غير باقي الشروط."
+      : "مفيش نوع مطابق للظروف دي في الجدول — جرّب تسمح بإضاءة أقوى أو بنوع مش سهل.";
+    box.appendChild(msg);
+    if (safeOnly) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn";
+      b.style.cssText = "width:auto; margin-top:10px; padding:10px 18px; font-size:14px";
+      b.textContent = "شوف النباتات الآمنة كلها";
+      b.addEventListener("click", () => {
+        $("m-light").value = "any";
+        $("m-care").value = "any";
+        matchPlants();
+      });
+      box.appendChild(b);
+    }
     return;
   }
   const head = document.createElement("p");
   head.className = "fineprint";
   head.style.textAlign = "start";
   head.style.margin = "0";
-  head.textContent = relaxedPets
-    ? "مفيش نوع في الجدول آمن مع الحيوانات بيجمع الشروط دي. دي أقرب نباتات لظروفك، بس ابعدها عن متناول الأطفال والحيوانات (شوف سطر السُمّية):"
-    : "لقيت " + ok.length + " نوع مناسب — أول 6:";
+  head.textContent = "لقيت " + ok.length + " نوع مناسب" + (safeOnly ? " (كلهم حالتهم متأكدة إنهم آمنين مع " + (pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال")) + ")" : "") + " — أول 6:";
   box.appendChild(head);
   ok.slice(0, 6).forEach((x) => {
     const c = document.createElement("div");
@@ -1565,7 +1589,8 @@ function matchPlants() {
     const wd = waterDays(x.water);
     const l1 = document.createElement("span"); l1.textContent = "💧 " + (wd === 1 ? "كل يوم" : (wd === 7 ? "كل أسبوع" : "كل " + wd + " يوم"));
     const l2 = document.createElement("span"); l2.textContent = "☀️ " + (x.light || "—");
-    const l3 = document.createElement("span"); l3.textContent = "⚠️ " + (x.tox || "—");
+    const l3 = document.createElement("span");
+    l3.textContent = (x.pet === "safe" ? "✅ " : (x.pet === "toxic" ? "⚠️ " : "❔ ")) + (x.tox || "—");
     why.append(l1, l2, l3);
     const btn = document.createElement("button");
     btn.type = "button"; btn.textContent = "اعرض العناية";

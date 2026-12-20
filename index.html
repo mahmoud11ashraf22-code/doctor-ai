@@ -1635,7 +1635,8 @@ function matchPlants() {
   head.style.margin = "0";
   head.textContent = "لقيت " + ok.length + " نوع مناسب" + (safeOnly ? " (كلهم حالتهم متأكدة إنهم آمنين مع " + (pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال")) + ")" : "") + " — أول 6:";
   box.appendChild(head);
-  ok.slice(0, 6).forEach((x) => {
+  const drawCards = (list) => {
+  list.forEach((x) => {
     const c = document.createElement("div");
     c.className = "mcard";
     const b = document.createElement("b"); b.textContent = x.name_ar || x.scientific;
@@ -1657,6 +1658,21 @@ function matchPlants() {
     c.append(b, sc, why, btn);
     box.appendChild(c);
   });
+  };
+  drawCards(ok.slice(0, 6));
+  if (ok.length > 6) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "btn ghost";
+    more.style.cssText = "width:auto; margin-top:10px; padding:10px 18px; font-size:14px";
+    more.textContent = "اعرض الـ" + (ok.length - 6) + " الباقيين";
+    more.addEventListener("click", () => {
+      more.remove();
+      drawCards(ok.slice(6));
+      head.textContent = "كل النتايج: " + ok.length + " نوع" + (safeOnly ? " (كلهم حالتهم متأكدة إنهم آمنين مع " + (pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال")) + ")" : "") + ":";
+    });
+    box.appendChild(more);
+  }
 }
 const mgo = $("m-go");
 if (mgo) mgo.addEventListener("click", matchPlants);

@@ -356,6 +356,11 @@
   .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
   .skip{position:absolute; inset-inline-start:12px; top:-60px; z-index:99; background:#12634a; color:#fff; font-weight:800; font-size:14px; padding:10px 16px; border-radius:0 0 12px 12px; text-decoration:none; transition:top .15s}
   .skip:focus{top:0}
+  .duebar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between; margin:14px 0 0;
+          background:#fff4e8; border:1px solid #f3d7b8; color:#8a4b00; border-radius:16px; padding:11px 14px; font-weight:800; font-size:14px}
+  .duebar a{color:#8a4b00; text-decoration:underline; text-underline-offset:3px}
+  .duebar button{border:0; background:transparent; color:#8a4b00; font:inherit; font-weight:900; font-size:18px; line-height:1; cursor:pointer; padding:0 4px}
+  .mp .last{display:block; margin-top:6px; font-size:11.5px; color:var(--muted); font-weight:700}
   .mp-actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px}
   .mp-ics{border:1px solid var(--line); background:#fff; color:var(--deep); border-radius:999px; padding:10px 16px; font:inherit; font-weight:900; font-size:13.5px; cursor:pointer}
   .mp-ics:hover{border-color:var(--green); background:#f7fdf9}
@@ -383,6 +388,11 @@
     </nav>
   </div>
 </header>
+
+<div class="wrap"><div class="duebar" id="duebar" style="display:none">
+  <span id="duetext">عندك نبات محتاج ري</span>
+  <span><a href="#myplants">افتح نباتاتي</a> <button type="button" id="duedismiss" aria-label="إخفاء التنبيه">×</button></span>
+</div></div>
 
 <main id="top">
   <section class="hero">
@@ -1296,7 +1306,10 @@ function renderPlants() {
     const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "مسح";
     b2.addEventListener("click", () => { const l = readPlants(); l.splice(i, 1); writePlants(l); });
     acts.append(b1, b2);
-    body.append(nm, sc, dd, acts);
+    const lw = document.createElement("span");
+    lw.className = "last";
+    lw.textContent = pl.last ? ("آخر سقي: " + new Date(pl.last).toLocaleDateString("ar-EG", { day: "numeric", month: "long" })) : "لسه مفيش سقي مسجّل";
+    body.append(nm, sc, dd, lw, acts);
     card.appendChild(body);
     grid.appendChild(card);
   });
@@ -1305,7 +1318,26 @@ function renderPlants() {
     if (due) { badge.textContent = due; badge.style.display = "inline-block"; }
     else badge.style.display = "none";
   }
+  const bar = $("duebar");
+  if (bar) {
+    const today = new Date().toDateString();
+    const hidden = localStorage.getItem(DUE_KEY) === today;
+    if (due > 0 && !hidden) {
+      $("duetext").textContent = due === 1
+        ? "عندك نبتة واحدة محتاجة ري النهاردة 💧"
+        : "عندك " + due + " نباتات محتاجين ري النهاردة 💧";
+      bar.style.display = "flex";
+    } else {
+      bar.style.display = "none";
+    }
+  }
 }
+const DUE_KEY = "doctorai_duebar_v1";
+const dueDismiss = $("duedismiss");
+if (dueDismiss) dueDismiss.addEventListener("click", () => {
+  try { localStorage.setItem(DUE_KEY, new Date().toDateString()); } catch (_) {}
+  $("duebar").style.display = "none";
+});
 // تصدير مواعيد الري لملف تقويم (.ics) — يشتغل في جوجل كالندر وآبل كالندر
 function icsDay(ms) {
   const d = new Date(ms), p = (n) => String(n).padStart(2, "0");

@@ -16,7 +16,7 @@
 const SELFHOST_ZIP_B64 = "";
 // === SELFHOST ZIP END ===
 
-const VERSION = "10.20";
+const VERSION = "10.21";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -1372,7 +1372,9 @@ function tableAsk(entry, question, facts) {
   const has = (words) => words.some((w) => q.includes(arNorm(w)));
 
   // سؤال عن الزراعة في المية — إجابة ثابتة وصح، مش رأي موديل
-  const watering = has(["أسقي", "اسقي", "سقي", "ري ", "الري"]);
+  const WATER_WORDS = ["أسقي", "اسقي", "سقي", "سقاية", "أسقيها", "اسقيها", "تسقي", "تسقى", "أسقيه",
+    "ري ", "الري", "أروي", "اروي", "روي", "أرويها", "ارويها", "بروي", "تروي", "ترويها", "أراوي", "اراوي"];
+  const watering = has(WATER_WORDS);
   const waterCulture = has(["بدل التربة", "من غير تربة", "بدون تربة", "في المية", "في المياه", "في الماء", "مائي", "برطمان", "مائية"])
     || (!watering && has(["مية", "مياه", "ماء"]));
   if (waterCulture) {
@@ -1381,7 +1383,7 @@ function tableAsk(entry, question, facts) {
   }
   if (!entry) return null;
 
-  if (has(["أسقي", "اسقي", "سقي", "ري ", "الري", "مية", "مياه", "ماء"]) && entry.water)
+  if (has(WATER_WORDS.concat(["مية", "مياه", "ماء"])) && entry.water)
     return "الري بتاع " + name + ": " + entry.water + ". لو التربة لسه مبلولة استنى يومين، والري الزيادة أخطر من القلة.";
   if (has(["ضوء", "شمس", "إضاءة", "اضاءة", "مكان", "أحطه فين", "احطه فين", "أحطها فين", "احطها فين", "أحطها", "احطها", "مكانها", "أحطها فين"]) && entry.light)
     return name + " بيحب: " + entry.light + ". لو الورق بقى باهت أو السيقان طالت زيادة، ده غالبًا قلة ضوء.";

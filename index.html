@@ -600,6 +600,13 @@
   <section id="guide" class="wrap" style="padding-top:34px">
     <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">دليل النباتات</h2>
     <p style="color:var(--muted); margin:0 0 14px; font-size:14.5px">كل الأنواع اللي الموقع بيعرفها بعنايتها الكاملة — من غير صورة ومن غير استهلاك حصة. اضغط على أي نوع تشوف العناية.</p>
+    <div class="symchips" id="gfilters" style="margin:0 0 12px">
+      <button type="button" class="symchip on" data-f="all">الكل</button>
+      <button type="button" class="symchip" data-f="petsafe">🐾 آمن للحيوانات</button>
+      <button type="button" class="symchip" data-f="kidsafe">👶 آمن للأطفال</button>
+      <button type="button" class="symchip" data-f="easy">سهل العناية</button>
+      <button type="button" class="symchip" data-f="lowlight">يتحمل الضوء الضعيف</button>
+    </div>
     <input id="gq" type="search" placeholder="فلتر بالاسم… (عربي أو إنجليزي)" autocomplete="off" style="width:100%; max-width:420px; font-family:inherit; font-size:15px; padding:11px 14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; color:var(--deep); margin-bottom:14px">
     <div class="guidegrid" id="ggrid"></div>
     <p class="fineprint" id="gcount" style="text-align:start; margin-top:10px"></p>
@@ -1643,6 +1650,7 @@ renderPlants();
 // دليل النباتات: بنجيب كل الأنواع مرة واحدة من /species (من غير موديل) ونفلتر محليًا.
 // بنحفظ نسخة في المتصفح، فالدليل والماتشر بيفتحوا فورًا حتى لو السيرفر مشغول أو الشبكة وقعت.
 var GUIDE = null;
+var guideFilter = "all";
 const GUIDE_CACHE_KEY = "docai_guide_v1";
 const GUIDE_CACHE_DAYS = 7;
 function guideFromCache() {
@@ -1705,9 +1713,13 @@ function renderGuide(q) {
   const grid = $("ggrid");
   if (!grid || !GUIDE) return;
   const t = String(q || "").trim().toLowerCase();
-  const rows = t
+  let rows = t
     ? GUIDE.filter((x) => (x.name_ar || "").toLowerCase().includes(t) || (x.scientific || "").includes(t) || (x.name_en || "").includes(t))
     : GUIDE;
+  if (guideFilter === "petsafe") rows = rows.filter((x) => x.pet === "safe");
+  else if (guideFilter === "kidsafe") rows = rows.filter((x) => x.kid === "ok");
+  else if (guideFilter === "easy") rows = rows.filter((x) => x.diff === "سهل");
+  else if (guideFilter === "lowlight") rows = rows.filter((x) => /(ضعيف|يتحمل|متحمل)/.test(x.light || ""));
   grid.innerHTML = "";
   rows.slice(0, 200).forEach((x) => {
     const wrap = document.createElement("div");
@@ -1751,7 +1763,7 @@ function renderGuide(q) {
     grid.appendChild(wrap);
   });
   const c = $("gcount");
-  if (c) c.textContent = rows.length ? "الظاهر: " + rows.length + " نوع من " + GUIDE.length : "مفيش نوع بالاسم ده.";
+  if (c) c.textContent = rows.length ? "الظاهر: " + rows.length + " نوع من " + GUIDE.length : (t || guideFilter !== "all" ? "مفيش نوع مطابق للفلتر ده." : "مفيش نوع.");
 }
 
 function currentSpeciesLink(sci) {
@@ -1998,6 +2010,19 @@ $("spq").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.prevent
   });
   box.appendChild(clear);
   box.addEventListener("click", () => { clear.style.display = picked.size ? "" : "none"; });
+})();
+
+// فلتر سريع في دليل النباتات (آمن للحيوانات / آمن للأطفال / سهل / يتحمل الضوء الضعيف)
+(function initGuideFilters() {
+  const box = $("gfilters");
+  if (!box) return;
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest(".symchip");
+    if (!b) return;
+    guideFilter = b.dataset.f || "all";
+    [...box.querySelectorAll(".symchip")].forEach((x) => x.classList.toggle("on", x === b));
+    renderGuide(($("gq") || {}).value || "");
+  });
 })();
 </script>
 </body>

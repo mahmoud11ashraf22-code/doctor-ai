@@ -1581,9 +1581,16 @@ function matchPlants() {
     if (pets === "yes" && x.pet !== "safe") return false;
     if (kids === "yes" && x.kid !== "ok") return false;
     if (care === "easy" && D !== "سهل") return false;
-    if (light === "low" && !/(ضعيف|يتحمل الإضاءة|متحمل)/.test(L)) return false;
-    if (light === "sun" && !/شمس/.test(L)) return false;
-    if (light === "mid" && !/(غير مباشر|متوسط|ساطع|يتحمل)/.test(L)) return false;
+    const lv = Array.isArray(x.light_levels) ? x.light_levels : null;
+    if (light === "low") {
+      if (lv ? !lv.includes("low") : !/(ضعيف|يتحمل الإضاءة|متحمل)/.test(L)) return false;
+    }
+    if (light === "sun") {
+      if (lv ? !lv.includes("sun") : !/شمس/.test(L)) return false;
+    }
+    if (light === "mid") {
+      if (lv ? !lv.includes("mid") : !/(غير مباشر|متوسط|ساطع|يتحمل)/.test(L)) return false;
+    }
     return true;
   };
   let ok = all.filter(pass);
@@ -1651,7 +1658,7 @@ renderPlants();
 // بنحفظ نسخة في المتصفح، فالدليل والماتشر بيفتحوا فورًا حتى لو السيرفر مشغول أو الشبكة وقعت.
 var GUIDE = null;
 var guideFilter = "all";
-const GUIDE_CACHE_KEY = "docai_guide_v1";
+const GUIDE_CACHE_KEY = "docai_guide_v2";
 const GUIDE_CACHE_DAYS = 7;
 function guideFromCache() {
   try {
@@ -1719,7 +1726,7 @@ function renderGuide(q) {
   if (guideFilter === "petsafe") rows = rows.filter((x) => x.pet === "safe");
   else if (guideFilter === "kidsafe") rows = rows.filter((x) => x.kid === "ok");
   else if (guideFilter === "easy") rows = rows.filter((x) => x.diff === "سهل");
-  else if (guideFilter === "lowlight") rows = rows.filter((x) => /(ضعيف|يتحمل|متحمل)/.test(x.light || ""));
+  else if (guideFilter === "lowlight") rows = rows.filter((x) => Array.isArray(x.light_levels) ? x.light_levels.includes("low") : /(ضعيف|يتحمل|متحمل)/.test(x.light || ""));
   grid.innerHTML = "";
   rows.slice(0, 200).forEach((x) => {
     const wrap = document.createElement("div");

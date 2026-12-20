@@ -16,7 +16,7 @@
 const SELFHOST_ZIP_B64 = "";
 // === SELFHOST ZIP END ===
 
-const VERSION = "10.7";
+const VERSION = "10.14";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -1168,6 +1168,16 @@ function petClass(sci) {
   return "unknown";
 }
 
+// مستويات الإضاءة لكل نوع: low (يتحمل الضوء الضعيف) / mid (ضوء غير مباشر) / sun (يتحمل شمس مباشرة).
+// حقل صريح لكل نوع بدل تحليل نص حر، عشان فلتر الإضاءة في الماتشر والدليل يبقى دقيق.
+const LIGHT_LEVELS = {
+  "monstera deliciosa": ["mid"], "epipremnum aureum": ["mid"], "sansevieria trifasciata": ["low","mid","sun"], "zamioculcas zamiifolia": ["low","mid"], "spathiphyllum wallisii": ["mid"], "chlorophytum comosum": ["mid"], "ficus lyrata": ["mid"], "ficus elastica": ["mid"], "dracaena marginata": ["mid"], "aloe vera": ["mid","sun"], "echeveria": ["sun"], "crassula ovata": ["mid","sun"], "opuntia": ["sun"], "saintpaulia ionantha": ["mid"], "calathea": ["mid"], "maranta leuconeura": ["mid"], "anthurium andraeanum": ["mid"], "aglaonema": ["low","mid"], "dieffenbachia": ["mid"], "nephrolepis exaltata": ["mid"], "hedera helix": ["mid"], "phalaenopsis": ["mid"], "chamaedorea elegans": ["mid"], "dypsis lutescens": ["mid"], "yucca": ["mid","sun"], "codiaeum variegatum": ["mid"], "pelargonium": ["sun"], "ocimum basilicum": ["sun"], "mentha": ["mid","sun"], "rosmarinus officinalis": ["sun"], "solanum lycopersicum": ["sun"], "rosa": ["sun"], "jasminum": ["mid","sun"], "bougainvillea": ["sun"], "hibiscus rosa-sinensis": ["sun"], "gardenia": ["mid"], "hydrangea": ["low","mid"], "begonia": ["mid"], "syngonium podophyllum": ["mid"], "schefflera arboricola": ["mid"], "pachira aquatica": ["mid"], "beaucarnea recurvata": ["mid","sun"], "aspidistra elatior": ["low","mid"], "peperomia obtusifolia": ["mid"], "pilea peperomioides": ["mid"], "tradescantia zebrina": ["mid"], "hoya carnosa": ["mid"], "schlumbergera": ["mid"], "euphorbia milii": ["sun"], "kalanchoe blossfeldiana": ["mid","sun"], "gasteria": ["mid"], "agave": ["sun"], "asparagus setaceus": ["mid"], "cycas revoluta": ["mid","sun"], "phoenix roebelenii": ["mid","sun"], "guzmania": ["mid"], "dionaea muscipula": ["sun"], "mimosa pudica": ["mid","sun"], "petroselinum crispum": ["sun"], "coriandrum sativum": ["mid","sun"], "allium schoenoprasum": ["sun"], "capsicum annuum": ["sun"], "ficus benjamina": ["mid"], "colocasia esculenta": ["mid"], "alocasia": ["mid"], "dracaena trifasciata": ["low","mid"], "dracaena angolensis": ["mid"], "dracaena fragrans": ["low","mid"], "philodendron hederaceum": ["mid"], "monstera adansonii": ["mid"], "epipremnum pinnatum": ["mid"], "fittonia albivenis": ["mid"], "hypoestes phyllostachya": ["mid"], "caladium bicolor": ["mid"], "catharanthus roseus": ["mid","sun"], "lavandula": ["sun"], "thymus vulgaris": ["sun"], "petunia": ["sun"], "zinnia": ["sun"], "portulaca grandiflora": ["sun"], "dracaena sanderiana": ["mid"], "cestrum nocturnum": ["mid","sun"], "duranta erecta": ["mid","sun"], "chrysanthemum": ["mid","sun"], "cyclamen": ["mid"], "zantedeschia": ["mid"], "strelitzia": ["sun"], "plectranthus scutellarioides": ["mid"], "tagetes": ["sun"], "impatiens walleriana": ["low","mid"], "nerium oleander": ["sun"], "jatropha integerrima": ["sun"], "haworthiopsis attenuata": ["mid","sun"], "sempervivum tectorum": ["sun"], "tillandsia": ["mid"], "euphorbia pulcherrima": ["mid"], "citrus limon": ["sun"], "olea europaea": ["sun"], "lantana camara": ["sun"], "cordyline fruticosa": ["mid","sun"], "scindapsus pictus": ["mid"], "oxalis triangularis": ["mid"], "araucaria heterophylla": ["mid"], "clivia miniata": ["mid"], "hippeastrum": ["mid"], "sedum morganianum": ["mid","sun"], "murraya paniculata": ["mid","sun"], "plumeria": ["sun"]
+};
+function lightLevelsOf(sci) {
+  const k = String(sci || "").toLowerCase().trim();
+  return LIGHT_LEVELS[k] || null;
+}
+
 const ALIASES = {
   "haworthiopsis attenuata": ["haworthia", "zebra plant"],
   "sempervivum tectorum": ["sempervivum", "hens and chicks"],
@@ -1314,6 +1324,7 @@ function handleSpecies(url) {
     tox: r.tox,
     pet: petClass(r.sci),
     kid: kidClass(r.sci),
+    light_levels: lightLevelsOf(r.sci),
     diff: r.diff,
   }));
   return json({ count: rows.length, total: all.length, results: rows });

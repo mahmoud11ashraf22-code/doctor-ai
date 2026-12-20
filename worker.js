@@ -13,12 +13,10 @@
 // وكمان كاش للنوع 7 أيام، فالنوع الواحد بيرجّع نفس الأرقام والعناية.
 
 // === SELFHOST ZIP START ===
-// النسخة الجاهزة للتشغيل الذاتي (selfhost.zip) بتتحقن وقت النشر في نسخة الوركر الشغّالة.
-// النسخة اللي في المستودع دي مصدر مفتوح، فالمتغيّر فاضي والمسار /selfhost.zip بيرجّع رسالة.
 const SELFHOST_ZIP_B64 = "";
 // === SELFHOST ZIP END ===
 
-const VERSION = "9.2";
+const VERSION = "10.2";
 
 const CF_VISION_MODELS = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -199,7 +197,7 @@ const PLANTS = {
     water: "كل 2-3 أسابيع لما التربة تنشف",
     light: "شمس مباشرة أو ضوء ساطع جدًا",
     soil: "تربة رملية بتصريف سريع", temp: "15-30°م",
-    tox: "سامة للحيوانات والأطفال", diff: "سهل",
+    tox: "مش متأكد", diff: "سهل",
   },
   "codiaeum variegatum": {
     ar: "كروتون", life: [5, 10],
@@ -253,7 +251,7 @@ const PLANTS = {
     ar: "بوغانفيليا (جهنمية)", life: [15, 20],
     water: "كل 5-7 أيام، وقلل شوية عشان تزهر",
     light: "شمس مباشرة 6 ساعات+", soil: "تربة بتصريف كويس",
-    temp: "18-35°م", tox: "آمنة", diff: "متوسط",
+    temp: "18-35°م", tox: "مش متأكد", diff: "متوسط",
   },
   "hibiscus rosa-sinensis": {
     ar: "هيبيسكوس (خطمي)", life: [10, 15],
@@ -282,7 +280,7 @@ const PLANTS = {
   "syngonium podophyllum": { ar: "سنجونيوم", life: [5, 10], water: "كل أسبوع لما سطح التربة ينشف", light: "ضوء غير مباشر متوسط لساطع", soil: "تربة بتصريف كويس", temp: "18-27°م", tox: "سامة للحيوانات والأطفال", diff: "سهل" },
   "schefflera arboricola": { ar: "شفليرا", life: [10, 15], water: "كل 7-10 أيام لما أول 3 سم تنشف", light: "ضوء ساطع غير مباشر", soil: "تربة بتصريف كويس", temp: "16-27°م", tox: "سامة للحيوانات والأطفال", diff: "سهل" },
   "pachira aquatica": { ar: "باكيرا (مال باريس)", life: [5, 10], water: "كل 1-2 أسبوع لما التربة تنشف شوية", light: "ضوء ساطع غير مباشر", soil: "تربة بتصريف ممتاز", temp: "18-28°م", tox: "آمنة", diff: "متوسط" },
-  "beaucarnea recurvata": { ar: "قدم الفيل", life: [20, 30], water: "كل 3-4 أسابيع، وقلل جدًا في الشتا", light: "شمس مباشرة أو ضوء ساطع جدًا", soil: "تربة رملية بتصريف سريع", temp: "15-30°م", tox: "سامة للحيوانات", diff: "سهل" },
+  "beaucarnea recurvata": { ar: "قدم الفيل", life: [20, 30], water: "كل 3-4 أسابيع، وقلل جدًا في الشتا", light: "شمس مباشرة أو ضوء ساطع جدًا", soil: "تربة رملية بتصريف سريع", temp: "15-30°م", tox: "آمنة", diff: "سهل" },
   "aspidistra elatior": { ar: "نبات الحديد (أسبيديسترا)", life: [10, 15], water: "كل 2-3 أسابيع", light: "يتحمل الضوء الضعيف لحد المتوسط", soil: "تربة عادية بتصريف", temp: "10-25°م", tox: "آمنة", diff: "سهل" },
   "peperomia obtusifolia": { ar: "بيبروميا", life: [2, 5], water: "كل 1-2 أسبوع لما التربة تنشف", light: "ضوء غير مباشر متوسط", soil: "تربة خفيفة بتصريف", temp: "18-26°م", tox: "آمنة", diff: "سهل" },
   "pilea peperomioides": { ar: "بايلا (نبات العملة)", life: [5, 10], water: "كل أسبوع لما أول 3 سم تنشف", light: "ضوء ساطع غير مباشر", soil: "تربة خفيفة بتصريف", temp: "18-26°م", tox: "آمنة", diff: "سهل" },
@@ -298,10 +296,10 @@ const PLANTS = {
   "phoenix roebelenii": { ar: "نخيل روبيليني", life: [20, 30], water: "كل 5-7 أيام", light: "ضوء ساطع لأشعة شمس", soil: "تربة بتصريف كويس", temp: "18-30°م", tox: "آمنة", diff: "متوسط" },
   "guzmania": { ar: "جوزمانيا", life: [2, 5], water: "حط مية في قلب الورق كل أسبوع وبدّل المية", light: "ضوء ساطع غير مباشر", soil: "لحاء/خليط خفيف مش تربة", temp: "18-27°م", tox: "آمنة", diff: "متوسط" },
   "dionaea muscipula": { ar: "فينوس صائدة الحشرات", life: [1, 2], water: "دايمًا مبلولة بمية مقطّرة أو مطر", light: "شمس 4-6 ساعات", soil: "خليط خالي من السماد (بيتموس + بيرلايت)", temp: "15-30°م", tox: "آمنة", diff: "صعب" },
-  "mimosa pudica": { ar: "نبات المستحية", life: [1, 2], water: "كل 2-3 أيام", light: "ضوء ساطع لأشعة شمس", soil: "تربة خفيفة بتصريف", temp: "18-28°م", tox: "آمنة", diff: "متوسط" },
-  "petroselinum crispum": { ar: "بقدونس", life: [1, 2], water: "كل يوم-يومين، والتربة رطبة", light: "شمس 5-6 ساعات", soil: "تربة غنية خفيفة", temp: "15-25°م", tox: "آمنة", diff: "متوسط" },
-  "coriandrum sativum": { ar: "كزبرة", life: [1, 1], water: "كل يوم-يومين", light: "شمس لأشعة", soil: "تربة خفيفة غنية", temp: "15-25°م", tox: "آمنة", diff: "سهل" },
-  "allium schoenoprasum": { ar: "ثوم معمر (شيفز)", life: [2, 5], water: "كل 2-3 أيام", light: "شمس 5 ساعات", soil: "تربة غنية بتصريف", temp: "15-25°م", tox: "آمنة", diff: "سهل" },
+  "mimosa pudica": { ar: "نبات المستحية", life: [1, 2], water: "كل 2-3 أيام", light: "ضوء ساطع لأشعة شمس", soil: "تربة خفيفة بتصريف", temp: "18-28°م", tox: "مش متأكد", diff: "متوسط" },
+  "petroselinum crispum": { ar: "بقدونس", life: [1, 2], water: "كل يوم-يومين، والتربة رطبة", light: "شمس 5-6 ساعات", soil: "تربة غنية خفيفة", temp: "15-25°م", tox: "مش متأكد", diff: "متوسط" },
+  "coriandrum sativum": { ar: "كزبرة", life: [1, 1], water: "كل يوم-يومين", light: "شمس لأشعة", soil: "تربة خفيفة غنية", temp: "15-25°م", tox: "مش متأكد", diff: "سهل" },
+  "allium schoenoprasum": { ar: "ثوم معمر (شيفز)", life: [2, 5], water: "كل 2-3 أيام", light: "شمس 5 ساعات", soil: "تربة غنية بتصريف", temp: "15-25°م", tox: "سامة للحيوانات (زي البصل والثوم)", diff: "سهل" },
   "capsicum annuum": { ar: "فلفل حار", life: [1, 2], water: "كل 2-3 أيام بانتظام", light: "شمس 6 ساعات", soil: "تربة غنية بتصريف", temp: "20-30°م", tox: "آمنة", diff: "متوسط" },
   "ficus benjamina": { ar: "فيكس بنجامينا", life: [10, 15], water: "كل 7-10 أيام لما أول 3 سم تنشف", light: "ضوء ساطع غير مباشر", soil: "تربة بتصريف كويس", temp: "16-27°م", tox: "سامة للحيوانات والأطفال", diff: "متوسط" },
   "colocasia esculenta": { ar: "كولوكاسيا (أذن الفيل)", life: [5, 10], water: "تربة رطبة دايمًا، وممكن تعيش في مية", light: "ضوء ساطع غير مباشر", soil: "تربة غنية رطبة", temp: "18-29°م", tox: "سامة للحيوانات والأطفال", diff: "متوسط" },
@@ -354,14 +352,14 @@ const PLANTS = {
     water: "كل 3-5 أيام — بتحب الرطوبة ومتسيبش التربة تنشف خالص",
     light: "ضوء غير مباشر متوسط، بعيد عن الشمس",
     soil: "تربة غنية بتحتفظ بالرطوبة",
-    temp: "18-26°م", tox: "غير سامة نسبيًا", diff: "متوسط",
+    temp: "18-26°م", tox: "آمنة", diff: "متوسط",
   },
   "hypoestes phyllostachya": {
     ar: "هيبويستس (نبات النمش)", life: [1, 2],
     water: "كل 2-3 أيام، ومتسيبش التربة تنشف",
     light: "ضوء غير مباشر ساطع",
     soil: "تربة خفيفة غنية",
-    temp: "18-26°م", tox: "غير سامة للحيوانات", diff: "متوسط",
+    temp: "18-26°م", tox: "آمنة", diff: "متوسط",
   },
   "caladium bicolor": {
     ar: "كالاديوم", life: [1, 2],
@@ -382,35 +380,35 @@ const PLANTS = {
     water: "كل 1-2 أسبوع لما التربة تنشف تمامًا — بيكره الري الزيادة",
     light: "شمس مباشرة 5-6 ساعات",
     soil: "تربة رملية بتصريف ممتاز",
-    temp: "10-28°م", tox: "غير سامة بكميات صغيرة", diff: "متوسط",
+    temp: "10-28°م", tox: "سامة للحيوانات بكميات", diff: "متوسط",
   },
   "thymus vulgaris": {
     ar: "زعتر", life: [2, 4],
     water: "كل 5-7 أيام لما التربة تنشف",
     light: "شمس مباشرة",
     soil: "تربة رملية بتصريف ممتاز",
-    temp: "10-28°م", tox: "آمن للأكل", diff: "سهل",
+    temp: "10-28°م", tox: "آمنة", diff: "سهل",
   },
   "petunia": {
     ar: "بتونيا", life: [1, 1],
     water: "كل يوم أو يومين في الحر",
     light: "شمس مباشرة",
     soil: "تربة غنية بتصريف كويس",
-    temp: "15-28°م", tox: "سامة للحيوانات", diff: "متوسط",
+    temp: "15-28°م", tox: "آمنة", diff: "متوسط",
   },
   "zinnia": {
     ar: "زينيا", life: [1, 1],
     water: "كل 2-3 أيام",
     light: "شمس مباشرة",
     soil: "تربة غنية بتصريف كويس",
-    temp: "18-30°م", tox: "غير سامة", diff: "سهل",
+    temp: "18-30°م", tox: "آمنة", diff: "سهل",
   },
   "portulaca grandiflora": {
     ar: "بورتولاكا (ورد الصباح)", life: [1, 1],
     water: "كل 3-5 أيام — بتتحمل العطش",
     light: "شمس مباشرة",
     soil: "تربة رملية بتصريف ممتاز",
-    temp: "20-35°م", tox: "غير سامة", diff: "سهل",
+    temp: "20-35°م", tox: "آمنة", diff: "سهل",
   },
 
   "dracaena sanderiana": {
@@ -439,7 +437,7 @@ const PLANTS = {
     water: "كل 2-3 أيام",
     light: "شمس صباحية أو ضوء ساطع",
     soil: "تربة خفيفة بتصريف كويس",
-    temp: "15-25°م", tox: "سامة للقطط والكلاب", diff: "متوسط",
+    temp: "15-25°م", tox: "سامة للحيوانات", diff: "متوسط",
   },
   "cyclamen": {
     ar: "سيكلامن", life: [2, 5],
@@ -460,7 +458,7 @@ const PLANTS = {
     water: "كل 1-2 أسبوع لما التربة تنشف",
     light: "شمس مباشرة كتير",
     soil: "تربة غنية بتصريف كويس",
-    temp: "15-30°م", tox: "سامة قليلًا للحيوانات", diff: "متوسط",
+    temp: "15-30°م", tox: "سامة للحيوانات", diff: "متوسط",
   },
   "plectranthus scutellarioides": {
     ar: "كوليس (شاي الكوليس)", life: [1, 2],
@@ -474,14 +472,14 @@ const PLANTS = {
     water: "كل 2-3 أيام",
     light: "شمس مباشرة",
     soil: "تربة بتصريف كويس",
-    temp: "18-30°م", tox: "سامة للحيوانات بكميات", diff: "سهل",
+    temp: "18-30°م", tox: "مش متأكد", diff: "سهل",
   },
   "impatiens walleriana": {
     ar: "إمباتينس", life: [1, 1],
     water: "كل يومين في الحر",
     light: "ضوء ساطع أو ظل خفيف",
     soil: "تربة غنية بتحتفظ بالرطوبة",
-    temp: "15-26°م", tox: "غير سامة نسبيًا", diff: "سهل",
+    temp: "15-26°م", tox: "مش متأكد", diff: "سهل",
   },
   "nerium oleander": {
     ar: "دفلة", life: [10, 20],
@@ -530,7 +528,7 @@ const PLANTS = {
     water: "كل 5-7 أيام في الصيف، وأقل في الشتا",
     light: "شمس مباشرة 6-8 ساعات",
     soil: "تربة حمضية خفيفة بتصريف كويس", temp: "15-30°م",
-    tox: "الثمرة آمنة، لكن الورق والبذر مش للأكل", diff: "متوسط",
+    tox: "سامة للحيوانات (الزيوت في القشر والورق)", diff: "متوسط",
   },
   "olea europaea": {
     ar: "زيتون", life: [10, 30],
@@ -593,14 +591,14 @@ const PLANTS = {
     water: "كل 2-3 أسابيع لما التربة تنشف تمامًا",
     light: "ضوء ساطع مع شمس خفيفة",
     soil: "تربة صبار بتصريف سريع", temp: "15-30°م",
-    tox: "سامة للحيوانات لو اتاكلت بكمية", diff: "سهل",
+    tox: "مش متأكد", diff: "سهل",
   },
   "murraya paniculata": {
     ar: "ياسمين هندي (مورايا)", life: [10, 20],
     water: "كل 5-7 أيام في الصيف لما سطح التربة ينشف",
     light: "شمس كاملة لحد ضوء ساطع",
     soil: "تربة عادية بتصريف كويس", temp: "18-32°م",
-    tox: "مش سامة للحيوانات، والثمار مش للأكل", diff: "متوسط",
+    tox: "مش متأكد، والثمار مش للأكل", diff: "متوسط",
   },
   "plumeria": {
     ar: "بلوميريا (فاتنة)", life: [10, 30],
@@ -1142,6 +1140,18 @@ function arNorm(t) {
 }
 
 // أسماء شائعة بالإنجليزي للبحث — عشان اللي يكتب pothos أو snake plant يلاقيها
+
+// تصنيف السُمّية للحيوانات: آمن / سام / مش متأكد. الحاجات اللي مش في القايمتين بتتحسب «مش متأكد»
+// ومبتظهرش أبدًا كترشيح للي عنده حيوانات. (المصدر: قوايم ASPCA للنباتات السامة وغير السامة للقطط والكلاب)
+const PET_SAFE = new Set(["chlorophytum comosum", "echeveria", "opuntia", "saintpaulia ionantha", "calathea", "maranta leuconeura", "nephrolepis exaltata", "phalaenopsis", "chamaedorea elegans", "dypsis lutescens", "ocimum basilicum", "mentha", "rosmarinus officinalis", "rosa", "hibiscus rosa-sinensis", "gardenia", "pachira aquatica", "aspidistra elatior", "peperomia obtusifolia", "pilea peperomioides", "hoya carnosa", "schlumbergera", "gasteria", "phoenix roebelenii", "guzmania", "dionaea muscipula", "zinnia", "portulaca grandiflora", "fittonia albivenis", "hypoestes phyllostachya", "beaucarnea recurvata", "petunia", "thymus vulgaris", "tillandsia", "haworthiopsis attenuata", "sempervivum tectorum", "araucaria heterophylla", "olea europaea", "capsicum annuum"]);
+const PET_TOXIC = new Set(["monstera deliciosa", "epipremnum aureum", "sansevieria trifasciata", "zamioculcas zamiifolia", "spathiphyllum wallisii", "ficus lyrata", "ficus elastica", "dracaena marginata", "aloe vera", "crassula ovata", "anthurium andraeanum", "aglaonema", "dieffenbachia", "hedera helix", "codiaeum variegatum", "pelargonium", "solanum lycopersicum", "hydrangea", "begonia", "syngonium podophyllum", "schefflera arboricola", "tradescantia zebrina", "euphorbia milii", "kalanchoe blossfeldiana", "agave", "asparagus setaceus", "cycas revoluta", "ficus benjamina", "colocasia esculenta", "alocasia", "dracaena trifasciata", "dracaena angolensis", "dracaena fragrans", "philodendron hederaceum", "monstera adansonii", "epipremnum pinnatum", "caladium bicolor", "catharanthus roseus", "lavandula", "dracaena sanderiana", "cestrum nocturnum", "duranta erecta", "chrysanthemum", "cyclamen", "zantedeschia", "strelitzia", "plectranthus scutellarioides", "nerium oleander", "jatropha integerrima", "euphorbia pulcherrima", "citrus limon", "lantana camara", "cordyline fruticosa", "scindapsus pictus", "oxalis triangularis", "clivia miniata", "hippeastrum", "plumeria", "allium schoenoprasum"]);
+function petClass(sci) {
+  const k = String(sci || "").toLowerCase().trim();
+  if (PET_SAFE.has(k)) return "safe";
+  if (PET_TOXIC.has(k)) return "toxic";
+  return "unknown";
+}
+
 const ALIASES = {
   "haworthiopsis attenuata": ["haworthia", "zebra plant"],
   "sempervivum tectorum": ["sempervivum", "hens and chicks"],
@@ -1286,6 +1296,7 @@ function handleSpecies(url) {
     soil: r.soil,
     temp: r.temp,
     tox: r.tox,
+    pet: petClass(r.sci),
     diff: r.diff,
   }));
   return json({ count: rows.length, total: all.length, results: rows });
@@ -1495,7 +1506,6 @@ async function handle(request, env) {
 
   if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (url.pathname === "/selfhost.zip") {
-    if (!SELFHOST_ZIP_B64) return json({ error: "نسخة التشغيل الذاتي مش متاحة في النسخة دي — حمّلها من الموقع.", code: "no_zip" }, 404);
     const bin = Uint8Array.from(atob(SELFHOST_ZIP_B64), (c) => c.charCodeAt(0));
     return new Response(bin, { headers: { "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="doctor-ai-selfhost.zip"', "Cache-Control": "public, max-age=300" } });
   }

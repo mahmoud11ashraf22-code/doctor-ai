@@ -339,6 +339,9 @@
   .gadd:hover{border-color:var(--green); background:#f7fdf9}
   .gadd.on{background:#eaf7ef; border-color:#bfe6cf; color:#12634a}
   .gcard span{display:block; font-size:11.5px; color:var(--muted); line-height:1.4}
+  .gsafe{font-size:11px !important; color:var(--muted); margin-top:3px}
+  .gsafe.ok{color:#1a7f4b}
+  .gsafe.warn{color:#b4232a}
   .wrongbtn{display:block; width:100%; margin-top:14px; font-family:inherit; font-size:13.5px; font-weight:800; color:var(--deep); background:#fff; border:1.5px dashed var(--line); border-radius:14px; padding:11px; cursor:pointer}
   .wrongbtn:hover{border-color:var(--green); background:#f7fdf9}
 
@@ -1407,10 +1410,15 @@ async function addCurrentPlant() {
     setTimeout(() => { btn.textContent = "🌱 ضيفها لنباتاتي"; }, 2800);
   }
 }
+let plantsLoadTried = false;
 function renderPlants() {
   const grid = $("mpgrid");
   if (!grid) return;
   const list = readPlants();
+  if (!GUIDE && list.length && !plantsLoadTried) {
+    plantsLoadTried = true;
+    loadGuide().then(() => renderPlants()).catch(() => {});
+  }
   grid.innerHTML = "";
   let due = 0;
   if (!list.length) {
@@ -1452,7 +1460,17 @@ function renderPlants() {
     const lw = document.createElement("span");
     lw.className = "last";
     lw.textContent = pl.last ? ("آخر سقي: " + new Date(pl.last).toLocaleDateString("ar-EG", { day: "numeric", month: "long" })) : "لسه مفيش سقي مسجّل";
-    body.append(nm, sc, dd, lw, acts);
+    const sp = GUIDE ? GUIDE.find((x) => x.scientific === pl.sci) : null;
+    let sfl = null;
+    if (sp) {
+      const ch = safeChips(sp);
+      sfl = document.createElement("span");
+      sfl.className = "gsafe" + (ch.warn ? " warn" : (ch.ok ? " ok" : ""));
+      sfl.textContent = ch.text;
+    }
+    body.append(nm, sc, dd);
+    if (sfl) body.append(sfl);
+    body.append(lw, acts);
     card.appendChild(body);
     grid.appendChild(card);
   });
@@ -1629,6 +1647,11 @@ async function loadGuide() {
     grid.innerHTML = '<p class="fineprint">مش قادر أجيب الدليل دلوقتي — جرّب تحديث الصفحة.</p>';
   }
 }
+function safeChips(x) {
+  const p = x.pet === "safe" ? "🐾 آمنة للحيوانات" : (x.pet === "toxic" ? "🐾 سامة للحيوانات" : "🐾 مش متأكد");
+  const k = x.kid === "ok" ? "👶 آمنة مع الأطفال" : (x.kid === "watch" ? "👶 فيها أشواك — بعيد عن إيد الأطفال" : (x.kid === "toxic" ? "👶 مش للأطفال" : "👶 مش متأكد"));
+  return { text: p + " · " + k, warn: x.pet === "toxic" || x.kid === "toxic", ok: x.pet === "safe" && x.kid === "ok" };
+}
 function renderGuide(q) {
   const grid = $("ggrid");
   if (!grid || !GUIDE) return;
@@ -1648,6 +1671,11 @@ function renderGuide(q) {
     const sc = document.createElement("span");
     sc.textContent = (x.name_en ? x.name_en + " · " : "") + (x.scientific || "");
     b.append(n, sc);
+    const chips = safeChips(x);
+    const sf = document.createElement("span");
+    sf.className = "gsafe" + (chips.warn ? " warn" : (chips.ok ? " ok" : ""));
+    sf.textContent = chips.text;
+    b.append(sf);
     b.addEventListener("click", () => showFromTable(x));
     const foot = document.createElement("div");
     foot.className = "gfoot";

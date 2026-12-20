@@ -347,6 +347,9 @@
   .mp button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 11px; font:inherit; font-size:12px; font-weight:800; color:var(--deep); cursor:pointer}
   .mp button:hover{border-color:var(--green); background:#f7fdf9}
   .mpnone{background:#fff; border:1px dashed var(--line); border-radius:16px; padding:16px; color:var(--muted); font-weight:700; font-size:13.5px; grid-column:1/-1}
+  .mp-actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px}
+  .mp-ics{border:1px solid var(--line); background:#fff; color:var(--deep); border-radius:999px; padding:10px 16px; font:inherit; font-weight:900; font-size:13.5px; cursor:pointer}
+  .mp-ics:hover{border-color:var(--green); background:#f7fdf9}
   .addbtn{border:0; background:#eaf7ef; color:#12634a; border-radius:999px; padding:10px 16px; font:inherit; font-weight:900; font-size:13.5px; cursor:pointer; margin-top:10px}
   .addbtn:hover{background:#d9f0e2}
   .mpcount{display:inline-block; min-width:18px; height:18px; line-height:18px; text-align:center; border-radius:999px; background:#ff6b3d; color:#fff; font-size:11px; font-weight:900; padding:0 5px; margin-inline-start:4px}
@@ -551,6 +554,10 @@
     <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">نباتاتي <span class="tag">وميعاد الري</span></h2>
     <p class="lead" style="margin:0 0 6px">لما تحلّل نبتة اضغط «ضيفها لنباتاتي»، والموقع يحسبلك ميعاد الري من جدول العناية ويقولك النهاردة محتاجة مية ولا لسه.</p>
     <div class="mp-grid" id="mpgrid"></div>
+    <div class="mp-actions">
+      <button class="mp-ics" id="icsbtn" type="button">📅 نزّل مواعيد الري (تقويم)</button>
+      <span class="fineprint" style="margin:0">بيفتح في تقويم موبايلك أو الكمبيوتر ويفضل يذكّرك لوحده — من غير أي حساب عندنا.</span>
+    </div>
     <p class="fineprint" style="text-align:start; margin-top:12px">المواعيد تقديرية من جدول العناية وبتتحسب في متصفحك بس — مفيش حاجة بتتبعت لأي سيرفر، ولو مسحت بيانات المتصفح القايمة بتمسح. في الحر أو الشمس القوية قلّل المدة.</p>
   </section>
 
@@ -1288,6 +1295,52 @@ function renderPlants() {
     else badge.style.display = "none";
   }
 }
+// تصدير مواعيد الري لملف تقويم (.ics) — يشتغل في جوجل كالندر وآبل كالندر
+function icsDay(ms) {
+  const d = new Date(ms), p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+}
+function buildICS(list) {
+  const esc = (t) => String(t || "").replace(/\\/g, "\\\\").replace(/([;,])/g, "\\$1").replace(/\n/g, "\\n");
+  const stamp = icsDay(Date.now()) + "T000000Z";
+  const out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Doctor AI//nabaty//AR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:ري نباتاتي"];
+  list.forEach((pl, i) => {
+    const days = pl.days || waterDays(pl.water);
+    const due = (pl.last || Date.now()) + days * 86400000;
+    const nm = pl.name_ar || pl.name_en || pl.sci || "نبتة";
+    out.push(
+      "BEGIN:VEVENT",
+      "UID:doctorai-" + i + "-" + Math.round(due) + "@doctor-ai",
+      "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + icsDay(due),
+      "RRULE:FREQ=DAILY;INTERVAL=" + days,
+      "SUMMARY:" + esc("ري " + nm),
+      "DESCRIPTION:" + esc("من Doctor AI — كل " + days + " يوم، تقدير من جدول العناية"),
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:" + esc("ري " + nm), "END:VALARM",
+      "END:VEVENT"
+    );
+  });
+  out.push("END:VCALENDAR");
+  return out.join("\r\n") + "\r\n";
+}
+$("icsbtn").addEventListener("click", () => {
+  const btn = $("icsbtn");
+  const list = readPlants();
+  const label = "📅 نزّل مواعيد الري (تقويم)";
+  if (!list.length) {
+    btn.textContent = "ضيف نبتة الأول";
+    setTimeout(() => { btn.textContent = label; }, 2600);
+    return;
+  }
+  const blob = new Blob([buildICS(list)], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "doctor-ai-watering.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  btn.textContent = "✓ نزّل الملف (" + list.length + " نبتة)";
+  setTimeout(() => { btn.textContent = label; }, 3000);
+});
 $("addbtn").addEventListener("click", addCurrentPlant);
 renderPlants();
 

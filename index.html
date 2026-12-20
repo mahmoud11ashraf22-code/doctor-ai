@@ -367,6 +367,13 @@
   .duebar a{color:#8a4b00; text-decoration:underline; text-underline-offset:3px}
   .duebar button{border:0; background:transparent; color:#8a4b00; font:inherit; font-weight:900; font-size:18px; line-height:1; cursor:pointer; padding:0 4px}
   .mp .last{display:block; margin-top:6px; font-size:11.5px; color:var(--muted); font-weight:700}
+  .probs{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:12px; margin-top:16px}
+  .prob{background:#fff; border:1px solid var(--line); border-radius:18px; padding:14px 15px}
+  .prob h4{margin:0 0 6px; font-size:15px; color:var(--deep); font-weight:900}
+  .prob .sym{font-size:12.5px; color:var(--muted); font-weight:700; margin:0 0 8px; line-height:1.7}
+  .prob .caus{font-size:12.5px; margin:0 0 8px; line-height:1.7}
+  .prob .caus b{color:#a34a00}
+  .prob ol{margin:0; padding-inline-start:18px; font-size:12.5px; line-height:1.85; color:var(--deep)}
   .mp-actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px}
   .mp-ics{border:1px solid var(--line); background:#fff; color:var(--deep); border-radius:999px; padding:10px 16px; font:inherit; font-weight:900; font-size:13.5px; cursor:pointer}
   .mp-ics:hover{border-color:var(--green); background:#f7fdf9}
@@ -391,6 +398,7 @@
       <a href="#guide">دليل النباتات</a>
       <a href="#research">البحث</a>
       <a href="#myplants">نباتاتي<span class="mpcount" id="navcount" style="display:none">0</span></a>
+      <a href="#problems">مشاكل شائعة</a>
     </nav>
   </div>
 </header>
@@ -588,6 +596,74 @@
     <p class="fineprint" style="text-align:start; margin-top:12px">المواعيد تقديرية من جدول العناية وبتتحسب في متصفحك بس — مفيش حاجة بتتبعت لأي سيرفر، ولو مسحت بيانات المتصفح القايمة بتمسح. في الحر أو الشمس القوية قلّل المدة.</p>
   </section>
 
+  <section id="problems" class="wrap" style="padding-top:34px">
+    <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">مشاكل شائعة <span class="tag">وإزاي تتعالج</span></h2>
+    <p style="color:var(--muted); margin:0; font-size:14.5px">أكتر 10 حاجات بتحصل لنباتات البيت — الأعراض، السبب، والخطوات. من غير صورة ومن غير حصة. ولو مش عارف السبب، ارفع صورة فوق والموقع يقولك.</p>
+    <div class="probs">
+      <div class="prob">
+        <h4>1) الورق بقى أصفر</h4>
+        <p class="sym">أعراض: اصفرار من تحت لفوق، والورق طري أو بيدبل.</p>
+        <p class="caus"><b>السبب الغالب:</b> ري زيادة (الجذور مش بتتنفس). لو الأصفر من فوق والنمو ضعيف، فغالبًا نقص ضوء أو تغذية.</p>
+        <ol><li>قف الري لحد ما أول 3-5 سم تنشف.</li><li>اتأكد إن الأصيص فيه خرم تصريف.</li><li>لو التربة ريحتها وحشة، غيّرها.</li><li>حرّك النبتة لمكان أضوء.</li></ol>
+      </div>
+      <div class="prob">
+        <h4>2) أطراف الورق بنّية وناشفة</h4>
+        <p class="sym">أعراض: الأطراف جافة ومقرمشة، أحيانًا مع هالة صفراء.</p>
+        <p class="caus"><b>السبب الغالب:</b> هوا جاف أو مياه فيها أملاح كتير، أو ري مش منتظم.</p>
+        <ol><li>بخّ رطوبة حوالين النبتة أو حطها مع نباتات تانية.</li><li>اسيب مية الصنبور ترتاح ليلة قبل الري.</li><li>اقطع الجزء الجاف بمقص نضيف.</li></ol>
+      </div>
+      <div class="prob">
+        <h4>3) الورق بيدبل ويقع</h4>
+        <p class="sym">أعراض: تدبّل مفاجئ مع ورق طري، أو تساقط من غير اصفرار.</p>
+        <p class="caus"><b>السبب الغالب:</b> برد أو تيار هوا، أو تغيير مكان مفاجئ، أو ري زيادة.</p>
+        <ol><li>ابعدها عن التكييف والشباك المفتوح.</li><li>سيبها في مكانها أسبوعين.</li><li>اختبر التربة قبل الري.</li></ol>
+      </div>
+      <div class="prob">
+        <h4>4) واقفة مش بتكبر</h4>
+        <p class="sym">أعراض: مفيش ورق جديد من شهور، والساق رفيعة.</p>
+        <p class="caus"><b>السبب الغالب:</b> ضوء ضعيف، أو الأصيص بقى صغير، أو التربة استهلكت.</p>
+        <ol><li>قرّبها من الشباك أو ضيف لمبة بيضاء.</li><li>لو الجذور طلعت من تحت، كبّر الأصيص درجة واحدة.</li><li>سمّد مرة في الشهر في موسم النمو.</li></ol>
+      </div>
+      <div class="prob">
+        <h4>5) تعفن الجذور (الساق طري وريحته وحشة)</h4>
+        <p class="sym">أعراض: بقع بنية طرية، ساق سودا من تحت، ورق بيصفر ويسقط بسرعة.</p>
+        <p class="caus"><b>السبب الغالب:</b> ري زيادة + تربة مش بتصرّف.</p>
+        <ol><li>طلّع النبتة واقطع الجذور الطرية البنية بمقص معقّم.</li><li>غيّر التربة بتربة خفيفة بتصريف، وأصيص بخرم.</li><li>اسقي بقلّة لحد ما تشوف نمو جديد.</li></ol>
+      </div>
+      <div class="prob">
+        <h4>6) خيوط ونقط بيضاء دقيقة (عنكبوت أحمر)</h4>
+        <p class="sym">أعراض: نقط باهتة على الورق وخيوط رفيعة تحت الورق، والورق بيهتر.</p>
+        <p class="caus"><b>السبب الغالب:</b> هوا جاف وحرارة، وبيتنقل من نبتة لنبتة.</p>
+        <ol><li>اعزل النبتة فورًا.</li><li>اغسل الورق بمية وصابون بوتاسيوم أو زيت نيم.</li><li>كرّر كل 5-7 أيام 3 مرات.</li><li>زوّد الرطوبة حوالين النبتة.</li></ol>
+      </div>
+      <div class="prob">
+        <h4>7) حشرات قطنية بيضاء في الزوايا</h4>
+        <p class="sym">أعراض: كتل قطنية في إبط الورق، ورق لزج أو مسوّد.</p>
+        <p class="caus"><b>السبب الغالب:</b> بق دقيقي، بيختبي في الزوايا وبيتنقل باللمس.</p>
+        <ol><li>امسحهم بقطنة فيها كحول.</li><li>رش صابون بوتاسيوم أو زيت نيم.</li><li>افحص النباتات اللي جانبها.</li></ol>
+      </div>
+      <div class="prob">
+        <h4>8) ذباب صغير بيطير من التربة</h4>
+        <p class="sym">أعراض: حشرات سودا صغيرة بتطلع لما تسقي، وبتحوم حوالين الأصيص.</p>
+        <p class="caus"><b>السبب الغالب:</b> تربة رطبة دايمًا + مواد عضوية متحللة.</p>
+        <ol><li>خلّي سطح التربة ينشف بين الريات.</li><li>حط طبقة رمل أو حصى فوق السطح.</li><li>لو مستمرة، غيّر الطبقة العلوية.</li></ol>
+      </div>
+      <div class="prob">
+        <h4>9) بقع بنية في وسط الورق (حرق شمس)</h4>
+        <p class="sym">أعراض: بقع جافة فاتحة في النص، والورق اللي كان في الشمس بس.</p>
+        <p class="caus"><b>السبب الغالب:</b> نقل مفاجئ لشمس قوية، أو رش مية في الشمس.</p>
+        <ol><li>انقلها لضوء غير مباشر.</li><li>عرّضها للشمس تدريجيًا على أسبوعين.</li><li>بلاش رش ورق في وقت الشمس.</li></ol>
+      </div>
+      <div class="prob">
+        <h4>10) البراعم بتقع قبل ما تفتح</h4>
+        <p class="sym">أعراض: براعم أو أزهار صغيرة بتصفر وتقع.</p>
+        <p class="caus"><b>السبب الغالب:</b> تغيير مفاجئ في الحرارة أو الضوء، أو ري غير منتظم.</p>
+        <ol><li>ثبّت مكانها وميعاد ريها.</li><li>ابعدها عن مصدر حرارة مباشر.</li><li>متغيّرش التربة وهي مزهرة.</li></ol>
+      </div>
+    </div>
+    <p class="fineprint" style="text-align:start; margin-top:14px">دي إرشادات عامة لنباتات البيت، مش تشخيص لحالة معيّنة. لو المشكلة في نبتة معيّنة، ارفع صورتها فوق والموقع يحلّلها ويقولك الأعراض والعلاج.</p>
+  </section>
+
   <section id="research" class="wrap" style="padding-top:44px">
     <div class="paper">
       <h2>عن المشروع والبحث</h2>
@@ -725,6 +801,7 @@
       <a href="#guide">دليل النباتات</a>
       <a href="#research">البحث</a>
       <a href="#gallery">صور النباتات</a>
+      <a href="#problems">مشاكل شائعة</a>
       <a href="#myplants">نباتاتي</a>
     </div>
     <div>من تطوير <b style="color:#fff">M ashraf &amp; A emad</b> · مفتوح المصدر برخصة MIT</div>

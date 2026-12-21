@@ -2022,23 +2022,6 @@ async function fillKidFromGuide(p) {
     if (!g || !g.kid) return;
     p.kid = g.kid;
     if (!p.pet && g.pet) p.pet = g.pet;
-    // تصنيف الحيوانات من الحقل المنظم (نفس اللي في الدليل)، مش من نص الموديل
-    const pw = $("r-petwrap"), pv = $("r-pet");
-    if (pw && pv) {
-      let petVal = p.pet;
-      if (!petVal && Array.isArray(GUIDE) && p.scientific) {
-        const g = GUIDE.find((x) => String(x.scientific || "").toLowerCase() === String(p.scientific).toLowerCase());
-        if (g) petVal = g.pet;
-      }
-      if (petVal) {
-        pv.textContent = petVal === "safe" ? "آمنة للقطط والكلاب (قوايم ASPCA)"
-          : petVal === "toxic" ? "سامة للقطط والكلاب (قوايم ASPCA)"
-          : "مفيش تصنيف مؤكد عندنا — مش معنى كده إنها آمنة";
-        pw.style.display = "";
-      } else {
-        pw.style.display = "none";
-      }
-    }
     const kw = $("r-kidwrap"), kv = $("r-kid");
     if (!kw || !kv) return;
     kv.textContent = g.kid === "ok" ? "آمنة مع الأطفال (غير سامة عند البلع + مفيش أشواك/حواف حادة)"
@@ -2135,6 +2118,23 @@ function render(p, lang, meta) {
   $("r-soil").textContent = p.soil || "—";
   $("r-temp").textContent = p.temp || "—";
   $("r-tox").textContent = p.toxicity || "—";
+  // تصنيف الحيوانات من الحقل المنظم (نفس اللي في الدليل)، مش من نص الموديل
+  const pw = $("r-petwrap"), pv = $("r-pet");
+  if (pw && pv) {
+    let petVal = p.pet;
+    if (!petVal && Array.isArray(GUIDE) && p.scientific) {
+      const g = GUIDE.find((x) => String(x.scientific || "").toLowerCase() === String(p.scientific).toLowerCase());
+      if (g) petVal = g.pet;
+    }
+    if (petVal) {
+      pv.textContent = petVal === "safe" ? "آمنة للقطط والكلاب (قوايم ASPCA)"
+        : petVal === "toxic" ? "سامة للقطط والكلاب (قوايم ASPCA)"
+        : "مفيش تصنيف مؤكد عندنا — مش معنى كده إنها آمنة";
+      pw.style.display = "";
+    } else {
+      pw.style.display = "none";
+    }
+  }
   const kw = $("r-kidwrap"), kv = $("r-kid");
   if (kw && kv) {
     // لو الرد نفسه مش جايبه، ناخد التصنيف من جدول العناية بنفس الاسم العلمي

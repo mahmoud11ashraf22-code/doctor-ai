@@ -749,6 +749,12 @@
           <option value="yes">أيوه</option>
         </select>
       </label>
+      <label>بنسى تسقي؟
+        <select id="m-water">
+          <option value="any" selected>لأ، بسقي بانتظام</option>
+          <option value="dry">أيوه — عايز نبتة تستحمل تأخير السقي</option>
+        </select>
+      </label>
       <button class="btn" id="m-go" type="button">قوللي تناسبني إيه</button>
       <p class="fineprint" style="grid-column:1/-1; margin:2px 0 0">أمان الحيوانات = تصنيف ASPCA لكل نوع (آمن / سام / مش متأكد). أمان الأطفال = غير سامة عند البلع + من غير أشواك أو حواف حادة أو ثمار حارقة. الحقلين منفصلين، ومفيش استنتاج من جنس النوع ولا من الصورة.</p>
     </div>
@@ -1581,9 +1587,9 @@ function renderPlants() {
     const sc = document.createElement("div"); sc.className = "sc"; sc.textContent = pl.sci || "";
     const dd = document.createElement("span");
     dd.className = "due " + (left > 0 ? "ok" : (left === 0 ? "now" : "late"));
-    dd.textContent = left > 0
+    dd.textContent = (left > 0
       ? "الري بعد " + left + " يوم"
-      : (left === 0 ? "محتاجة ري النهاردة" : "فات معاد الري بـ " + Math.abs(left) + " يوم");
+      : (left === 0 ? "محتاجة ري النهاردة" : "فات معاد الري بـ " + Math.abs(left) + " يوم")) + " · كل " + days + " يوم";
     const acts = document.createElement("div"); acts.className = "acts";
     const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = "💧 سقيتها النهاردة";
     b1.addEventListener("click", () => {
@@ -1705,6 +1711,7 @@ function matchPlants() {
   const light = $("m-light").value, care = $("m-care").value;
   const pets = $("m-pets") ? $("m-pets").value : "no";
   const kids = $("m-kids") ? $("m-kids").value : "no";
+  const water = $("m-water") ? $("m-water").value : "any";
   const safeOnly = pets === "yes" || kids === "yes";
   const all = GUIDE || [];
   if (!all.length) {
@@ -1719,6 +1726,8 @@ function matchPlants() {
     if (pets === "yes" && x.pet !== "safe") return false;
     if (kids === "yes" && x.kid !== "ok") return false;
     if (care === "easy" && D !== "سهل") return false;
+    // «بنسى أسقي»: بنستبعد كل نوع ميعاد ريّه أقل من 10 أيام (الميعاد محسوب من نص الجدول)
+    if (water === "dry" && waterDays(x.water) < 10) return false;
     const lv = Array.isArray(x.light_levels) ? x.light_levels : null;
     if (light === "low") {
       if (lv ? !lv.includes("low") : !/(ضعيف|يتحمل الإضاءة|متحمل)/.test(L)) return false;

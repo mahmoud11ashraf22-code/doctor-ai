@@ -1184,6 +1184,16 @@ function localAnswer(q) {
   });
   return nm + ":\n" + lines.join("\n") + "\n" + note;
 }
+// الجدول بيتحمّل بشكل مؤجّل (لما قسم الدليل يظهر)، فلو المستخدم سأل قبل كده بنستنى التحميل
+// بدل ما الرد المحلي يرجع فاضي.
+async function localAnswerReady(q) {
+  let a = localAnswer(q);
+  if (!a && !GUIDE) {
+    try { await loadGuide(); } catch (_) {}
+    a = localAnswer(q);
+  }
+  return a;
+}
 async function askPlant(question) {
   const q = String(question || "").trim();
   if (!q) return;
@@ -1209,7 +1219,7 @@ async function askPlant(question) {
       return;
     }
     // الموديل مش متاح (حصة خلصت أو خطأ): بنجاوب من جدول العناية لو السؤال عن نوع موجود فيه.
-    const local = localAnswer(q);
+    const local = await localAnswerReady(q);
     if (local) {
       pending.textContent = local;
       const tag = document.createElement("span");
@@ -1235,7 +1245,7 @@ async function askPlant(question) {
       pending.appendChild(tag);
     }
   } catch (e) {
-    const local = localAnswer(q);
+    const local = await localAnswerReady(q);
     if (local) {
       pending.textContent = local;
       const tag = document.createElement("span");

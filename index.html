@@ -2301,7 +2301,25 @@ function renderGuide(q) {
       add.classList.add("on");
       add.textContent = "✓ في نباتاتي";
     });
-    foot.append(w, add);
+    const share = document.createElement("button");
+    share.type = "button";
+    share.className = "gadd";
+    share.textContent = "🔗";
+    share.title = "انسخ لينك النبتة";
+    share.setAttribute("aria-label", "انسخ لينك " + (x.name_ar || x.scientific || ""));
+    share.addEventListener("click", async () => {
+      const link = currentSpeciesLink(x.scientific || "");
+      const done = (ok) => { share.textContent = ok ? "✓" : "…"; setTimeout(() => { share.textContent = "🔗"; }, 1600); };
+      try { await navigator.clipboard.writeText(link); done(true); }
+      catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = link; document.body.appendChild(ta); ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        ta.remove(); done(ok);
+      }
+    });
+    foot.append(w, share, add);
     wrap.append(b, foot);
     grid.appendChild(wrap);
   });

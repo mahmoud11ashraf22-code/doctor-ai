@@ -1224,6 +1224,12 @@ function localProblem(q) {
     "\nالرد ده من قسم «مشاكل شائعة» عندنا — مش من الموديل. ولو عايز تشخيص لحالتك بالظبط، ارفع صورة للنبتة.";
 }
 
+// لو الموديل رفض قبل شوية، منستنّاش الرد منه كل مرة: بنجرّب الجدول الأول لمدة 10 دقايق،
+// وبعدها بنرجع نسأله تاني (الحصة بترجع لوحدها).
+const QUOTA_KEY = "doctorai_quota_until";
+function quotaCooling() { try { return Number(sessionStorage.getItem(QUOTA_KEY) || 0) > Date.now(); } catch (_) { return false; } }
+function markQuota() { try { sessionStorage.setItem(QUOTA_KEY, String(Date.now() + 10 * 60 * 1000)); } catch (_) {} }
+
 // الجدول بيتحمّل بشكل مؤجّل (لما قسم الدليل يظهر)، فلو المستخدم سأل قبل كده بنستنى التحميل
 // بدل ما الرد المحلي يرجع فاضي.
 async function localAnswerReady(q) {
@@ -1244,6 +1250,18 @@ async function askPlant(question) {
   // لو السؤال عن نوع تاني غير النبتة اللي اتحللت، الجدول أدق من الموديل —
   // لأن الموديل بياخد بيانات النبتة اللي في الصورة وممكن يجاوب عنها بالغلط.
   if (!GUIDE) { try { await loadGuide(); } catch (_) {} }
+  if (quotaCooling()) {
+    const quick = await localAnswerReady(q);
+    if (quick) {
+      pending.textContent = quick;
+      const tq = document.createElement("span");
+      tq.className = "srcTag";
+      tq.textContent = quick.indexOf("مشاكل شائعة") !== -1 ? "من قسم «مشاكل شائعة» — من غير موديل" : "من جدول العناية — من غير موديل";
+      pending.appendChild(document.createElement("br"));
+      pending.appendChild(tq);
+      return;
+    }
+  }
   const mentioned = findTablePlant(q);
   const curSci = (lastPlant && lastPlant.scientific) || "";
   if (mentioned && arSearchNorm(mentioned.scientific) !== arSearchNorm(curSci)) {
@@ -1292,6 +1310,7 @@ async function askPlant(question) {
     }
     pending.textContent = data.error || "مش قادر أجاوب دلوقتي — جرّب تاني.";
     if (data.code === "quota" || /حصة|مش متاح/.test(String(data.error || ""))) {
+      markQuota();
       const hint = document.createElement("div");
       hint.className = "fineprint";
       hint.style.marginTop = "6px";

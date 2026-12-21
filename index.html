@@ -1293,7 +1293,9 @@ async function askPlant(question) {
   }
   const mentioned = findTablePlant(q);
   const curSci = (lastPlant && lastPlant.scientific) || "";
-  if (mentioned && arSearchNorm(mentioned.scientific) !== arSearchNorm(curSci)) {
+  // لازم تكون فيه نبتة محلّلة فعلاً (curSci) عشان نقارن — لو مفيش، السؤال يروح للموديل
+  // وبعدين للجدول كاحتياطي، مش نرد ملخص عناية على سؤال مش عن العناية.
+  if (mentioned && curSci && arSearchNorm(mentioned.scientific) !== arSearchNorm(curSci)) {
     const only = localAnswer(q);
     if (only) {
       pending.textContent = only;

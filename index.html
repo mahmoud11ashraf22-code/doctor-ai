@@ -1123,6 +1123,67 @@ function addMsg(text, who) {
   return d;
 }
 
+// رد محلي من جدول العناية — بيشتغل من غير موديل ولا حصة خالص.
+// الشات بيستخدمه لما الموديل يبقى مش متاح (الحصة خلصت أو النت قطع)، وبيقول مصدره بصراحة.
+const LOCAL_INTENTS = [
+  { keys: ["ري", "سقي", "سقايه", "ميه", "مياه", "ماء", "اسقي", "بسقي", "تروي", "سقاية"], field: "water", label: "الري" },
+  { keys: ["شمس", "ضوء", "اضاءه", "اضاء", "مكان", "نور", "شمش"], field: "light", label: "الإضاءة" },
+  { keys: ["حراره", "حر", "برد", "بروده", "درجه", "جو"], field: "temp", label: "الحرارة" },
+  { keys: ["تربه", "طين", "كومبوست"], field: "soil", label: "التربة" },
+  { keys: ["عمر", "تعيش", "سنين", "سنه"], field: "life", label: "العمر" },
+  { keys: ["صعب", "سهل", "عنايه", "مبتدئ"], field: "diff", label: "الصعوبة" },
+  { keys: ["سام", "سميه", "قطط", "كلاب", "حيوان", "اطفال", "طفل"], field: "safety", label: "الأمان" },
+];
+// بنقسّم الاسم لأجزاء (الاسم العربي فيه أقواس وشرطات: «صبار الألوة (الألوة فيرا)») عشان
+// المستخدم يكتب أي جزء منه: «الألوة» أو «الألوة فيرا».
+function nameParts(n) {
+  return String(n || "").split(/[()\[\]{}\/،,·|—-]+/).map((x) => x.trim()).filter(Boolean);
+}
+function findTablePlant(q) {
+  const nq = arSearchNorm(q);
+  let best = null;
+  (GUIDE || []).forEach((x) => {
+    const raw = [x.name_ar, x.scientific, x.name_en].concat(Array.isArray(x.aliases) ? x.aliases : []).filter(Boolean);
+    const names = [];
+    raw.forEach((n) => { names.push(n); nameParts(n).forEach((p2) => names.push(p2)); });
+    names.forEach((n) => {
+      const nn = arSearchNorm(n);
+      if (nn.length >= 3 && nq.includes(nn) && (!best || nn.length > best.len)) best = { row: x, len: nn.length };
+    });
+  });
+  return best ? best.row : null;
+}
+function localAnswer(q) {
+  const row = findTablePlant(q);
+  if (!row) return null;
+  const nq = arSearchNorm(q);
+  // مطابقة على مستوى الكلمة: «ريحان» مش سؤال عن الري، و«بتعيش» سؤال عن العمر.
+  const words = nq.split(" ").filter(Boolean);
+  const hasKey = (k) => {
+    const kk = arSearchNorm(k);
+    return words.some((w) => (kk.length >= 3 ? w.includes(kk) : w === kk));
+  };
+  const hits = LOCAL_INTENTS.filter((it) => it.keys.some(hasKey));
+  const nm = row.name_ar || row.name_en || row.scientific;
+  const note = "الرد ده من جدول العناية عندنا — مش من الموديل، عشان الموديل مش متاح دلوقتي.";
+  if (!hits.length) {
+    const parts = [];
+    if (row.water) parts.push("💧 الري: " + row.water);
+    if (row.light) parts.push("☀️ الإضاءة: " + row.light);
+    if (row.temp) parts.push("🌡️ الحرارة: " + row.temp);
+    if (row.soil) parts.push("🪴 التربة: " + row.soil);
+    parts.push(safeChips(row).text);
+    return nm + ":\n" + parts.join("\n") + "\n" + note;
+  }
+  const lines = hits.map((it) => {
+    if (it.field === "safety") return "الأمان — " + safeChips(row).full;
+    if (it.field === "life") return Array.isArray(row.life)
+      ? "العمر في البيت عادة من " + row.life[0] + " لـ " + row.life[1] + " سنة (تقدير للنوع، مش للنبتة اللي عندك)."
+      : "العمر: مش متوفر عندنا";
+    return it.label + ": " + (row[it.field] || "مش متوفر عندنا");
+  });
+  return nm + ":\n" + lines.join("\n") + "\n" + note;
+}
 async function askPlant(question) {
   const q = String(question || "").trim();
   if (!q) return;
@@ -1136,14 +1197,34 @@ async function askPlant(question) {
       body: JSON.stringify({ question: q, plant: lastPlant || {} })
     });
     const data = await res.json().catch(() => ({}));
-    pending.textContent = data.answer || data.error || "مش قادر أجاوب دلوقتي — جرّب تاني.";
-    // لو الحصة خلصت: السؤال الحر بيقف، بس البحث في الدليل والتعرّف من صورة شغالين من غير حصة —
-    // فبنقول للمستخدم الطريق التاني بدل ما يفضل واقف.
-    if (!data.answer && (data.code === "quota" || /حصة|مش متاح/.test(String(data.error || "")))) {
+    if (data.answer) {
+      pending.textContent = data.answer;
+      if (data.provider_ar) {
+        const tag = document.createElement("span");
+        tag.className = "srcTag";
+        tag.textContent = "اللي رد: " + data.provider_ar;
+        pending.appendChild(document.createElement("br"));
+        pending.appendChild(tag);
+      }
+      return;
+    }
+    // الموديل مش متاح (حصة خلصت أو خطأ): بنجاوب من جدول العناية لو السؤال عن نوع موجود فيه.
+    const local = localAnswer(q);
+    if (local) {
+      pending.textContent = local;
+      const tag = document.createElement("span");
+      tag.className = "srcTag";
+      tag.textContent = "من جدول العناية — من غير موديل";
+      pending.appendChild(document.createElement("br"));
+      pending.appendChild(tag);
+      return;
+    }
+    pending.textContent = data.error || "مش قادر أجاوب دلوقتي — جرّب تاني.";
+    if (data.code === "quota" || /حصة|مش متاح/.test(String(data.error || ""))) {
       const hint = document.createElement("div");
       hint.className = "fineprint";
       hint.style.marginTop = "6px";
-      hint.innerHTML = 'السؤال الحر بياخد من حصة الموديل. لحد ما ترجع: <a href="#guide">ابحث بالاسم في دليل النباتات</a> (ده مش بيستهلك حصة)، أو <a href="#top">ارفع صورة</a> عشان الموقع يتعرّف عليها.';
+      hint.innerHTML = 'السؤال الحر بياخد من حصة الموديل. لحد ما ترجع: اكتب اسم النبتة في سؤالك (مثلاً «المونستيرا محتاجة شمس قد إيه؟») وأنا أجاوبك من جدول العناية، أو <a href="#guide">ابحث بالاسم في الدليل</a>، أو <a href="#top">ارفع صورة</a>.';
       pending.appendChild(hint);
     }
     if (data.answer && data.provider_ar) {
@@ -1154,6 +1235,16 @@ async function askPlant(question) {
       pending.appendChild(tag);
     }
   } catch (e) {
+    const local = localAnswer(q);
+    if (local) {
+      pending.textContent = local;
+      const tag = document.createElement("span");
+      tag.className = "srcTag";
+      tag.textContent = "من جدول العناية — من غير موديل";
+      pending.appendChild(document.createElement("br"));
+      pending.appendChild(tag);
+      return;
+    }
     pending.textContent = "مش قادر أوصل للسيرفر — جرّب تاني.";
   }
 }

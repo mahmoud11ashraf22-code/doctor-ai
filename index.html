@@ -1500,7 +1500,18 @@ function stopLoading() {
   $("go").disabled = files.length === 0;
 }
 
-function showErr(msg) { const e = $("err"); e.textContent = msg; e.classList.add("on"); }
+function showErr(msg, hintHtml) {
+  const e = $("err");
+  e.textContent = msg;
+  if (hintHtml) {
+    const d = document.createElement("div");
+    d.className = "fineprint";
+    d.style.marginTop = "8px";
+    d.innerHTML = hintHtml;
+    e.appendChild(d);
+  }
+  e.classList.add("on");
+}
 function hideErr() { $("err").classList.remove("on"); }
 
 $("go").addEventListener("click", analyze);
@@ -1537,7 +1548,12 @@ async function analyze() {
       : (/failed to fetch|networkerror|load failed|aborted/i.test(String(e && e.message || ""))
           ? "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."
           : (e.message || "حصلت مشكلة — جرّب تاني"));
-    showErr(msg);
+    // التحليل محتاج حصة، لكن البحث بالاسم وقسم المشاكل شغالين من غير حصة —
+    // فبنقول للمستخدم الطريق التاني بدل ما يقف.
+    const quotaish = /حصة|مش متاح|مشغول/.test(String(msg || ""));
+    showErr(msg, quotaish
+      ? 'من غير حصة خالص: <a href="#spq">دوّر على النبتة بالاسم</a> (129 نوع بعنايتهم الكاملة)، أو شوف <a href="#problems">المشاكل الشائعة وعلاجها</a>.'
+      : '');
   } finally {
     stopLoading();
     if ($("result").classList.contains("on")) scrollToResult();

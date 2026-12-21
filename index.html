@@ -1235,6 +1235,22 @@ function markQuota() { try { sessionStorage.setItem(QUOTA_KEY, String(Date.now()
 
 // الجدول بيتحمّل بشكل مؤجّل (لما قسم الدليل يظهر)، فلو المستخدم سأل قبل كده بنستنى التحميل
 // بدل ما الرد المحلي يرجع فاضي.
+// إجابة محلية «محدّدة»: سؤال عن نوع + حاجة في الجدول (ري/ضوء/حرارة/تربة/سمية/عمر/صعوبة)،
+// أو سؤال عن عرض موجود في كروت المشاكل. النوعين دول الجدول أدق فيهم من أي موديل،
+// فبنرد بيهم على طول — أسرع، ومن غير أي حصة. أي سؤال تاني بيروح للموديل زي الأول.
+function localAnswerTargeted(q) {
+  const row = findTablePlant(q);
+  if (row) {
+    const nq = arSearchNorm(q);
+    const words = nq.split(" ").filter(Boolean);
+    const hasKey = (k) => {
+      const kk = arSearchNorm(k);
+      return words.some((w) => (kk.length >= 3 ? w.includes(kk) : w === kk));
+    };
+    if (LOCAL_INTENTS.some((it) => it.keys.some(hasKey))) return localAnswer(q);
+  }
+  return localProblem(q);
+}
 async function localAnswerReady(q) {
   let a = localAnswer(q);
   if (!a && !GUIDE) {
@@ -1253,6 +1269,16 @@ async function askPlant(question) {
   // لو السؤال عن نوع تاني غير النبتة اللي اتحللت، الجدول أدق من الموديل —
   // لأن الموديل بياخد بيانات النبتة اللي في الصورة وممكن يجاوب عنها بالغلط.
   if (!GUIDE) { try { await loadGuide(); } catch (_) {} }
+  const targeted = localAnswerTargeted(q);
+  if (targeted) {
+    pending.textContent = targeted;
+    const tt = document.createElement("span");
+    tt.className = "srcTag";
+    tt.textContent = targeted.indexOf("مشاكل شائعة") !== -1 ? "من قسم «مشاكل شائعة» — من غير موديل" : "من جدول العناية — من غير موديل";
+    pending.appendChild(document.createElement("br"));
+    pending.appendChild(tt);
+    return;
+  }
   if (quotaCooling()) {
     const quick = await localAnswerReady(q);
     if (quick) {

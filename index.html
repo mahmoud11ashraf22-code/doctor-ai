@@ -1483,20 +1483,31 @@ function writePlants(list) {
   try { localStorage.setItem(PLANT_KEY, JSON.stringify(list.slice(0, 40))); } catch (_) {}
   renderPlants();
 }
-// بنحوّل نص الري من الجدول لعدد أيام تقديري (بناخد أقل رقم في المدى)
+// بنحوّل نص الري من الجدول لعدد أيام تقديري.
+// مهم: الرقم لازم يكون ملزوق بوحدة الوقت نفسها — «كل أسبوع لما أول 3 سم تنشف» كانت زمان بتتقرا 3 أسابيع
+// لأن الكود كان بياخد أول رقم في الجملة (3) ويضربه في وحدة الأسبوع. دلوقتي بنطابق الرقم+الوحدة مع بعض.
+const WATER_UNITS = { "يومين": [2, 1], "يوم": [0, 1], "أيام": [0, 1], "ايام": [0, 1],
+  "أسبوعين": [2, 7], "اسبوعين": [2, 7], "أسابيع": [0, 7], "اسابيع": [0, 7], "أسبوع": [0, 7], "اسبوع": [0, 7],
+  "شهرين": [2, 30], "شهور": [0, 30], "شهر": [0, 30] };
+const WATER_RE = /(\d+)?\s*(?:[-–]\s*(\d+))?\s*(يومين|يوم|أيام|ايام|أسبوعين|اسبوعين|أسابيع|اسابيع|أسبوع|اسبوع|شهرين|شهور|شهر)/;
 function waterDays(txt) {
   const t = String(txt || "").replace(/[\u0660-\u0669]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
   if (!t) return 7;
-  let unit = 0;
-  if (/أسبوع|اسبوع|أسابيع|اسابيع/.test(t)) unit = 7;
-  else if (/شهر|شهور/.test(t)) unit = 30;
-  else if (/يوم|أيام|ايام/.test(t)) unit = 1;
-  else return 7;
-  const m = t.match(/(\d+)\s*(?:-\s*(\d+))?/);
-  let n = 1;
-  if (m) n = parseInt(m[1], 10) || 1;
-  else if (/أسبوعين|اسبوعين|شهرين/.test(t)) n = 2;
-  return Math.max(1, Math.min(120, Math.round(n * unit)));
+  const m = t.match(WATER_RE);
+  if (m) {
+    const u = WATER_UNITS[m[3]] || [0, 7];
+    const n = m[1] ? parseInt(m[1], 10) : (u[0] || 1);
+    if (n > 0) return Math.max(1, Math.min(120, Math.round(n * u[1])));
+  }
+  // مفيش رقم: «تربة رطبة دايمًا» أو «دايمًا مبلولة» = ري كل يومين
+  if (/دايما|دائمًا|دايمًا|باستمرار/.test(t) && /مبلول|رطب|مية|ميه/.test(t)) return 2;
+  return 7;
+}
+// ميعاد الري المعروض بيتحسب من نص الجدول الحالي لو النوع موجود فيه (مش من رقم قديم متخزّن)
+function plantDays(pl) {
+  const sp = GUIDE && pl && pl.sci ? GUIDE.find((x) => x.scientific === pl.sci) : null;
+  const fromTable = sp && sp.water ? waterDays(sp.water) : 0;
+  return fromTable || (pl && pl.days) || waterDays(pl && pl.water) || 7;
 }
 function makeThumb(src) {
   return new Promise((res) => {
@@ -1522,7 +1533,7 @@ async function addCurrentPlant() {
   const sci = p.scientific || p.name_en || p.name_ar || "";
   if (!sci) return;
   const btn = $("addbtn");
-  const days = waterDays(p.water);
+  const days = waterDays((GUIDE && GUIDE.find((x) => x.scientific === sci) || {}).water || p.water);
   const thumb = await makeThumb(lastShot);
   const list = readPlants().filter((x) => (x.sci || "") !== sci);
   list.unshift({ sci, name_ar: p.name_ar || "", name_en: p.name_en || "", water: p.water || "", days, last: Date.now(), thumb });
@@ -1550,7 +1561,7 @@ function renderPlants() {
     grid.appendChild(d);
   }
   list.forEach((pl, i) => {
-    const days = pl.days || waterDays(pl.water);
+    const days = plantDays(pl);
     const dueAt = (pl.last || Date.now()) + days * 86400000;
     const left = Math.ceil((dueAt - Date.now()) / 86400000);
     if (left <= 0) due++;
@@ -1651,7 +1662,7 @@ function buildICS(list) {
   const stamp = icsDay(Date.now()) + "T000000Z";
   const out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Doctor AI//nabaty//AR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:ري نباتاتي"];
   list.forEach((pl, i) => {
-    const days = pl.days || waterDays(pl.water);
+    const days = plantDays(pl);
     const due = (pl.last || Date.now()) + days * 86400000;
     const nm = pl.name_ar || pl.name_en || pl.sci || "نبتة";
     out.push(

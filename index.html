@@ -1137,6 +1137,15 @@ async function askPlant(question) {
     });
     const data = await res.json().catch(() => ({}));
     pending.textContent = data.answer || data.error || "مش قادر أجاوب دلوقتي — جرّب تاني.";
+    // لو الحصة خلصت: السؤال الحر بيقف، بس البحث في الدليل والتعرّف من صورة شغالين من غير حصة —
+    // فبنقول للمستخدم الطريق التاني بدل ما يفضل واقف.
+    if (!data.answer && (data.code === "quota" || /حصة|مش متاح/.test(String(data.error || "")))) {
+      const hint = document.createElement("div");
+      hint.className = "fineprint";
+      hint.style.marginTop = "6px";
+      hint.innerHTML = 'السؤال الحر بياخد من حصة الموديل. لحد ما ترجع: <a href="#guide">ابحث بالاسم في دليل النباتات</a> (ده مش بيستهلك حصة)، أو <a href="#top">ارفع صورة</a> عشان الموقع يتعرّف عليها.';
+      pending.appendChild(hint);
+    }
     if (data.answer && data.provider_ar) {
       const tag = document.createElement("span");
       tag.className = "srcTag";

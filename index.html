@@ -1842,10 +1842,17 @@ function buildICS(list) {
   out.push("END:VCALENDAR");
   return out.join("\r\n") + "\r\n";
 }
-$("icsbtn").addEventListener("click", () => {
+$("icsbtn").addEventListener("click", async () => {
   const btn = $("icsbtn");
   const list = readPlants();
   const label = "📅 نزّل مواعيد الري (تقويم)";
+  // مواعيد الري في الملف بتتحسب من نص الجدول، فلازم يكون محمّل قبل التصدير
+  // (وإلا بنصدّر الرقم القديم المخزّن مع النبتة).
+  if (list.length && !GUIDE) {
+    btn.textContent = "بجهّز الملف…";
+    try { await loadGuide(); } catch (_) {}
+    btn.textContent = label;
+  }
   if (!list.length) {
     btn.textContent = "ضيف نبتة الأول";
     setTimeout(() => { btn.textContent = label; }, 2600);

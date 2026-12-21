@@ -638,7 +638,7 @@
 
   <section id="problems" class="wrap" style="padding-top:34px">
     <h2 style="font-size:clamp(20px,2.6vw,26px); font-weight:900; margin:0 0 4px">مشاكل شائعة <span class="tag">وإزاي تتعالج</span></h2>
-    <p style="color:var(--muted); margin:0; font-size:14.5px">أكتر 10 حاجات بتحصل لنباتات البيت — الأعراض، السبب، والخطوات. من غير صورة ومن غير حصة. ولو مش عارف السبب، ارفع صورة فوق والموقع يقولك.</p>
+    <p style="color:var(--muted); margin:0; font-size:14.5px">أكتر <span class="js-probcount">12</span> حاجات بتحصل لنباتات البيت — الأعراض، السبب، والخطوات. من غير صورة ومن غير حصة. ولو مش عارف السبب، ارفع صورة فوق والموقع يقولك.</p>
     <p style="color:var(--deep); margin:14px 0 0; font-size:14px; font-weight:800">شوف إيه اللي بيحصل في نبتتك (تقدر تختار أكتر من حاجة):</p>
     <div class="symchips" id="symchips"></div>
     <p class="fineprint" id="symcount" style="text-align:start; margin:8px 0 0"></p>
@@ -809,7 +809,7 @@
       <p>اللي لسه مش مقاس: صور حقيقية بكاميرا موبايل في إضاءة بيت فعلية، ونباتات مصوّرة من زاوية وحشة أو وسط حاجات تانية. ده اختبار محتاج حد يصوّر بنفسه.</p>
 
       <h3>5-ب) إعادة نفس الاختبار بعد توسيع الجدول (20 ديسمبر 2026)</h3>
-      <p>أعدنا تشغيل نفس الصور العشرة بعد ما الجدول كبر من 92 لـ108 نوع (وبقى 125 دلوقتي)، عشان نتأكد إن التوسيع مقلبش النتايج:</p>
+      <p>أعدنا تشغيل نفس الصور العشرة بعد ما الجدول كبر من 92 لـ108 نوع (وبقى 129 دلوقتي)، عشان نتأكد إن التوسيع مقلبش النتايج:</p>
       <ul>
         <li><span class="num">10/10</span> على مستوى الجنس.</li>
         <li><span class="num">7/10</span> مطابقة نوع بالظبط (قبل كده 8/10) — الفرق في البوتس، اللي اتقرأ Epipremnum pinnatum بدل aureum.</li>
@@ -2085,6 +2085,11 @@ function syncTotals() {
   set("js-kid-watch", cnt((x) => x.kid === "watch"));
   set("js-kid-toxic", cnt((x) => x.kid === "toxic"));
   set("js-kid-unknown", cnt((x) => x.kid === "unknown"));
+  // عدد المشاكل الشائعة بيتحسب من الكروت نفسها، عشان النص ما يبقاش قديم لما نضيف مشكلة
+  document.querySelectorAll(".js-probcount").forEach((el) => {
+    const n = document.querySelectorAll("#problems .prob").length;
+    if (n) el.textContent = String(n);
+  });
   // عدّاد على كل زرار فلتر في الدليل، عشان المستخدم يعرف نتيجة الفلتر قبل ما يضغطه
   const low = (x) => Array.isArray(x.light_levels) ? x.light_levels.includes("low") : /(ضعيف|يتحمل|متحمل)/.test(x.light || "");
   const chipCount = { all: n, petsafe: cnt((x) => x.pet === "safe"), kidsafe: cnt((x) => x.kid === "ok"), easy: cnt((x) => x.diff === "سهل"), lowlight: cnt(low) };

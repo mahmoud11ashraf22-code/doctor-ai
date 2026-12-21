@@ -1240,6 +1240,23 @@ async function askPlant(question) {
   addMsg(q, "q");
   $("chatText").value = "";
   const pending = addMsg("بفكر…", "a");
+  // لو السؤال عن نوع تاني غير النبتة اللي اتحللت، الجدول أدق من الموديل —
+  // لأن الموديل بياخد بيانات النبتة اللي في الصورة وممكن يجاوب عنها بالغلط.
+  if (!GUIDE) { try { await loadGuide(); } catch (_) {} }
+  const mentioned = findTablePlant(q);
+  const curSci = (lastPlant && lastPlant.scientific) || "";
+  if (mentioned && arSearchNorm(mentioned.scientific) !== arSearchNorm(curSci)) {
+    const only = localAnswer(q);
+    if (only) {
+      pending.textContent = only;
+      const tag0 = document.createElement("span");
+      tag0.className = "srcTag";
+      tag0.textContent = "من جدول العناية — من غير موديل";
+      pending.appendChild(document.createElement("br"));
+      pending.appendChild(tag0);
+      return;
+    }
+  }
   try {
     const res = await fetch(API_BASE + "/ask", {
       method: "POST",

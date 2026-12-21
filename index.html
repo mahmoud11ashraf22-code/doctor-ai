@@ -1184,6 +1184,45 @@ function localAnswer(q) {
   });
   return nm + ":\n" + lines.join("\n") + "\n" + note;
 }
+// أسئلة الأعراض: لما الموديل يبقى مش متاح، بنجاوب من كروت «مشاكل شائعة» اللي في الصفحة نفسها.
+// كل مشكلة ليها كلمات مفتاحية، والمطابقة على مستوى الكلمة عشان «من» (المنّ) ما تتلخبطش مع «من» حرف الجر.
+const SYMPTOM_KEYS = {
+  1: ["اصفر", "يصفر", "بتصفر", "صفار", "اصفرار"],
+  2: ["اطراف", "طرف", "مقرمش", "ناشف", "جاف", "جافه"],
+  3: ["تدبل", "بتدبل", "يدبل", "بيقع", "تساقط", "بيتساقط", "دبلان"],
+  4: ["بتكبر", "بطيء", "بطيئه", "قزمه", "مش بتطلع"],
+  5: ["تعفن", "عفن", "ريحه", "وحشه", "طري", "سودا", "مسود"],
+  6: ["عنكبوت", "خيوط", "بيهتر", "باهته"],
+  7: ["قطني", "قطنيه", "لزج", "لزجه"],
+  8: ["ذباب", "بتطير", "حوام"],
+  9: ["حرق", "فاتحه", "بقع", "شمس"],
+  10: ["براعم", "برعم", "ازهار"],
+  11: ["من", "منه", "بق", "نمل", "بتلزق", "ملتصقه"],
+  12: ["بياض", "دقيقي", "فطر", "طبقه", "بيضا"],
+};
+function localProblem(q) {
+  const nq = arSearchNorm(q);
+  const words = nq.split(" ").filter(Boolean);
+  const hit = (k) => {
+    const kk = arSearchNorm(k);
+    return words.some((w) => (kk.length >= 3 ? w.includes(kk) : w === kk));
+  };
+  let best = null;
+  Object.keys(SYMPTOM_KEYS).forEach((p2) => {
+    const score = SYMPTOM_KEYS[p2].reduce((n, k) => n + (hit(k) ? (arSearchNorm(k).length >= 5 ? 2 : 1) : 0), 0);
+    if (score > 0 && (!best || score > best.score)) best = { p: p2, score };
+  });
+  if (!best) return null;
+  const card = document.querySelector('#problems .prob[data-p="' + best.p + '"]');
+  if (!card) return null;
+  const title = (card.querySelector("h4") || {}).textContent || "";
+  const sym = (card.querySelector(".sym") || {}).textContent || "";
+  const caus = (card.querySelector(".caus") || {}).textContent || "";
+  const steps = [...card.querySelectorAll("ol li")].map((li, i) => (i + 1) + ") " + li.textContent.trim()).join("\n");
+  return title.replace(/^\s*\d+\)\s*/, "") + ":\n" + sym + "\n" + caus + "\n" + steps +
+    "\nالرد ده من قسم «مشاكل شائعة» عندنا — مش من الموديل. ولو عايز تشخيص لحالتك بالظبط، ارفع صورة للنبتة.";
+}
+
 // الجدول بيتحمّل بشكل مؤجّل (لما قسم الدليل يظهر)، فلو المستخدم سأل قبل كده بنستنى التحميل
 // بدل ما الرد المحلي يرجع فاضي.
 async function localAnswerReady(q) {
@@ -1192,6 +1231,7 @@ async function localAnswerReady(q) {
     try { await loadGuide(); } catch (_) {}
     a = localAnswer(q);
   }
+  if (!a) a = localProblem(q);
   return a;
 }
 async function askPlant(question) {

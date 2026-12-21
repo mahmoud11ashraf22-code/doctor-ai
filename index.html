@@ -380,6 +380,7 @@
   .duebar a{color:#8a4b00; text-decoration:underline; text-underline-offset:3px}
   .duebar button{border:0; background:transparent; color:#8a4b00; font:inherit; font-weight:900; font-size:18px; line-height:1; cursor:pointer; padding:0 4px}
   .mp .last{display:block; margin-top:6px; font-size:11.5px; color:var(--muted); font-weight:700}
+  .mp .mpdays{margin-top:6px; padding:6px 8px; border:1.5px solid var(--line); border-radius:10px; font:inherit; font-size:12px; font-weight:800; color:var(--deep); background:#fff}
   .matcher{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:12px; margin-top:16px; align-items:end}
   .matcher label{display:block; font-size:12.5px; font-weight:800; color:var(--muted)}
   .matcher select{width:100%; margin-top:6px; padding:11px 12px; border:1.5px solid var(--line); border-radius:12px; font:inherit; font-size:14px; font-weight:700; color:var(--deep); background:#fff}
@@ -1700,6 +1701,8 @@ function waterDays(txt) {
 }
 // ميعاد الري المعروض بيتحسب من نص الجدول الحالي لو النوع موجود فيه (مش من رقم قديم متخزّن)
 function plantDays(pl) {
+  // لو المستخدم ظبّط الميعاد بنفسه، كلامه هو الأول
+  if (pl && pl.customDays) return pl.customDays;
   const sp = GUIDE && pl && pl.sci ? GUIDE.find((x) => x.scientific === pl.sci) : null;
   const fromTable = sp && sp.water ? waterDays(sp.water) : 0;
   return fromTable || (pl && pl.days) || waterDays(pl && pl.water) || 7;
@@ -1817,6 +1820,23 @@ function renderPlants() {
       sfl.title = ch.full;
     }
     body.append(nm, sc, dd);
+    // تعديل ميعاد الري: الجدول تقدير، والواقع في البيت ممكن يختلف (أصيص كبير، تكييف، شمس)
+    const sel = document.createElement("select");
+    sel.className = "mpdays";
+    sel.setAttribute("aria-label", "ميعاد الري كل كام يوم");
+    [2, 3, 5, 7, 10, 14, 21, 30].forEach((dv) => {
+      const o = document.createElement("option");
+      o.value = String(dv);
+      o.textContent = "كل " + dv + " يوم";
+      if (dv === days) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", () => {
+      const l = readPlants();
+      if (l[i]) { l[i].customDays = parseInt(sel.value, 10) || 0; writePlants(l); }
+      renderPlants();
+    });
+    body.append(sel);
     if (sfl) body.append(sfl);
     body.append(lw, acts);
     card.appendChild(body);

@@ -1264,7 +1264,10 @@ async function askPlant(question) {
       pending.textContent = local;
       const tag = document.createElement("span");
       tag.className = "srcTag";
-      tag.textContent = "من جدول العناية — من غير موديل";
+      // المصدر بيتقال بالظبط: رد نوع نبات من الجدول، ولا رد عرض من كروت المشاكل
+      tag.textContent = local.indexOf("مشاكل شائعة") !== -1
+        ? "من قسم «مشاكل شائعة» — من غير موديل"
+        : "من جدول العناية — من غير موديل";
       pending.appendChild(document.createElement("br"));
       pending.appendChild(tag);
       return;
@@ -1290,7 +1293,10 @@ async function askPlant(question) {
       pending.textContent = local;
       const tag = document.createElement("span");
       tag.className = "srcTag";
-      tag.textContent = "من جدول العناية — من غير موديل";
+      // المصدر بيتقال بالظبط: رد نوع نبات من الجدول، ولا رد عرض من كروت المشاكل
+      tag.textContent = local.indexOf("مشاكل شائعة") !== -1
+        ? "من قسم «مشاكل شائعة» — من غير موديل"
+        : "من جدول العناية — من غير موديل";
       pending.appendChild(document.createElement("br"));
       pending.appendChild(tag);
       return;

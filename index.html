@@ -632,7 +632,10 @@
     <div class="mp-grid" id="mpgrid"></div>
     <div class="mp-actions">
       <button class="mp-ics" id="icsbtn" type="button">📅 نزّل مواعيد الري (تقويم)</button>
-      <span class="fineprint" style="margin:0">بيفتح في تقويم موبايلك أو الكمبيوتر ويفضل يذكّرك لوحده — من غير أي حساب عندنا.</span>
+      <button class="mp-ics" id="backupbtn" type="button">💾 احفظ نسخة من نباتاتي</button>
+      <button class="mp-ics" id="restorebtn" type="button">⬆️ استرجع نسخة</button>
+      <input type="file" id="restorefile" accept="application/json,.json" style="display:none">
+      <span class="fineprint" style="margin:0">بيفتح في تقويم موبايلك أو الكمبيوتر ويفضل يذكّرك لوحده — من غير أي حساب عندنا. النسخة الاحتياطية ملف صغير على جهازك بس.</span>
     </div>
     <p class="fineprint" style="text-align:start; margin-top:12px">المواعيد تقديرية من جدول العناية وبتتحسب في متصفحك بس — مفيش حاجة بتتبعت لأي سيرفر، ولو مسحت بيانات المتصفح القايمة بتمسح. في الحر أو الشمس القوية قلّل المدة.</p>
   </section>
@@ -1938,6 +1941,58 @@ $("icsbtn").addEventListener("click", async () => {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
   btn.textContent = "✓ نزّل الملف (" + list.length + " نبتة)";
   setTimeout(() => { btn.textContent = label; }, 3000);
+});
+// نسخة احتياطية من نباتاتي: ملف JSON على جهاز المستخدم (مفيش سيرفر ولا حساب).
+// مفيدة لو مسح بيانات المتصفح أو غيّر جهاز.
+$("backupbtn").addEventListener("click", () => {
+  const btn = $("backupbtn");
+  const list = readPlants();
+  const label = "💾 احفظ نسخة من نباتاتي";
+  if (!list.length) {
+    btn.textContent = "ضيف نبتة الأول";
+    setTimeout(() => { btn.textContent = label; }, 2600);
+    return;
+  }
+  const blob = new Blob([JSON.stringify({ app: "doctor-ai", v: 1, saved_at: new Date().toISOString(), plants: list }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "doctor-ai-plants.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  btn.textContent = "✓ اتحفظت (" + list.length + " نبتة)";
+  setTimeout(() => { btn.textContent = label; }, 3000);
+});
+$("restorebtn").addEventListener("click", () => $("restorefile").click());
+$("restorefile").addEventListener("change", async (ev) => {
+  const btn = $("restorebtn");
+  const label = "⬆️ استرجع نسخة";
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const rows = Array.isArray(data) ? data : (Array.isArray(data.plants) ? data.plants : null);
+    if (!rows) throw new Error("bad");
+    // بنقبل بس العناصر اللي فيها اسم نوع، وبحد أقصى 40 نبتة زي التخزين العادي
+    const clean = rows.filter((x) => x && (x.sci || x.name_ar || x.name_en)).slice(0, 40).map((x) => ({
+      sci: String(x.sci || "").slice(0, 120),
+      name_ar: String(x.name_ar || "").slice(0, 120),
+      name_en: String(x.name_en || "").slice(0, 120),
+      water: String(x.water || "").slice(0, 200),
+      days: parseInt(x.days, 10) || 0,
+      customDays: parseInt(x.customDays, 10) || 0,
+      last: parseInt(x.last, 10) || Date.now(),
+      thumb: typeof x.thumb === "string" && x.thumb.startsWith("data:image") ? x.thumb : ""
+    }));
+    if (!clean.length) throw new Error("empty");
+    const had = readPlants().length;
+    if (had && !confirm("عندك " + had + " نبتة محفوظة — النسخة دي فيها " + clean.length + ". أستبدلها؟")) return;
+    writePlants(clean);
+    btn.textContent = "✓ اتسترجعوا (" + clean.length + " نبتة)";
+  } catch (_) {
+    btn.textContent = "الملف مش مفهوم";
+  }
+  ev.target.value = "";
+  setTimeout(() => { btn.textContent = label; }, 3200);
 });
 // ترشيح نباتات حسب ظروف المكان (من الجدول بس — من غير موديل)
 function matchPlants() {

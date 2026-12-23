@@ -2106,7 +2106,7 @@ function matchPlants() {
   head.className = "fineprint";
   head.style.textAlign = "start";
   head.style.margin = "0";
-  head.textContent = "لقيت " + ok.length + " نوع مناسب" + (safeOnly ? " (كلهم حالتهم متأكدة إنهم آمنين مع " + (pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال")) + ")" : "") + (ok.length > 6 ? " — أول 6:" : ":");
+  head.textContent = "لقيت " + arCountPhrase(ok.length, "نوع واحد", "نوعين", "أنواع", "نوع") + " " + arCount(ok.length, "مناسب", "مناسبين", "مناسبة", "مناسب") + (safeOnly ? " (كلهم حالتهم متأكدة إنهم آمنين مع " + (pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال")) + ")" : "") + (ok.length > 6 ? " — أول 6:" : ":");
   box.appendChild(head);
   const drawCards = (list) => {
   list.forEach((x) => {
@@ -2142,7 +2142,7 @@ function matchPlants() {
     more.addEventListener("click", () => {
       more.remove();
       drawCards(ok.slice(6));
-      head.textContent = "كل النتايج: " + ok.length + " نوع" + (safeOnly ? " (كلهم حالتهم متأكدة إنهم آمنين مع " + (pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال")) + ")" : "") + ":";
+      head.textContent = "كل النتايج: " + arCountPhrase(ok.length, "نوع واحد", "نوعين", "أنواع", "نوع") + (safeOnly ? " (كلهم حالتهم متأكدة إنهم آمنين مع " + (pets === "yes" && kids === "yes" ? "الحيوانات والأطفال" : (pets === "yes" ? "الحيوانات" : "الأطفال")) + ")" : "") + ":";
     });
     box.appendChild(more);
   }
@@ -2255,6 +2255,16 @@ function arSearchNorm(t) {
     .replace(/\s+/g, " ")
     .trim();
 }
+// جمع عربي صح حسب الرقم: 1 / 2 / 3-10 / 11+ — «5 نوع» غلط، الصح «5 أنواع»
+function arCount(n, one, two, few, many) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return few;
+  return many;
+}
+function arCountPhrase(n, one, two, few, many) {
+  return n === 2 ? two : n + " " + arCount(n, one, two, few, many);
+}
 function renderGuide(q) {
   const grid = $("ggrid");
   if (!grid || !GUIDE) return;
@@ -2341,7 +2351,7 @@ function renderGuide(q) {
   });
   const c = $("gcount");
   if (c) {
-    c.textContent = rows.length ? "الظاهر: " + rows.length + " نوع من " + GUIDE.length
+    c.textContent = rows.length ? "الظاهر: " + arCountPhrase(rows.length, "نوع واحد", "نوعين", "أنواع", "نوع") + " من " + GUIDE.length
       : (t ? "مفيش نوع بالاسم ده في الجدول." : (guideFilter !== "all" ? "مفيش نوع مطابق للفلتر ده." : "مفيش نوع."));
     if (!rows.length) {
       // لو البحث مش لاقي نوع، نودّيه على قسم المشاكل الشائعة بدل ما يقفل الصفحة

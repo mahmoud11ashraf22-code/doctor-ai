@@ -2263,7 +2263,7 @@ function arCount(n, one, two, few, many) {
   return many;
 }
 function arCountPhrase(n, one, two, few, many) {
-  return n === 2 ? two : n + " " + arCount(n, one, two, few, many);
+  return (n === 1 || n === 2) ? arCount(n, one, two, few, many) : n + " " + arCount(n, one, two, few, many);
 }
 function renderGuide(q) {
   const grid = $("ggrid");

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mahmoud11ashraf22-code.github.io/doctor-ai/sitemap.xml
